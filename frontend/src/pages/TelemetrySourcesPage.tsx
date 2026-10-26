@@ -161,7 +161,7 @@ export const TelemetrySourcesPage: React.FC<{
               LOG PIPELINE
             </span>
             <span className="text-[10px] font-mono text-[#71F0AB]">
-              IDEMPOTENT SQLITE STORAGE
+              IDEMPOTENT PERSISTENCE
             </span>
           </div>
           <h1 className="text-xl font-bold font-mono tracking-tight text-[#F8FAFC]">
@@ -197,7 +197,7 @@ export const TelemetrySourcesPage: React.FC<{
           <p className="font-semibold text-[#E2E8F0]">Deterministic Ingestion & Idempotency Guarantees</p>
           <p>
             Ingested records are parsed, validated, and normalized to UTC timestamps. Duplicate event IDs are safely
-            ignored via idempotent SQLite inserts. Ingestion immediately invokes detection rules and updates alert queues.
+            ignored via idempotent database inserts. Ingestion immediately invokes detection rules and updates alert queues.
           </p>
         </div>
       </div>
@@ -222,7 +222,7 @@ export const TelemetrySourcesPage: React.FC<{
           title="Accepted Events"
           value={totalAccepted.toLocaleString()}
           icon={FileCheck2}
-          subtitle="Normalized & persisted to SQLite"
+          subtitle="Normalized & persisted telemetry"
           badge={{ text: 'Ingested', variant: 'success' }}
         />
         <MetricCard

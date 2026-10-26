@@ -47,7 +47,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <EmptyState
           icon={AlertTriangle}
           title="SOC Alert Queue is Empty"
-          description="No security alerts or incidents are currently recorded in SQLite. Ingest synthetic telemetry from authentication or process event datasets to initialize detection evaluation."
+          description="No security alerts or incidents are currently recorded in the repository. Ingest synthetic telemetry from authentication or process event datasets to initialize detection evaluation."
           actionLabel="Load Synthetic Auth Sample (AUTH-001)"
           onAction={onIngestSample}
         />
@@ -79,10 +79,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               <div className="flex items-center gap-2 mb-1.5">
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#43D4F4]/10 text-[#43D4F4] border border-[#43D4F4]/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#43D4F4] animate-pulse" />
-                  CYBER DATA FLOW // ACTIVE
+                  FORENSIC TELEMETRY STREAM
                 </span>
                 <span className="text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/10 px-2 py-0.5 rounded border border-[#71F0AB]/30">
-                  GPU ADVECTION SOLVER
+                  CONTINUOUS DETECTION
                 </span>
               </div>
               <h1 className="text-xl md:text-2xl font-bold font-mono tracking-tight text-[#F8FAFC]">
@@ -178,7 +178,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                 {data.active_sources}
               </div>
               <p className="text-[10px] text-[#64748B] font-mono">
-                Idempotent SQLite pipeline
+                Idempotent ingestion pipeline
               </p>
             </div>
           </div>

@@ -240,7 +240,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
               <div
                 key={a.alert_id}
                 onClick={() => onSelectAlert(a.alert_id)}
-                className="p-3.5 rounded-lg border border-[#243140] bg-[#101722] hover:border-[#43D4F4] transition-all cursor-pointer font-mono text-xs space-y-1.5 group"
+                className="p-3.5 rounded-lg border border-[#243140] bg-[#101722]/85 backdrop-blur-sm hover:border-[#43D4F4] transition-all cursor-pointer font-mono text-xs space-y-1.5 group"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[#43D4F4] font-bold">{a.alert_id}</span>
@@ -267,7 +267,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
             onClick={() => setActiveTab('timeline')}
             className={`px-4 py-2.5 text-xs font-mono font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
               activeTab === 'timeline'
-                ? 'border-[#43D4F4] text-[#43D4F4] bg-[#101722]'
+                ? 'border-[#43D4F4] text-[#43D4F4] bg-[#101722]/85'
                 : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
@@ -277,7 +277,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
             onClick={() => setActiveTab('notes')}
             className={`px-4 py-2.5 text-xs font-mono font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
               activeTab === 'notes'
-                ? 'border-[#71F0AB] text-[#71F0AB] bg-[#101722]'
+                ? 'border-[#71F0AB] text-[#71F0AB] bg-[#101722]/85'
                 : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
@@ -290,7 +290,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
             }}
             className={`px-4 py-2.5 text-xs font-mono font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
               activeTab === 'report'
-                ? 'border-[#43E7E0] text-[#43E7E0] bg-[#101722]'
+                ? 'border-[#43E7E0] text-[#43E7E0] bg-[#101722]/85'
                 : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >

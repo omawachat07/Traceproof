@@ -142,7 +142,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
             </span>
           </div>
           <span className="text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/10 px-2 py-0.5 rounded border border-[#71F0AB]/30">
-            DETERMINISTIC FINGERPRINTING
+            VERIFIED DETECTION RULES
           </span>
         </div>
 
@@ -251,7 +251,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         {loading ? (
           <div className="p-12 text-center text-xs font-mono text-[#94A3B8]">
             <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
-            EVALUATING QUERY AGAINST SQLITE REPOSITORY...
+            QUERYING SECURITY EVENT REPOSITORY...
           </div>
         ) : alerts.length === 0 ? (
           <div className="p-8">

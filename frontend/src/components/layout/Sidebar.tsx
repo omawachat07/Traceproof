@@ -108,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </div>
             <span className="text-[10px] tracking-wider text-[#94A3B8] font-mono uppercase">
-              CYBER DATA FLOW // OPS
+              SECURITY OPERATIONS
             </span>
           </div>
         )}

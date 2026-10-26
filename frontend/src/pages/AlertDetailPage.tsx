@@ -120,7 +120,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
   if (!alert) {
     return (
       <div className="p-8 text-center space-y-4 font-mono text-xs">
-        <p className="text-[#EF4444]">Alert '{alertId}' not found in SQLite repository.</p>
+        <p className="text-[#EF4444]">Alert '{alertId}' not found in repository.</p>
         <button
           onClick={onBack}
           className="px-3 py-1.5 rounded border border-[#243140] bg-[#101722] text-[#F8FAFC] hover:border-[#43D4F4] cursor-pointer"
