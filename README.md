@@ -869,6 +869,47 @@ reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging"
 
 ---
 
+## 🔄 Git Synchronization & Automatic Upstream Push Workflow
+
+TraceProof supports automatic local-to-remote synchronization upon successful local commits.
+
+### 1. Version-Controlled Post-Commit Hook (`.githooks/post-commit`)
+
+A lightweight POSIX hook located at [`.githooks/post-commit`](file:///c:/Traceproof%20Project/.githooks/post-commit) executes immediately after every successful local commit:
+- Pushes the current active branch (e.g. `main`) to `origin`.
+- Does **not** auto-stage or commit partially written files. Commits remain deliberate snapshots.
+- Never force-pushes (`git push` without `-f`).
+- If network or authentication fails, the commit remains safe locally, and instructions on retrying the push are clearly reported.
+- Never prints or leaks secrets/credentials.
+
+### 2. Enabling Hooks on a New Clone
+
+> [!NOTE]
+> Git hooks are stored locally and are **machine-specific**. They are intentionally ignored by default in new clones for security reasons. To activate the hook in any clone, run:
+> ```powershell
+> git config core.hooksPath .githooks
+> # Or using the helper script:
+> .\sync_repo.ps1 -SetupHooks
+> ```
+
+### 3. Repository Helper Commands (`sync_repo.ps1`)
+
+Use the included PowerShell helper script for routine repository workflows:
+
+```powershell
+# 1. Check repository branch, remote, hook configuration, and staged status
+.\sync_repo.ps1 -Status
+
+# 2. Stage changes and commit (triggers automatic push via post-commit hook)
+git add <files>
+.\sync_repo.ps1 -Commit -Message "feat: descriptive commit message"
+
+# 3. Manually push or retry a failed push
+.\sync_repo.ps1 -Push
+```
+
+---
+
 ## 💾 Database Backup, Restore, and Disaster Recovery Procedures (Milestone 14)
 
 TraceProof stores all operational telemetry, alerts, cases, timelines, notes, and audit history in a local SQLite 3 database (`traceproof.db`) configured in Write-Ahead Logging (WAL) mode.

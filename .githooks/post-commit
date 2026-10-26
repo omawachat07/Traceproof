@@ -1,0 +1,55 @@
+#!/bin/sh
+# TraceProof Git post-commit hook: Automatic Upstream Push
+# Configured via: git config core.hooksPath .githooks
+
+# Determine the current branch name
+BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ -z "$BRANCH" ]; then
+    echo "[post-commit] Notice: Detached HEAD state. Automatic push skipped."
+    exit 0
+fi
+
+# Check if 'origin' remote is configured
+REMOTE_URL=$(git remote get-url origin 2>/dev/null)
+
+if [ -z "$REMOTE_URL" ]; then
+    echo "[post-commit] Local commit saved successfully on branch '$BRANCH'."
+    echo "[post-commit] Notice: No 'origin' remote configured yet. Automatic push skipped."
+    echo "[post-commit] To connect and push to your private GitHub repository, run:"
+    echo "    gh repo create traceproof --private --source=. --remote=origin --push"
+    exit 0
+fi
+
+echo "[post-commit] Pushing local commit to origin/$BRANCH..."
+
+# Check if an upstream tracking branch is already configured
+UPSTREAM=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
+
+if [ -z "$UPSTREAM" ]; then
+    # First push for this branch: set upstream tracking
+    git push -u origin "$BRANCH"
+else
+    # Upstream already set: standard push without force
+    git push origin "$BRANCH"
+fi
+
+PUSH_STATUS=$?
+
+if [ $PUSH_STATUS -eq 0 ]; then
+    echo "[post-commit] [+] Successfully synchronized commit with origin/$BRANCH."
+else
+    echo ""
+    echo "========================================================================"
+    echo "[post-commit] [!] Warning: Automatic push to origin/$BRANCH did not succeed."
+    echo "[post-commit] Your commit is completely safe in your local repository."
+    echo "[post-commit] Reasons may include: network connectivity, unauthenticated session,"
+    echo "              or remote branch has changes that need to be pulled first."
+    echo ""
+    echo "[post-commit] To retry the push once ready, run:"
+    echo "    git push origin $BRANCH"
+    echo "    or use the helper: .\\sync_repo.ps1 -Push"
+    echo "========================================================================"
+fi
+
+exit 0
