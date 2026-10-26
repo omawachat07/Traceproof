@@ -7,6 +7,7 @@ import {
   Tag,
   ArrowUpDown,
   User,
+  ShieldAlert,
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { AlertListItem } from '../api/types';
@@ -42,7 +43,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
 
   // Quick Action Dialog States
   const [assignAlertId, setAssignAlertId] = useState<string | null>(null);
-  const [analystName, setAnalystName] = useState<string>('analyst_lead');
+  const [analystName, setAnalystName] = useState<string>('secops_lead');
   const [statusAlertId, setStatusAlertId] = useState<string | null>(null);
   const [newStatus, setNewStatus] = useState<string>('investigating');
   const [dispositionReason, setDispositionReason] = useState<string>('Starting forensic timeline review');
@@ -97,7 +98,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
       await api.assignAlert(assignAlertId, {
         assigned_to: analystName,
         actor: 'secops_lead',
-        reason: 'Assigned from alert queue table',
+        reason: 'Assigned from forensic queue',
       });
       onShowToast(`Alert ${assignAlertId} assigned to ${analystName}`, 'success');
       setAssignAlertId(null);
@@ -117,7 +118,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         analyst: analystName,
         reason: dispositionReason,
       });
-      onShowToast(`Alert ${statusAlertId} transitioned to ${newStatus}`, 'success');
+      onShowToast(`Alert ${statusAlertId} status updated to ${newStatus}`, 'success');
       setStatusAlertId(null);
       fetchAlerts();
       onRefreshParent();
@@ -128,18 +129,33 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Filter and Control Bar */}
-      <div className="p-4 rounded-lg border border-[#1e2a44] bg-[#0c1222] space-y-3">
+      {/* Header and Filter Control Bar */}
+      <div className="p-4 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#243140] pb-3">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-[#43D4F4]" />
+            <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
+              SOC Alert Triage Queue
+            </h2>
+            <span className="text-[11px] font-mono text-[#64748B]">
+              ({totalCount} records indexed)
+            </span>
+          </div>
+          <span className="text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/10 px-2 py-0.5 rounded border border-[#71F0AB]/30">
+            DETERMINISTIC FINGERPRINTING
+          </span>
+        </div>
+
         <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-center gap-2">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[240px]">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <div className="relative flex-1 min-w-[220px]">
+            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
             <input
               type="text"
-              placeholder="Search by title, username, IP, alert ID..."
+              placeholder="Filter by title, username, IP, alert ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-teal-500 font-mono"
+              className="w-full pl-9 pr-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-[#43D4F4] font-mono"
             />
           </div>
 
@@ -147,7 +163,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-300 focus:outline-none focus:border-teal-500"
+            className="px-2.5 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#E2E8F0] focus:outline-none focus:border-[#43D4F4] cursor-pointer"
           >
             <option value="">Status: All</option>
             <option value="new">new</option>
@@ -162,7 +178,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-300 focus:outline-none focus:border-teal-500"
+            className="px-2.5 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#E2E8F0] focus:outline-none focus:border-[#43D4F4] cursor-pointer"
           >
             <option value="">Priority: All</option>
             <option value="P1">P1 (Critical)</option>
@@ -175,7 +191,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-300 focus:outline-none focus:border-teal-500"
+            className="px-2.5 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#E2E8F0] focus:outline-none focus:border-[#43D4F4] cursor-pointer"
           >
             <option value="">Severity: All</option>
             <option value="high">HIGH</option>
@@ -187,7 +203,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <select
             value={ruleFilter}
             onChange={(e) => setRuleFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-300 focus:outline-none focus:border-teal-500"
+            className="px-2.5 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#E2E8F0] focus:outline-none focus:border-[#43D4F4] cursor-pointer"
           >
             <option value="">Rule: All</option>
             <option value="AUTH-001">AUTH-001</option>
@@ -200,7 +216,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <select
             value={assignedFilter}
             onChange={(e) => setAssignedFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-300 focus:outline-none focus:border-teal-500"
+            className="px-2.5 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#E2E8F0] focus:outline-none focus:border-[#43D4F4] cursor-pointer"
           >
             <option value="">Assignment: All</option>
             <option value="unassigned">Unassigned</option>
@@ -210,10 +226,10 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <button
             type="button"
             onClick={() => setSortOrder(sortOrder === 'DESC' ? 'ASC' : 'DESC')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-300 hover:bg-[#131b31] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#E2E8F0] hover:border-[#324458] transition-colors cursor-pointer"
             title={`Sort Order: ${sortOrder}`}
           >
-            <ArrowUpDown className="w-3.5 h-3.5 text-teal-400" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#43D4F4]" />
             <span>{sortOrder}</span>
           </button>
 
@@ -221,8 +237,8 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
-            title="Reset all filters"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#64748B] hover:text-[#E2E8F0] hover:border-[#324458] transition-colors cursor-pointer"
+            title="Reset filters"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>RESET</span>
@@ -230,64 +246,57 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         </form>
       </div>
 
-      {/* Alert Table */}
-      <div className="rounded-lg border border-[#1e2a44] bg-[#0c1222] overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#1c2944] bg-[#090e1a]">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-            <span className="font-semibold text-slate-100 uppercase tracking-wide">SOC Alert Queue</span>
-            <span className="text-slate-400">({totalCount} matching filters)</span>
-          </div>
-        </div>
-
+      {/* Main Alert Table */}
+      <div className="rounded-xl border border-[#243140] bg-[#101722] overflow-hidden shadow-lg">
         {loading ? (
-          <div className="p-12 text-center text-xs font-mono text-slate-400">
-            <span className="inline-block h-2 w-2 rounded-full bg-teal-400 animate-ping mr-2" />
-            Filtering alert repository...
+          <div className="p-12 text-center text-xs font-mono text-[#94A3B8]">
+            <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
+            EVALUATING QUERY AGAINST SQLITE REPOSITORY...
           </div>
         ) : alerts.length === 0 ? (
           <div className="p-8">
             <EmptyState
               icon={Filter}
-              title="No Alerts Found"
-              description="No alerts match the currently active filter parameters. Reset your search or change the filters above."
-              actionLabel="Clear Filters"
+              title="No Security Alerts Match Filters"
+              description="No alerts match the current filter parameters. Modify your criteria or reset filters."
+              actionLabel="Clear Filter Parameters"
               onAction={handleResetFilters}
             />
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr className="border-b border-[#1c2944] bg-[#080d1a] text-[11px] text-slate-400 uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Priority</th>
-                  <th className="py-2.5 px-3">Alert ID / Title</th>
-                  <th className="py-2.5 px-3">Rule</th>
-                  <th className="py-2.5 px-3">Severity</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">Target Identity</th>
-                  <th className="py-2.5 px-3">Source IP</th>
-                  <th className="py-2.5 px-3">Assigned Analyst</th>
-                  <th className="py-2.5 px-3 text-right">Triggered (UTC)</th>
-                  <th className="py-2.5 px-3 text-center">Actions</th>
+                <tr className="border-b border-[#243140] bg-[#080B10] text-[10px] text-[#64748B] uppercase tracking-wider">
+                  <th className="py-2.5 px-3">PRIORITY</th>
+                  <th className="py-2.5 px-3">ALERT ID & TITLE</th>
+                  <th className="py-2.5 px-3">RULE</th>
+                  <th className="py-2.5 px-3">SEVERITY</th>
+                  <th className="py-2.5 px-3">STATUS</th>
+                  <th className="py-2.5 px-3">TARGET IDENTITY</th>
+                  <th className="py-2.5 px-3">SOURCE IP</th>
+                  <th className="py-2.5 px-3">ANALYST</th>
+                  <th className="py-2.5 px-3 text-right">TRIGGERED (UTC)</th>
+                  <th className="py-2.5 px-3 text-center">TRIAGE</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#152035]">
+              <tbody className="divide-y divide-[#243140]/60">
                 {alerts.map((alert) => (
                   <tr
                     key={alert.alert_id}
-                    className="hover:bg-[#10172b] transition-colors group cursor-pointer"
+                    className="hover:bg-[#151E2B] transition-colors group cursor-pointer"
                   >
                     <td className="py-2.5 px-3" onClick={() => onSelectAlert(alert.alert_id)}>
                       <PriorityBadge priority={alert.priority} reason={alert.priority_reason} />
                     </td>
-                    <td className="py-2.5 px-3 max-w-[260px]" onClick={() => onSelectAlert(alert.alert_id)}>
-                      <div className="font-semibold text-slate-200 group-hover:text-teal-300 transition-colors truncate">
+                    <td className="py-2.5 px-3 max-w-[240px]" onClick={() => onSelectAlert(alert.alert_id)}>
+                      <div className="font-semibold text-[#F8FAFC] group-hover:text-[#43D4F4] transition-colors truncate">
                         {alert.title}
                       </div>
-                      <div className="text-[10px] text-slate-400 truncate">{alert.alert_id}</div>
+                      <div className="text-[10px] text-[#64748B] truncate">{alert.alert_id}</div>
                     </td>
                     <td className="py-2.5 px-3" onClick={() => onSelectAlert(alert.alert_id)}>
-                      <span className="font-bold text-teal-400">{alert.rule_id}</span>
+                      <span className="font-bold text-[#43D4F4]">{alert.rule_id}</span>
                     </td>
                     <td className="py-2.5 px-3" onClick={() => onSelectAlert(alert.alert_id)}>
                       <SeverityBadge severity={alert.severity} />
@@ -295,23 +304,23 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
                     <td className="py-2.5 px-3" onClick={() => onSelectAlert(alert.alert_id)}>
                       <StatusBadge status={alert.status} />
                     </td>
-                    <td className="py-2.5 px-3 text-slate-300" onClick={() => onSelectAlert(alert.alert_id)}>
+                    <td className="py-2.5 px-3 text-[#E2E8F0]" onClick={() => onSelectAlert(alert.alert_id)}>
                       <div className="flex items-center gap-1 truncate max-w-[120px]">
-                        <User className="w-3 h-3 text-slate-400 shrink-0" />
+                        <User className="w-3 h-3 text-[#64748B] shrink-0" />
                         <span>{alert.username}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-slate-400" onClick={() => onSelectAlert(alert.alert_id)}>
+                    <td className="py-2.5 px-3 text-[#94A3B8]" onClick={() => onSelectAlert(alert.alert_id)}>
                       {alert.source_ip}
                     </td>
                     <td className="py-2.5 px-3" onClick={() => onSelectAlert(alert.alert_id)}>
                       {alert.assigned_to ? (
-                        <span className="text-slate-300">{alert.assigned_to}</span>
+                        <span className="text-[#E2E8F0]">{alert.assigned_to}</span>
                       ) : (
-                        <span className="text-slate-400 italic">unassigned</span>
+                        <span className="text-[#64748B] italic">unassigned</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-right text-slate-400 text-[11px]" onClick={() => onSelectAlert(alert.alert_id)}>
+                    <td className="py-2.5 px-3 text-right text-[#94A3B8] text-[11px]" onClick={() => onSelectAlert(alert.alert_id)}>
                       {new Date(alert.triggered_at).toISOString().replace('.000Z', 'Z')}
                     </td>
                     <td className="py-2.5 px-3 text-center">
@@ -323,7 +332,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
                             setAssignAlertId(alert.alert_id);
                           }}
                           title="Assign Analyst"
-                          className="p-1 rounded bg-[#131b31] border border-[#202d4a] hover:border-teal-500/50 hover:text-teal-300 text-slate-400 transition-colors cursor-pointer"
+                          className="p-1 rounded bg-[#080B10] border border-[#243140] hover:border-[#43D4F4] hover:text-[#43D4F4] text-[#94A3B8] transition-colors cursor-pointer"
                         >
                           <UserCheck className="w-3.5 h-3.5" />
                         </button>
@@ -335,7 +344,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
                             setNewStatus(alert.status === 'new' ? 'triaged' : 'investigating');
                           }}
                           title="Update Status"
-                          className="p-1 rounded bg-[#131b31] border border-[#202d4a] hover:border-amber-500/50 hover:text-amber-300 text-slate-400 transition-colors cursor-pointer"
+                          className="p-1 rounded bg-[#080B10] border border-[#243140] hover:border-[#F59E0B] hover:text-[#F59E0B] text-[#94A3B8] transition-colors cursor-pointer"
                         >
                           <Tag className="w-3.5 h-3.5" />
                         </button>
@@ -349,40 +358,40 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         )}
       </div>
 
-      {/* Assign Modal */}
+      {/* Modal 1: Assign Alert */}
       {assignAlertId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md p-5 rounded-lg border border-[#1e2a44] bg-[#0c1222] shadow-xl space-y-4 font-mono text-xs">
-            <h3 className="text-sm font-semibold text-slate-100 uppercase tracking-wide">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md p-5 rounded-xl border border-[#243140] bg-[#101722] shadow-2xl space-y-4 font-mono text-xs">
+            <h3 className="text-sm font-semibold text-[#F8FAFC] uppercase tracking-wide">
               Assign Alert to Analyst
             </h3>
-            <p className="text-slate-400 text-[11px]">
-              Target Alert: <span className="text-teal-400 font-bold">{assignAlertId}</span>
+            <p className="text-[#94A3B8] text-[11px]">
+              Target Alert: <span className="text-[#43D4F4] font-bold">{assignAlertId}</span>
               <br />
               (Note: Assigning an alert in 'new' state will auto-transition it to 'triaged').
             </p>
             <form onSubmit={handleAssignSubmit} className="space-y-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1 uppercase">Analyst Username</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1 uppercase">Analyst Username</label>
                 <input
                   type="text"
                   required
                   value={analystName}
                   onChange={(e) => setAnalystName(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded border border-[#202d4a] bg-[#070c18] text-slate-100 focus:outline-none focus:border-teal-500"
+                  className="w-full px-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4]"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#243140]">
                 <button
                   type="button"
                   onClick={() => setAssignAlertId(null)}
-                  className="px-3 py-1.5 rounded border border-[#202d4a] bg-[#10172b] text-slate-400 hover:text-slate-200 cursor-pointer"
+                  className="px-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded border border-teal-500/50 bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 cursor-pointer font-bold"
+                  className="px-3 py-1.5 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] font-bold cursor-pointer transition-colors"
                 >
                   Confirm Assignment
                 </button>
@@ -392,23 +401,23 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         </div>
       )}
 
-      {/* Update Status Modal */}
+      {/* Modal 2: Update Status */}
       {statusAlertId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md p-5 rounded-lg border border-[#1e2a44] bg-[#0c1222] shadow-xl space-y-4 font-mono text-xs">
-            <h3 className="text-sm font-semibold text-slate-100 uppercase tracking-wide">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md p-5 rounded-xl border border-[#243140] bg-[#101722] shadow-2xl space-y-4 font-mono text-xs">
+            <h3 className="text-sm font-semibold text-[#F8FAFC] uppercase tracking-wide">
               Update Alert Lifecycle Status
             </h3>
-            <p className="text-slate-400 text-[11px]">
-              Target Alert: <span className="text-teal-400 font-bold">{statusAlertId}</span>
+            <p className="text-[#94A3B8] text-[11px]">
+              Target Alert: <span className="text-[#43D4F4] font-bold">{statusAlertId}</span>
             </p>
             <form onSubmit={handleStatusSubmit} className="space-y-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1 uppercase">New Status</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1 uppercase">New Status</label>
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded border border-[#202d4a] bg-[#070c18] text-slate-100 focus:outline-none focus:border-teal-500"
+                  className="w-full px-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4]"
                 >
                   <option value="triaged">triaged</option>
                   <option value="investigating">investigating</option>
@@ -418,28 +427,28 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1 uppercase">Disposition Reason</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1 uppercase">Disposition Reason</label>
                 <textarea
                   required
                   rows={2}
                   value={dispositionReason}
                   onChange={(e) => setDispositionReason(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded border border-[#202d4a] bg-[#070c18] text-slate-100 focus:outline-none focus:border-teal-500 resize-none"
+                  className="w-full px-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4] resize-none"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#243140]">
                 <button
                   type="button"
                   onClick={() => setStatusAlertId(null)}
-                  className="px-3 py-1.5 rounded border border-[#202d4a] bg-[#10172b] text-slate-400 hover:text-slate-200 cursor-pointer"
+                  className="px-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded border border-amber-500/50 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 cursor-pointer font-bold"
+                  className="px-3 py-1.5 rounded bg-[#F59E0B] hover:bg-[#F59E0B]/90 text-[#080B10] font-bold cursor-pointer transition-colors"
                 >
-                  Update Lifecycle
+                  Update Status
                 </button>
               </div>
             </form>

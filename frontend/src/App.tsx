@@ -132,21 +132,21 @@ export function App() {
               initial={{ opacity: 0, y: 15, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 20 }}
-              className={`pointer-events-auto p-3.5 rounded-xl border shadow-xl flex items-start gap-3 backdrop-blur-md ${
+              className={`pointer-events-auto p-3.5 rounded-xl border shadow-2xl flex items-start gap-3 backdrop-blur-md font-mono ${
                 toast.type === 'success'
-                  ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+                  ? 'bg-[#101722]/95 border-[#71F0AB]/40 text-[#71F0AB]'
                   : toast.type === 'error'
-                  ? 'bg-rose-950/90 border-rose-500/40 text-rose-200'
-                  : 'bg-slate-900/90 border-cyan-500/40 text-cyan-200'
+                  ? 'bg-[#101722]/95 border-[#EF4444]/40 text-[#EF4444]'
+                  : 'bg-[#101722]/95 border-[#43D4F4]/40 text-[#43D4F4]'
               }`}
             >
-              {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
-              {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
-              {toast.type === 'info' && <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />}
-              <div className="flex-1 text-xs leading-relaxed font-sans">{toast.message}</div>
+              {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#71F0AB] shrink-0 mt-0.5" />}
+              {toast.type === 'error' && <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />}
+              {toast.type === 'info' && <Info className="w-4 h-4 text-[#43D4F4] shrink-0 mt-0.5" />}
+              <div className="flex-1 text-xs leading-relaxed font-sans text-[#E2E8F0]">{toast.message}</div>
               <button
                 onClick={() => removeToast(toast.id)}
-                className="text-slate-400 hover:text-white p-0.5 rounded cursor-pointer"
+                className="text-[#64748B] hover:text-[#F8FAFC] p-0.5 rounded cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

@@ -17,16 +17,16 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onAction,
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[#1e2a44] rounded-lg bg-[#0c1222]/50">
-      <div className="p-3 mb-4 rounded-full bg-[#131b31] border border-[#202c48] text-slate-400">
+    <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-[#243140] rounded-lg bg-[#101722]/50">
+      <div className="p-3.5 mb-4 rounded-lg bg-[#080B10] border border-[#243140] text-[#43D4F4]">
         <Icon className="w-6 h-6" />
       </div>
-      <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
-      <p className="mt-1 max-w-sm text-xs text-slate-400 leading-relaxed">{description}</p>
+      <h3 className="text-sm font-semibold text-[#F8FAFC] tracking-wide">{title}</h3>
+      <p className="mt-1.5 max-w-md text-xs text-[#94A3B8] leading-relaxed">{description}</p>
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="mt-4 px-3 py-1.5 text-xs font-medium text-teal-300 bg-teal-950/60 border border-teal-700/50 rounded-md hover:bg-teal-900/60 transition-colors cursor-pointer"
+          className="mt-5 px-4 py-2 text-xs font-mono font-semibold text-[#080B10] bg-[#43D4F4] hover:bg-[#43E7E0] rounded transition-colors cursor-pointer shadow-sm"
         >
           {actionLabel}
         </button>

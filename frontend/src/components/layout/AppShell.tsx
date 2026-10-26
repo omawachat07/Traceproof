@@ -34,7 +34,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#060911] text-slate-100">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#080B10] text-[#F8FAFC]">
       {/* Sidebar Navigation */}
       <Sidebar
         currentRoute={currentRoute}
@@ -46,14 +46,14 @@ export const AppShell: React.FC<AppShellProps> = ({
       />
 
       {/* Main Content Viewport */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         <Header
           currentSection={routeTitles[currentRoute]}
           onRefresh={onRefresh}
           isRefreshing={isRefreshing}
         />
-        <main className="flex-1 overflow-y-auto p-6 bg-[#070b14]">
-          <div className="mx-auto max-w-7xl">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#080B10] cyber-grid-bg relative">
+          <div className="mx-auto max-w-7xl relative z-10">
             {children}
           </div>
         </main>

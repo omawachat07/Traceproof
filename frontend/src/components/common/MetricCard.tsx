@@ -23,40 +23,52 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   onClick,
 }) => {
   const badgeStyles = {
-    danger: 'bg-red-500/15 text-red-400 border-red-500/30',
-    warning: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    success: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    info: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-    neutral: 'bg-slate-700/30 text-slate-400 border-slate-700',
+    danger: 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30',
+    warning: 'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30',
+    success: 'bg-[#71F0AB]/15 text-[#71F0AB] border-[#71F0AB]/30',
+    info: 'bg-[#43D4F4]/15 text-[#43D4F4] border-[#43D4F4]/30',
+    neutral: 'bg-[#151E2B] text-[#94A3B8] border-[#243140]',
   }[badge?.variant || 'neutral'];
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: 0.15 }}
       onClick={onClick}
-      className={`relative p-5 rounded-lg border border-[#1e2a44] bg-[#0c1222] shadow-sm transition-all duration-200 ${
-        onClick ? 'cursor-pointer hover:border-[#2d3e64] hover:bg-[#10172b]' : ''
+      className={`relative p-5 rounded-lg border border-[#243140] bg-[#101722] shadow-sm transition-all duration-150 ${
+        onClick ? 'cursor-pointer hover:border-[#324458] hover:bg-[#151E2B]' : ''
       }`}
     >
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-medium text-slate-400 tracking-wide uppercase">{title}</p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-slate-100 font-mono">{value}</span>
-            {badge && (
-              <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-medium border ${badgeStyles}`}>
-                {badge.text}
-              </span>
-            )}
+          <span className="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8] block">
+            {title}
+          </span>
+          <div className="text-2xl font-bold font-mono tracking-tight text-[#F8FAFC]">
+            {value}
           </div>
-          {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
         </div>
-        <div className="p-2.5 rounded-md bg-[#131b31] border border-[#202c48] text-slate-400">
-          <Icon className="w-5 h-5" />
+
+        <div className="p-2.5 rounded bg-[#080B10] border border-[#243140] text-[#43D4F4]">
+          <Icon className="w-4 h-4" />
         </div>
       </div>
+
+      {(subtitle || badge) && (
+        <div className="mt-3 pt-3 border-t border-[#243140]/80 flex items-center justify-between gap-2 text-xs">
+          {subtitle && (
+            <span className="text-[11px] text-[#64748B] truncate font-sans">
+              {subtitle}
+            </span>
+          )}
+          {badge && (
+            <span className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase border ${badgeStyles}`}>
+              {badge.text}
+            </span>
+          )}
+        </div>
+      )}
     </motion.div>
   );
 };

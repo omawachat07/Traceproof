@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  ShieldAlert,
+  FolderOpen,
   Plus,
   User,
   ArrowRight,
   FileText,
   AlertTriangle,
+  Shield,
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { CaseItem } from '../api/types';
@@ -76,12 +77,18 @@ export const CasesPage: React.FC<CasesPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-lg border border-[#1e2a44] bg-[#0c1222]">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-[#243140] bg-[#101722]">
         <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <FolderOpen className="w-4 h-4 text-[#43D4F4]" />
+            <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
+              Incident Investigation Cases
+            </h2>
+          </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-md border border-[#202d4a] bg-[#070c18] text-xs font-mono text-slate-300 focus:outline-none focus:border-teal-500"
+            className="px-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs font-mono text-[#E2E8F0] focus:outline-none focus:border-[#43D4F4] cursor-pointer"
           >
             <option value="">Status: All Cases</option>
             <option value="open">open</option>
@@ -89,83 +96,88 @@ export const CasesPage: React.FC<CasesPageProps> = ({
             <option value="resolved">resolved</option>
             <option value="closed">closed</option>
           </select>
-          <span className="text-xs font-mono text-slate-400">
-            {cases.length} case(s) found
+          <span className="text-xs font-mono text-[#64748B]">
+            ({cases.length} records)
           </span>
         </div>
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-medium border border-teal-500/40 bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono font-bold bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] transition-colors cursor-pointer shadow-sm"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>New Incident Case</span>
+          <span>NEW INCIDENT CASE</span>
         </button>
       </div>
 
-      {/* Cases List */}
+      {/* Case Cards Grid */}
       {loading ? (
-        <div className="p-12 text-center text-xs font-mono text-slate-400">
-          <span className="inline-block h-2 w-2 rounded-full bg-teal-400 animate-ping mr-2" />
-          Loading incident cases...
+        <div className="p-12 text-center text-xs font-mono text-[#94A3B8]">
+          <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
+          LOADING INVESTIGATION CASES...
         </div>
       ) : cases.length === 0 ? (
         <EmptyState
-          icon={ShieldAlert}
-          title="No Incident Cases"
-          description="There are currently no active or archived incident investigation cases. Create a case manually or escalate an alert from the alert queue."
-          actionLabel="Create Incident Case"
+          icon={AlertTriangle}
+          title="No Incident Cases Found"
+          description="There are currently no investigation cases matching your status filter. Create a new case or escalate an existing alert."
+          actionLabel="Create New Case"
           onAction={() => setShowCreateModal(true)}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {cases.map((c) => (
             <motion.div
               key={c.case_id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.15 }}
               onClick={() => onSelectCase(c.case_id)}
-              className="p-5 rounded-lg border border-[#1e2a44] bg-[#0c1222] hover:bg-[#10172b] hover:border-[#2b3c62] transition-all cursor-pointer group space-y-3"
+              className="flex flex-col justify-between p-5 rounded-xl border border-[#243140] bg-[#101722] hover:border-[#324458] hover:bg-[#151E2B] transition-all cursor-pointer group shadow-sm space-y-4"
             >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-teal-400 font-bold">{c.case_id}</span>
-                    <StatusBadge status={c.status} />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono font-bold text-[#43D4F4] bg-[#43D4F4]/10 px-2 py-0.5 rounded border border-[#43D4F4]/20">
+                    {c.case_id}
+                  </span>
+                  <div className="flex items-center gap-1.5">
                     <SeverityBadge severity={c.severity} />
+                    <StatusBadge status={c.status} />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-100 group-hover:text-teal-300 transition-colors">
-                    {c.title}
-                  </h3>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-teal-400 font-mono group-hover:translate-x-0.5 transition-transform">
-                  <span>Open Investigation</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </div>
+                <h3 className="font-semibold text-sm text-[#F8FAFC] group-hover:text-[#43D4F4] transition-colors line-clamp-1">
+                  {c.title}
+                </h3>
+
+                <p className="text-xs text-[#94A3B8] line-clamp-2 leading-relaxed">
+                  {c.summary || 'Investigation initialized from security alert correlation.'}
+                </p>
               </div>
 
-              {c.summary && (
-                <p className="text-xs text-slate-400 font-mono line-clamp-2 leading-relaxed">
-                  {c.summary}
-                </p>
-              )}
+              <div className="pt-3 border-t border-[#243140] space-y-2.5 font-mono text-xs">
+                <div className="flex items-center justify-between text-[#94A3B8] text-[11px]">
+                  <div className="flex items-center gap-1">
+                    <User className="w-3 h-3 text-[#64748B]" />
+                    <span>{c.analyst}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center gap-1 text-[#43D4F4]">
+                      <Shield className="w-3 h-3" />
+                      {c.alert_count} alert(s)
+                    </span>
+                    <span className="flex items-center gap-1 text-[#71F0AB]">
+                      <FileText className="w-3 h-3" />
+                      {c.notes_count} note(s)
+                    </span>
+                  </div>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#17223b] text-xs font-mono text-slate-400">
-                <div className="flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{c.alert_count} linked alert(s)</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{c.notes_count} analyst note(s)</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-slate-400" />
-                  <span>{c.analyst}</span>
-                </div>
-                <div className="ml-auto text-[11px] text-slate-400">
-                  Updated: {new Date(c.updated_at).toLocaleDateString()}
+                <div className="flex items-center justify-between text-[10px] text-[#64748B] pt-1 border-t border-[#243140]/60">
+                  <span>Updated: {new Date(c.updated_at).toLocaleDateString()}</span>
+                  <span className="flex items-center gap-1 text-[#43D4F4] group-hover:underline">
+                    Inspect Timeline <ArrowRight className="w-3 h-3" />
+                  </span>
                 </div>
               </div>
             </motion.div>
@@ -173,73 +185,84 @@ export const CasesPage: React.FC<CasesPageProps> = ({
         </div>
       )}
 
-      {/* New Case Modal */}
+      {/* CREATE CASE MODAL */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg p-5 rounded-lg border border-[#1e2a44] bg-[#0c1222] shadow-2xl space-y-4 font-mono text-xs">
-            <h3 className="text-sm font-semibold text-slate-100 uppercase tracking-wide">
-              Create New Incident Investigation Case
-            </h3>
+          <div className="w-full max-w-lg p-6 rounded-xl border border-[#243140] bg-[#101722] shadow-2xl space-y-4 font-mono text-xs">
+            <div className="flex items-center justify-between border-b border-[#243140] pb-3">
+              <h3 className="text-sm font-semibold text-[#F8FAFC] uppercase tracking-wide flex items-center gap-2">
+                <Plus className="w-4 h-4 text-[#43D4F4]" />
+                Initialize New Incident Investigation Case
+              </h3>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="text-[#64748B] hover:text-[#F8FAFC] text-lg font-mono leading-none cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+
             <form onSubmit={handleCreateCase} className="space-y-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1 uppercase">Case Title</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1 uppercase">Case Title</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Investigate Credential Spray against Core Admin"
+                  placeholder="e.g. Unauthorized Lateral Access Investigation"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded border border-[#202d4a] bg-[#070c18] text-slate-100 focus:outline-none focus:border-teal-500"
+                  className="w-full px-3 py-2 rounded border border-[#243140] bg-[#080B10] text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1 uppercase">Severity</label>
+                  <label className="block text-[11px] text-[#94A3B8] mb-1 uppercase">Lead Analyst</label>
+                  <input
+                    type="text"
+                    required
+                    value={analyst}
+                    onChange={(e) => setAnalyst(e.target.value)}
+                    className="w-full px-3 py-2 rounded border border-[#243140] bg-[#080B10] text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#94A3B8] mb-1 uppercase">Initial Severity</label>
                   <select
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-[#202d4a] bg-[#070c18] text-slate-100 focus:outline-none focus:border-teal-500"
+                    className="w-full px-3 py-2 rounded border border-[#243140] bg-[#080B10] text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4] cursor-pointer"
                   >
                     <option value="high">HIGH</option>
                     <option value="medium">MEDIUM</option>
                     <option value="low">LOW</option>
                   </select>
                 </div>
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1 uppercase">Lead Analyst</label>
-                  <input
-                    type="text"
-                    required
-                    value={analyst}
-                    onChange={(e) => setAnalyst(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded border border-[#202d4a] bg-[#070c18] text-slate-100 focus:outline-none focus:border-teal-500"
-                  />
-                </div>
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1 uppercase">Investigation Hypothesis / Summary</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1 uppercase">Executive Investigation Summary</label>
                 <textarea
+                  required
                   rows={3}
+                  placeholder="State the observed incident scope, impacted entities, and investigative focus..."
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Summarize initial threat scope..."
-                  className="w-full px-3 py-1.5 rounded border border-[#202d4a] bg-[#070c18] text-slate-100 focus:outline-none focus:border-teal-500 resize-none"
+                  className="w-full px-3 py-2 rounded border border-[#243140] bg-[#080B10] text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4] resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#243140]">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-3 py-1.5 rounded border border-[#202d4a] bg-[#10172b] text-slate-400 hover:text-slate-200 cursor-pointer"
+                  className="px-4 py-2 rounded border border-[#243140] bg-[#080B10] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded border border-teal-500/50 bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 cursor-pointer font-bold"
+                  className="px-4 py-2 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] font-bold cursor-pointer transition-colors"
                 >
                   Create Case
                 </button>

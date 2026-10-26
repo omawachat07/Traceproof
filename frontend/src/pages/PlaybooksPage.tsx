@@ -35,7 +35,7 @@ export const PlaybooksPage: React.FC<{
   const [isSimulateModalOpen, setIsSimulateModalOpen] = useState(false);
   const [selectedPlaybook, setSelectedPlaybook] = useState<PlaybookItem | null>(null);
   const [targetAlertId, setTargetAlertId] = useState<string>(initialAlertId || '');
-  const [operatorName, setOperatorName] = useState<string>('soc-analyst-1');
+  const [operatorName, setOperatorName] = useState<string>('secops_lead');
   const [humanApproved, setHumanApproved] = useState<boolean>(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [latestSimResult, setLatestSimResult] = useState<PlaybookSimulateResponse | null>(null);
@@ -91,7 +91,7 @@ export const PlaybooksPage: React.FC<{
       setError(null);
       const res = await api.simulatePlaybook(selectedPlaybook.playbook_id, {
         alert_id: targetAlertId.trim(),
-        operator: operatorName.trim() || 'analyst',
+        operator: operatorName.trim() || 'secops_lead',
         human_approved: true,
       });
       setLatestSimResult(res);
@@ -105,41 +105,44 @@ export const PlaybooksPage: React.FC<{
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* 1. TOP HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
               SAFE RESPONSE ORCHESTRATION
             </span>
-            <span className="text-xs font-mono text-slate-400">Advisory-Only SOC Playbooks</span>
+            <span className="text-[10px] font-mono text-[#43D4F4]">
+              ADVISORY SOC PLAYBOOKS
+            </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white mt-1">Incident Response Playbooks</h1>
-          <p className="text-sm text-slate-400">
-            Advisory response procedures with human-in-the-loop validation and guaranteed zero live disruption.
+          <h1 className="text-xl font-bold font-mono tracking-tight text-[#F8FAFC]">
+            Standard Incident Response Playbooks
+          </h1>
+          <p className="text-xs text-[#94A3B8] max-w-2xl mt-1 leading-relaxed">
+            Sequential procedure pipelines with human-in-the-loop checkpoints and guaranteed zero live disruption.
           </p>
         </div>
       </div>
 
       {/* Strict Safety Disclaimer Banner */}
-      <div className="p-4 rounded-xl bg-cyan-950/40 border border-cyan-500/30 flex items-start gap-3">
-        <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
-        <div className="text-xs text-cyan-200/90 leading-relaxed space-y-1">
-          <p className="font-semibold text-cyan-300">
-            Strict Safety & Zero-Containment Guarantee
+      <div className="p-4 rounded-xl bg-[#101722] border border-[#243140] flex items-start gap-3">
+        <ShieldCheck className="w-5 h-5 text-[#43D4F4] shrink-0 mt-0.5" />
+        <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
+          <p className="font-semibold text-[#E2E8F0]">
+            Strict Non-Execution Safety Guardrail (Zero Live Containment)
           </p>
           <p>
-            TraceProof enforces safe lab-first incident response. All playbook steps are purely advisory and simulated.
-            <strong> Live containment actions, network isolations, or process terminations are strictly blocked</strong>{' '}
-            (<code className="font-mono text-cyan-300">live_action_prevented: true</code>). Every execution requires explicit
-            analyst human approval.
+            TraceProof strictly enforces lab-first incident response. All playbook steps are advisory and evaluated
+            through simulation. <strong>Live network containment, user lockouts, or process killings are strictly blocked</strong>{' '}
+            (<code className="font-mono text-[#43D4F4]">live_action_prevented: true</code>). Every execution requires mandatory human sign-off.
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+        <div className="p-4 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] text-xs font-mono flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
           {error}
         </div>
       )}
@@ -178,51 +181,51 @@ export const PlaybooksPage: React.FC<{
 
       {/* Latest Simulation Result Banner */}
       {latestSimResult && (
-        <div className="p-5 rounded-xl bg-slate-900 border border-emerald-500/30 text-white space-y-4 shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div className="p-5 rounded-xl bg-[#101722] border border-[#71F0AB]/30 text-white space-y-4 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#243140] pb-3">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <CheckCircle2 className="w-5 h-5 text-[#71F0AB]" />
               <div>
-                <h3 className="font-bold text-white text-base">
+                <h3 className="font-bold text-[#F8FAFC] text-sm font-mono">
                   Playbook Simulation Succeeded: {latestSimResult.playbook_id}
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Run ID: <span className="font-mono text-emerald-400">{latestSimResult.run_id}</span> | Alert:{' '}
-                  <span className="font-mono text-cyan-400">{latestSimResult.alert_id}</span> | Operator:{' '}
-                  <span className="font-mono text-slate-300">{latestSimResult.operator}</span>
+                <p className="text-xs text-[#94A3B8] font-mono">
+                  Run ID: <span className="text-[#71F0AB]">{latestSimResult.run_id}</span> | Target Alert:{' '}
+                  <span className="text-[#43D4F4]">{latestSimResult.alert_id}</span> | Operator:{' '}
+                  <span className="text-[#E2E8F0]">{latestSimResult.operator}</span>
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 self-start sm:self-auto">
-              SIMULATED SUCCESS
+            <span className="px-2.5 py-1 rounded text-xs font-mono font-bold bg-[#71F0AB]/15 text-[#71F0AB] border border-[#71F0AB]/30 self-start sm:self-auto">
+              SIMULATION VERIFIED
             </span>
           </div>
 
-          <p className="text-xs text-slate-300 italic">{latestSimResult.summary}</p>
+          <p className="text-xs text-[#94A3B8] italic font-mono">{latestSimResult.summary}</p>
 
           {/* Steps Breakdown */}
           <div className="space-y-2">
-            <h4 className="text-xs font-mono text-slate-400 uppercase tracking-wider">
-              Step Execution & Safety Verification
+            <h4 className="text-[10px] font-mono text-[#64748B] uppercase tracking-wider">
+              Step Execution &amp; Safety Verification
             </h4>
-            <div className="divide-y divide-slate-800 rounded-lg border border-slate-800 bg-slate-950/60 overflow-hidden">
+            <div className="divide-y divide-[#243140] rounded-lg border border-[#243140] bg-[#080B10] overflow-hidden">
               {latestSimResult.step_results.map((st) => (
-                <div key={st.step_number} className="p-3 text-xs flex items-start justify-between gap-3">
+                <div key={st.step_number} className="p-3 text-xs flex items-start justify-between gap-3 font-mono">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-emerald-400">Step {st.step_number}:</span>
-                      <span className="font-semibold text-slate-200">{st.title}</span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                      <span className="font-bold text-[#71F0AB]">Step {st.step_number}:</span>
+                      <span className="font-semibold text-[#E2E8F0]">{st.title}</span>
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#101722] border border-[#243140] text-[#94A3B8]">
                         {st.action_type}
                       </span>
                     </div>
-                    <p className="text-slate-400 text-[11px] leading-relaxed">{st.guidance}</p>
+                    <p className="text-[#94A3B8] text-[11px] leading-relaxed font-sans">{st.guidance}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
                       LIVE ACTION PREVENTED
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#101722] text-[#E2E8F0] border border-[#243140]">
                       SIMULATED
                     </span>
                   </div>
@@ -231,7 +234,7 @@ export const PlaybooksPage: React.FC<{
             </div>
           </div>
 
-          <div className="text-[11px] font-mono text-cyan-400/80 bg-cyan-950/30 p-2.5 rounded-lg border border-cyan-800/30">
+          <div className="text-[11px] font-mono text-[#43D4F4] bg-[#080B10] p-3 rounded border border-[#243140]">
             {latestSimResult.safety_disclaimer}
           </div>
         </div>
@@ -239,75 +242,77 @@ export const PlaybooksPage: React.FC<{
 
       {/* Playbooks Catalogue */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-emerald-400" />
+            <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-[#71F0AB]" />
               Standard Operating Playbooks
             </h2>
-            <p className="text-xs text-slate-400">
-              Structured step sequences mapped to specific detection triggers.
+            <p className="text-[11px] text-[#64748B]">
+              Standardized procedure pipelines mapped to specific detection triggers
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-400">{playbooks.length} Playbooks</span>
+          <span className="text-xs font-mono text-[#64748B]">{playbooks.length} Playbooks</span>
         </div>
 
         {isLoading ? (
-          <div className="p-8 text-center text-slate-400 text-sm animate-pulse">
-            Loading playbooks catalogue...
+          <div className="p-8 text-center text-[#94A3B8] text-xs font-mono animate-pulse">
+            LOADING PLAYBOOKS CATALOGUE...
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {playbooks.map((pb) => (
               <div
                 key={pb.playbook_id}
-                className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between space-y-4"
+                className="p-5 rounded-xl bg-[#101722] border border-[#243140] hover:border-[#324458] transition flex flex-col justify-between space-y-4 shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        <span className="text-xs font-mono font-bold text-[#71F0AB] bg-[#71F0AB]/10 px-2 py-0.5 rounded border border-[#71F0AB]/20">
                           {pb.playbook_id}
                         </span>
-                        <span className="text-xs font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                        <span className="text-xs font-mono text-[#43D4F4] bg-[#43D4F4]/10 px-2 py-0.5 rounded border border-[#43D4F4]/20">
                           Target: {pb.target_rules.join(', ')}
                         </span>
                       </div>
-                      <h3 className="font-bold text-white text-base">{pb.name}</h3>
+                      <h3 className="font-bold text-[#F8FAFC] text-sm mt-1">{pb.name}</h3>
                     </div>
 
                     <button
                       onClick={() => handleOpenSimulate(pb)}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs shadow-md shadow-emerald-950/40 transition cursor-pointer"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] font-mono text-xs font-bold transition cursor-pointer shadow-sm"
                     >
-                      <Play className="w-3.5 h-3.5 fill-white" />
+                      <Play className="w-3.5 h-3.5 fill-[#080B10]" />
                       <span>Simulate</span>
                     </button>
                   </div>
 
-                  <p className="text-xs text-slate-300 leading-relaxed mb-4">{pb.description}</p>
+                  <p className="text-xs text-[#94A3B8] leading-relaxed mb-4">{pb.description}</p>
 
-                  {/* Step Sequence Preview */}
+                  {/* Step Pipeline Preview */}
                   <div className="space-y-2">
-                    <span className="text-xs font-mono text-slate-400">Response Step Pipeline:</span>
-                    <div className="space-y-1.5">
+                    <span className="text-[10px] font-mono uppercase text-[#64748B] tracking-wider">
+                      Response Step Pipeline:
+                    </span>
+                    <div className="space-y-1.5 font-mono text-xs">
                       {pb.steps.map((st) => (
                         <div
                           key={st.step_number}
-                          className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80 text-xs flex items-start gap-2.5"
+                          className="p-2.5 rounded bg-[#080B10] border border-[#243140] flex items-start gap-2.5"
                         >
-                          <span className="font-mono text-emerald-400 font-bold shrink-0">
+                          <span className="text-[#71F0AB] font-bold shrink-0">
                             {st.step_number}.
                           </span>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-slate-200 truncate">{st.title}</span>
-                              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                              <span className="font-semibold text-[#E2E8F0] truncate">{st.title}</span>
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#101722] text-[#64748B] border border-[#243140]">
                                 {st.action_type}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">{st.guidance}</p>
+                            <p className="text-[11px] text-[#94A3B8] font-sans line-clamp-1 mt-0.5">{st.guidance}</p>
                           </div>
                         </div>
                       ))}
@@ -315,9 +320,9 @@ export const PlaybooksPage: React.FC<{
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <div className="pt-3 border-t border-[#243140] flex items-center justify-between text-[11px] text-[#64748B] font-mono">
                   <span>{pb.steps.length} sequential advisory steps</span>
-                  <span className="text-emerald-400">Approval Required: Yes</span>
+                  <span className="text-[#71F0AB]">Human Approval Required</span>
                 </div>
               </div>
             ))}
@@ -327,28 +332,28 @@ export const PlaybooksPage: React.FC<{
 
       {/* Execution Run History */}
       <div className="space-y-4 pt-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Clock className="w-5 h-5 text-slate-400" />
+            <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#64748B]" />
               Playbook Simulation Audit Log
             </h2>
-            <p className="text-xs text-slate-400">
-              Tamper-evident audit log of simulated playbook runs, analysts, and approval checkpoints.
+            <p className="text-[11px] text-[#64748B]">
+              Tamper-evident audit trail of simulated playbook executions, operators, and checkpoints
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-400">{runs.length} Recorded Runs</span>
+          <span className="text-xs font-mono text-[#64748B]">{runs.length} Recorded Runs</span>
         </div>
 
         {runs.length === 0 ? (
-          <div className="p-8 text-center rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400 text-xs">
-            No playbook runs executed yet. Click "Simulate" on any playbook to run a safe execution test.
+          <div className="p-8 text-center rounded-xl bg-[#101722] border border-[#243140] text-[#64748B] text-xs font-mono">
+            No playbook runs executed yet. Click "Simulate" on any playbook above to run a safe execution test.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60 shadow-lg">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722] shadow-lg">
+            <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
-                <tr className="border-b border-slate-800 bg-slate-950/80 text-slate-400 font-mono text-[11px]">
+                <tr className="border-b border-[#243140] bg-[#080B10] text-[#64748B] text-[10px] uppercase tracking-wider">
                   <th className="p-3">RUN ID</th>
                   <th className="p-3">PLAYBOOK</th>
                   <th className="p-3">TARGET ALERT</th>
@@ -359,37 +364,37 @@ export const PlaybooksPage: React.FC<{
                   <th className="p-3 text-right">TIMESTAMP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800 font-mono">
+              <tbody className="divide-y divide-[#243140]/60">
                 {runs.map((r) => (
-                  <tr key={r.run_id} className="hover:bg-slate-800/30 transition">
-                    <td className="p-3 text-slate-300 font-semibold">{r.run_id}</td>
-                    <td className="p-3 text-emerald-400">{r.playbook_id}</td>
-                    <td className="p-3 text-cyan-400">
+                  <tr key={r.run_id} className="hover:bg-[#151E2B] transition">
+                    <td className="p-3 text-[#E2E8F0] font-semibold">{r.run_id}</td>
+                    <td className="p-3 text-[#71F0AB]">{r.playbook_id}</td>
+                    <td className="p-3 text-[#43D4F4]">
                       {onViewAlertDetail ? (
                         <button
                           onClick={() => onViewAlertDetail(r.alert_id)}
                           className="hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           {r.alert_id}
-                          <ExternalLink className="w-3 h-3 text-slate-400" />
+                          <ExternalLink className="w-3 h-3 text-[#64748B]" />
                         </button>
                       ) : (
                         r.alert_id
                       )}
                     </td>
-                    <td className="p-3 text-slate-300">{r.operator}</td>
+                    <td className="p-3 text-[#E2E8F0]">{r.operator}</td>
                     <td className="p-3 text-center">
-                      <span className="text-emerald-400 font-semibold">VERIFIED</span>
+                      <span className="text-[#71F0AB] font-bold">VERIFIED</span>
                     </td>
                     <td className="p-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
                         {r.status}
                       </span>
                     </td>
-                    <td className="p-3 font-sans text-slate-400 max-w-xs truncate" title={r.summary}>
+                    <td className="p-3 font-sans text-[#94A3B8] max-w-xs truncate" title={r.summary}>
                       {r.summary}
                     </td>
-                    <td className="p-3 text-right text-slate-400">
+                    <td className="p-3 text-right text-[#64748B]">
                       {new Date(r.started_at).toLocaleString()}
                     </td>
                   </tr>
@@ -402,19 +407,19 @@ export const PlaybooksPage: React.FC<{
 
       {/* SIMULATE PLAYBOOK MODAL */}
       {isSimulateModalOpen && selectedPlaybook && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-xl bg-[#101722] border border-[#243140] shadow-2xl p-6 space-y-5 font-mono text-xs">
+            <div className="flex items-center justify-between border-b border-[#243140] pb-3">
               <div>
-                <h3 className="font-bold text-white text-base flex items-center gap-2">
-                  <Play className="w-4 h-4 fill-emerald-400 text-emerald-400" />
-                  Simulate Response Playbook: {selectedPlaybook.playbook_id}
+                <h3 className="font-bold text-[#F8FAFC] text-sm flex items-center gap-2">
+                  <Play className="w-4 h-4 fill-[#71F0AB] text-[#71F0AB]" />
+                  Simulate Response: {selectedPlaybook.playbook_id}
                 </h3>
-                <p className="text-xs text-slate-400">{selectedPlaybook.name}</p>
+                <p className="text-[11px] text-[#64748B]">{selectedPlaybook.name}</p>
               </div>
               <button
                 onClick={() => setIsSimulateModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xl font-mono leading-none cursor-pointer"
+                className="text-[#64748B] hover:text-[#F8FAFC] text-lg font-mono leading-none cursor-pointer"
               >
                 &times;
               </button>
@@ -422,25 +427,25 @@ export const PlaybooksPage: React.FC<{
 
             <form onSubmit={handleExecuteSimulation} className="space-y-4">
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">Target Alert ID:</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">Target Alert ID:</label>
                 <div className="space-y-2">
                   <input
                     type="text"
-                    placeholder="e.g. ALT-2026-0001"
+                    placeholder="e.g. alt-de896660d1d58ce8"
                     value={targetAlertId}
                     onChange={(e) => setTargetAlertId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#43D4F4]"
                     required
                   />
                   {recentAlerts.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-                      <span className="text-slate-400">Quick select:</span>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span className="text-[#64748B]">Quick select:</span>
                       {recentAlerts.slice(0, 3).map((a) => (
                         <button
                           key={a.alert_id}
                           type="button"
                           onClick={() => setTargetAlertId(a.alert_id)}
-                          className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-[#080B10] hover:bg-[#151E2B] text-[#94A3B8] hover:text-[#F8FAFC] border border-[#243140] cursor-pointer"
                         >
                           {a.alert_id} ({a.rule_id})
                         </button>
@@ -451,29 +456,29 @@ export const PlaybooksPage: React.FC<{
               </div>
 
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">Operator / Analyst Name:</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">Operating Analyst:</label>
                 <input
                   type="text"
-                  placeholder="e.g. soc-analyst-1"
+                  placeholder="e.g. secops_lead"
                   value={operatorName}
                   onChange={(e) => setOperatorName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#43D4F4]"
                   required
                 />
               </div>
 
               {/* Safety Checkbox */}
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+              <div className="p-3 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={humanApproved}
                     onChange={(e) => setHumanApproved(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-700 text-emerald-500 focus:ring-0 cursor-pointer"
+                    className="mt-0.5 rounded border-[#243140] text-[#71F0AB] focus:ring-0 cursor-pointer"
                   />
-                  <div className="text-xs text-amber-200/90 leading-relaxed">
-                    <span className="font-semibold text-amber-300 block">
-                      Analyst Sign-off & Human Approval Checkpoint
+                  <div className="text-xs text-[#F59E0B] leading-relaxed font-sans">
+                    <span className="font-semibold block font-mono">
+                      Analyst Sign-off &amp; Human Approval Checkpoint
                     </span>
                     I verify this simulation is executed under lab supervision. I acknowledge that all actions are
                     advisory and that live production isolation is prohibited.
@@ -481,18 +486,18 @@ export const PlaybooksPage: React.FC<{
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#243140]">
                 <button
                   type="button"
                   onClick={() => setIsSimulateModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer"
+                  className="px-4 py-2 rounded border border-[#243140] bg-[#080B10] text-[#94A3B8] hover:text-[#F8FAFC] transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSimulating || !humanApproved}
-                  className="flex items-center gap-2 px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/40 transition disabled:opacity-50 cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded bg-[#71F0AB] hover:bg-[#71F0AB]/90 text-[#080B10] text-xs font-bold transition disabled:opacity-50 cursor-pointer shadow-sm"
                 >
                   {isSimulating ? (
                     <>
@@ -501,7 +506,7 @@ export const PlaybooksPage: React.FC<{
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 fill-white" />
+                      <Play className="w-3.5 h-3.5 fill-[#080B10]" />
                       <span>Execute Simulation</span>
                     </>
                   )}

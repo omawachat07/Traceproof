@@ -11,6 +11,7 @@ import {
   FileCheck2,
   FileX2,
   ArrowRight,
+  Radio,
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { SourceItem, IngestionRunItem, IngestFileResponse } from '../api/types';
@@ -53,7 +54,6 @@ export const TelemetrySourcesPage: React.FC<{
       const sourceList = await api.listSources();
       setSources(sourceList);
 
-      // Fetch runs for the first few sources or active ones
       if (sourceList.length > 0) {
         const allRuns: IngestionRunItem[] = [];
         for (const s of sourceList.slice(0, 5)) {
@@ -147,62 +147,64 @@ export const TelemetrySourcesPage: React.FC<{
     }
   };
 
-  // Compute aggregated ingestion telemetry
   const totalAccepted = runs.reduce((acc, r) => acc + (r.accepted_count || 0), 0);
   const totalDuplicates = runs.reduce((acc, r) => acc + (r.duplicates_count || 0), 0);
   const totalMalformed = runs.reduce((acc, r) => acc + (r.malformed_count || 0), 0);
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* 1. TOP HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              TELEMETRY & INGESTION
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#43D4F4]/10 text-[#43D4F4] border border-[#43D4F4]/20">
+              LOG PIPELINE
             </span>
-            <span className="text-xs font-mono text-slate-400">Idempotent Log Pipeline</span>
+            <span className="text-[10px] font-mono text-[#71F0AB]">
+              IDEMPOTENT SQLITE STORAGE
+            </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white mt-1">Telemetry Sources & Ingestion</h1>
-          <p className="text-sm text-slate-400">
-            Register log sources, ingest synthetic security datasets, and trigger detection evaluation runs.
+          <h1 className="text-xl font-bold font-mono tracking-tight text-[#F8FAFC]">
+            Telemetry Sources & Ingestion Pipeline
+          </h1>
+          <p className="text-xs text-[#94A3B8] max-w-2xl mt-1 leading-relaxed">
+            Register telemetry endpoints, ingest synthetic datasets, and run in-memory detection evaluation runs.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => setIsRegisterModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs border border-slate-700 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#080B10] hover:bg-[#151E2B] text-[#F8FAFC] font-mono text-xs border border-[#243140] transition cursor-pointer"
           >
-            <PlusCircle className="w-4 h-4 text-slate-400" />
-            Register Source
+            <PlusCircle className="w-3.5 h-3.5 text-[#43D4F4]" />
+            <span>Register Source</span>
           </button>
           <button
             onClick={() => handleOpenIngest()}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-sm shadow-lg shadow-cyan-950/40 transition cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] font-mono text-xs font-bold shadow-md transition cursor-pointer"
           >
-            <UploadCloud className="w-4 h-4" />
-            Ingest Telemetry
+            <UploadCloud className="w-3.5 h-3.5" />
+            <span>Ingest Telemetry</span>
           </button>
         </div>
       </div>
 
       {/* Scope Disclaimer */}
-      <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 flex items-start gap-3">
-        <Database className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
-        <div className="text-xs text-slate-300 leading-relaxed space-y-1">
-          <p className="font-semibold text-white">Idempotent Ingestion & Storage Pipeline</p>
+      <div className="p-4 rounded-xl bg-[#101722] border border-[#243140] flex items-start gap-3">
+        <Database className="w-4 h-4 text-[#43D4F4] shrink-0 mt-0.5" />
+        <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
+          <p className="font-semibold text-[#E2E8F0]">Deterministic Ingestion & Idempotency Guarantees</p>
           <p>
             Ingested records are parsed, validated, and normalized to UTC timestamps. Duplicate event IDs are safely
-            ignored via idempotent SQLite inserts. Evaluating an ingested batch immediately runs registered detection
-            rules and persists alerts.
+            ignored via idempotent SQLite inserts. Ingestion immediately invokes detection rules and updates alert queues.
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+        <div className="p-4 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] text-xs font-mono flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
           {error}
         </div>
       )}
@@ -245,42 +247,44 @@ export const TelemetrySourcesPage: React.FC<{
 
       {/* Ingestion Result Success Banner */}
       {ingestResult && (
-        <div className="p-5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 space-y-3">
+        <div className="p-5 rounded-xl bg-[#71F0AB]/10 border border-[#71F0AB]/30 text-[#71F0AB] space-y-3 shadow-lg">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-              <h3 className="font-bold text-white text-base">Ingestion Completed Successfully</h3>
+              <CheckCircle2 className="w-5 h-5 text-[#71F0AB]" />
+              <h3 className="font-bold text-[#F8FAFC] text-sm font-mono">
+                Ingestion Completed & Detections Evaluated
+              </h3>
             </div>
-            <span className="text-xs font-mono text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/20 px-2 py-0.5 rounded">
               RUN: {ingestResult.run_id}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-            <div className="p-2.5 rounded bg-slate-950/60 border border-emerald-500/20">
-              <span className="text-slate-400 block">Accepted Events:</span>
-              <span className="text-emerald-400 font-bold text-sm">+{ingestResult.accepted_count}</span>
+            <div className="p-2.5 rounded bg-[#080B10] border border-[#71F0AB]/20">
+              <span className="text-[#94A3B8] block text-[10px]">Accepted Events:</span>
+              <span className="text-[#71F0AB] font-bold text-sm">+{ingestResult.accepted_count}</span>
             </div>
-            <div className="p-2.5 rounded bg-slate-950/60 border border-emerald-500/20">
-              <span className="text-slate-400 block">Duplicates Filtered:</span>
-              <span className="text-slate-300 font-bold text-sm">{ingestResult.duplicates_count}</span>
+            <div className="p-2.5 rounded bg-[#080B10] border border-[#71F0AB]/20">
+              <span className="text-[#94A3B8] block text-[10px]">Duplicates Filtered:</span>
+              <span className="text-[#F8FAFC] font-bold text-sm">{ingestResult.duplicates_count}</span>
             </div>
-            <div className="p-2.5 rounded bg-slate-950/60 border border-emerald-500/20">
-              <span className="text-slate-400 block">Malformed Records:</span>
-              <span className="text-slate-300 font-bold text-sm">{ingestResult.malformed_count}</span>
+            <div className="p-2.5 rounded bg-[#080B10] border border-[#71F0AB]/20">
+              <span className="text-[#94A3B8] block text-[10px]">Malformed Records:</span>
+              <span className="text-[#F8FAFC] font-bold text-sm">{ingestResult.malformed_count}</span>
             </div>
-            <div className="p-2.5 rounded bg-slate-950/60 border border-emerald-500/20">
-              <span className="text-slate-400 block">Alerts Generated:</span>
-              <span className="text-rose-400 font-bold text-sm">+{ingestResult.alerts_generated}</span>
+            <div className="p-2.5 rounded bg-[#080B10] border border-[#71F0AB]/20">
+              <span className="text-[#94A3B8] block text-[10px]">Alerts Generated:</span>
+              <span className="text-[#EF4444] font-bold text-sm">+{ingestResult.alerts_generated}</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between text-xs pt-1">
-            <p className="text-slate-300">{ingestResult.message}</p>
+            <p className="text-[#E2E8F0] font-sans">{ingestResult.message}</p>
             {ingestResult.alerts_generated > 0 && onViewAlerts && (
               <button
                 onClick={onViewAlerts}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] font-mono font-bold text-xs transition cursor-pointer shadow-sm"
               >
                 <span>View Generated Alerts</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -290,27 +294,27 @@ export const TelemetrySourcesPage: React.FC<{
         </div>
       )}
 
-      {/* Sources Listing */}
+      {/* Sources Grid */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <HardDrive className="w-5 h-5 text-cyan-400" />
-              Registered Telemetry Sources
+            <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
+              <Radio className="w-4 h-4 text-[#43D4F4]" />
+              Monitored Telemetry Feeds
             </h2>
-            <p className="text-xs text-slate-400">
-              Configured log ingest endpoints with format contracts and health statuses.
+            <p className="text-[11px] text-[#64748B]">
+              Registered log collectors with schema contracts and operational statuses
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-400">{sources.length} Sources</span>
+          <span className="text-xs font-mono text-[#64748B]">{sources.length} Feeds</span>
         </div>
 
         {isLoading ? (
-          <div className="p-8 text-center text-slate-400 text-sm animate-pulse">
-            Loading telemetry sources...
+          <div className="p-8 text-center text-[#94A3B8] text-xs font-mono animate-pulse">
+            LOADING TELEMETRY SOURCES...
           </div>
         ) : sources.length === 0 ? (
-          <div className="p-8 text-center rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400 text-sm">
+          <div className="p-8 text-center rounded-xl bg-[#101722] border border-[#243140] text-[#94A3B8] text-xs font-mono">
             No telemetry sources registered yet. Click "Register Source" to add one.
           </div>
         ) : (
@@ -318,45 +322,45 @@ export const TelemetrySourcesPage: React.FC<{
             {sources.map((s) => (
               <div
                 key={s.source_id}
-                className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition space-y-4 flex flex-col justify-between"
+                className="p-5 rounded-xl bg-[#101722] border border-[#243140] hover:border-[#324458] transition-all space-y-4 flex flex-col justify-between shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div>
-                      <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                      <span className="text-xs font-mono font-bold text-[#43D4F4] bg-[#43D4F4]/10 px-2 py-0.5 rounded border border-[#43D4F4]/20">
                         {s.source_id}
                       </span>
-                      <h3 className="font-semibold text-white text-base mt-1.5">{s.source_name}</h3>
+                      <h3 className="font-semibold text-[#F8FAFC] text-sm mt-1.5">{s.source_name}</h3>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#71F0AB] animate-pulse" />
                       {s.most_recent_status || 'active'}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-400 leading-relaxed min-h-[36px]">
+                  <p className="text-xs text-[#94A3B8] leading-relaxed min-h-[36px]">
                     {s.description || 'Raw security event collector feed.'}
                   </p>
 
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono mt-3">
-                    <div className="p-2 rounded bg-slate-950/60 border border-slate-800/80">
-                      <span className="text-slate-400 text-[10px] block">TYPE</span>
-                      <span className="text-slate-300">{s.source_type}</span>
+                    <div className="p-2 rounded bg-[#080B10] border border-[#243140]">
+                      <span className="text-[#64748B] text-[10px] block">TYPE</span>
+                      <span className="text-[#E2E8F0]">{s.source_type}</span>
                     </div>
-                    <div className="p-2 rounded bg-slate-950/60 border border-slate-800/80">
-                      <span className="text-slate-400 text-[10px] block">FORMAT</span>
-                      <span className="text-slate-300 uppercase">{s.format}</span>
+                    <div className="p-2 rounded bg-[#080B10] border border-[#243140]">
+                      <span className="text-[#64748B] text-[10px] block">FORMAT</span>
+                      <span className="text-[#E2E8F0] uppercase">{s.format}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400 font-mono">
+                <div className="pt-3 border-t border-[#243140] flex items-center justify-between">
+                  <span className="text-[10px] text-[#64748B] font-mono">
                     Registered: {new Date(s.registered_at).toLocaleDateString()}
                   </span>
                   <button
                     onClick={() => handleOpenIngest(s.source_id)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 font-medium text-xs border border-cyan-500/30 transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#151E2B] hover:bg-[#1C283A] text-[#43D4F4] font-mono text-xs border border-[#243140] transition cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
                     <span>Ingest Here</span>
@@ -368,52 +372,52 @@ export const TelemetrySourcesPage: React.FC<{
         )}
       </div>
 
-      {/* Ingestion Runs History */}
+      {/* Ingestion Runs History Table */}
       <div className="space-y-4 pt-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Clock className="w-5 h-5 text-slate-400" />
+            <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#64748B]" />
               Ingestion Execution Telemetry
             </h2>
-            <p className="text-xs text-slate-400">
-              Deterministic log parsing run history, event counts, and deduplication audit records.
+            <p className="text-[11px] text-[#64748B]">
+              Deterministic log parsing run history, event counts, and deduplication audit records
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-400">{runs.length} Recorded Runs</span>
+          <span className="text-xs font-mono text-[#64748B]">{runs.length} Recorded Runs</span>
         </div>
 
         {runs.length === 0 ? (
-          <div className="p-8 text-center rounded-xl bg-slate-900/40 border border-slate-800 text-slate-400 text-xs">
+          <div className="p-8 text-center rounded-xl bg-[#101722] border border-[#243140] text-[#64748B] text-xs font-mono">
             No ingestion runs recorded yet. Use the "Ingest Telemetry" button above to ingest sample datasets.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60 shadow-lg">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722] shadow-lg">
+            <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
-                <tr className="border-b border-slate-800 bg-slate-950/80 text-slate-400 font-mono text-[11px]">
+                <tr className="border-b border-[#243140] bg-[#080B10] text-[#64748B] text-[10px] uppercase tracking-wider">
                   <th className="p-3">RUN ID</th>
                   <th className="p-3">SOURCE ID</th>
                   <th className="p-3">FILE / PRESET</th>
-                  <th className="p-3 text-center text-emerald-400">ACCEPTED</th>
-                  <th className="p-3 text-center text-slate-400">DUPLICATES</th>
-                  <th className="p-3 text-center text-rose-400">MALFORMED</th>
+                  <th className="p-3 text-center text-[#71F0AB]">ACCEPTED</th>
+                  <th className="p-3 text-center text-[#94A3B8]">DUPLICATES</th>
+                  <th className="p-3 text-center text-[#EF4444]">MALFORMED</th>
                   <th className="p-3">STATUS</th>
                   <th className="p-3 text-right">TIMESTAMP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800 font-mono">
+              <tbody className="divide-y divide-[#243140]/60">
                 {runs.map((r) => (
-                  <tr key={r.run_id} className="hover:bg-slate-800/30 transition">
-                    <td className="p-3 text-slate-300 font-semibold">{r.run_id}</td>
-                    <td className="p-3 text-cyan-400">{r.source_id || 'n/a'}</td>
-                    <td className="p-3 text-slate-400 max-w-xs truncate" title={r.file_path}>
+                  <tr key={r.run_id} className="hover:bg-[#151E2B] transition">
+                    <td className="p-3 text-[#E2E8F0] font-semibold">{r.run_id}</td>
+                    <td className="p-3 text-[#43D4F4]">{r.source_id || 'n/a'}</td>
+                    <td className="p-3 text-[#94A3B8] max-w-xs truncate" title={r.file_path}>
                       {r.file_path}
                     </td>
-                    <td className="p-3 text-center text-emerald-400 font-semibold">+{r.accepted_count}</td>
-                    <td className="p-3 text-center text-slate-400">{r.duplicates_count}</td>
+                    <td className="p-3 text-center text-[#71F0AB] font-bold">+{r.accepted_count}</td>
+                    <td className="p-3 text-center text-[#94A3B8]">{r.duplicates_count}</td>
                     <td className="p-3 text-center">
-                      <span className={r.malformed_count > 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}>
+                      <span className={r.malformed_count > 0 ? 'text-[#EF4444] font-bold' : 'text-[#64748B]'}>
                         {r.malformed_count}
                       </span>
                     </td>
@@ -421,14 +425,14 @@ export const TelemetrySourcesPage: React.FC<{
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                           r.status === 'success' || r.status === 'completed'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                            : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                            ? 'bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20'
+                            : 'bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/20'
                         }`}
                       >
                         {r.status}
                       </span>
                     </td>
-                    <td className="p-3 text-right text-slate-400">
+                    <td className="p-3 text-right text-[#64748B]">
                       {new Date(r.started_at).toLocaleString()}
                     </td>
                   </tr>
@@ -441,21 +445,21 @@ export const TelemetrySourcesPage: React.FC<{
 
       {/* MODAL 1: Ingest Telemetry */}
       {isIngestModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-xl bg-[#101722] border border-[#243140] shadow-2xl p-6 space-y-5 font-mono text-xs">
+            <div className="flex items-center justify-between border-b border-[#243140] pb-3">
               <div>
-                <h3 className="font-bold text-white text-lg flex items-center gap-2">
-                  <UploadCloud className="w-5 h-5 text-cyan-400" />
+                <h3 className="font-bold text-[#F8FAFC] text-sm flex items-center gap-2">
+                  <UploadCloud className="w-4 h-4 text-[#43D4F4]" />
                   Ingest Security Telemetry
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Select a registered source and feed synthetic log telemetry.
+                <p className="text-[11px] text-[#64748B]">
+                  Feed synthetic log telemetry into the deterministic detection pipeline
                 </p>
               </div>
               <button
                 onClick={() => setIsIngestModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xl font-mono leading-none cursor-pointer"
+                className="text-[#64748B] hover:text-[#F8FAFC] text-lg font-mono leading-none cursor-pointer"
               >
                 &times;
               </button>
@@ -463,15 +467,15 @@ export const TelemetrySourcesPage: React.FC<{
 
             <form onSubmit={handleExecuteIngest} className="space-y-4">
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">Target Source:</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">Target Log Feed:</label>
                 <select
                   value={targetSourceId}
                   onChange={(e) => setTargetSourceId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+                  className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#43D4F4]"
                 >
                   {sources.map((s) => (
                     <option key={s.source_id} value={s.source_id}>
-                      {s.source_id} — {s.source_name} ({s.format})
+                      {s.source_id} &mdash; {s.source_name} ({s.format})
                     </option>
                   ))}
                 </select>
@@ -479,15 +483,15 @@ export const TelemetrySourcesPage: React.FC<{
 
               {/* Mode Toggle */}
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">Ingestion Mode:</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">Ingestion Mode:</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setIngestMode('preset')}
-                    className={`p-2.5 rounded-lg text-xs font-medium border text-center transition cursor-pointer ${
+                    className={`p-2 rounded text-xs font-medium border text-center transition cursor-pointer ${
                       ingestMode === 'preset'
-                        ? 'bg-cyan-600/20 border-cyan-500/50 text-cyan-300'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        ? 'bg-[#43D4F4]/10 border-[#43D4F4]/40 text-[#43D4F4] font-bold'
+                        : 'bg-[#080B10] border-[#243140] text-[#94A3B8] hover:text-[#F8FAFC]'
                     }`}
                   >
                     Built-in Sample Preset
@@ -495,10 +499,10 @@ export const TelemetrySourcesPage: React.FC<{
                   <button
                     type="button"
                     onClick={() => setIngestMode('upload')}
-                    className={`p-2.5 rounded-lg text-xs font-medium border text-center transition cursor-pointer ${
+                    className={`p-2 rounded text-xs font-medium border text-center transition cursor-pointer ${
                       ingestMode === 'upload'
-                        ? 'bg-cyan-600/20 border-cyan-500/50 text-cyan-300'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        ? 'bg-[#43D4F4]/10 border-[#43D4F4]/40 text-[#43D4F4] font-bold'
+                        : 'bg-[#080B10] border-[#243140] text-[#94A3B8] hover:text-[#F8FAFC]'
                     }`}
                   >
                     Upload JSON / JSONL
@@ -508,7 +512,7 @@ export const TelemetrySourcesPage: React.FC<{
 
               {ingestMode === 'preset' ? (
                 <div>
-                  <label className="block text-xs font-mono text-slate-300 mb-1">Select Preset:</label>
+                  <label className="block text-[11px] text-[#94A3B8] mb-1">Select Preset:</label>
                   <div className="space-y-2">
                     {[
                       {
@@ -534,10 +538,10 @@ export const TelemetrySourcesPage: React.FC<{
                     ].map((p) => (
                       <label
                         key={p.id}
-                        className={`p-3 rounded-lg border flex items-start gap-3 cursor-pointer transition ${
+                        className={`p-2.5 rounded border flex items-start gap-2.5 cursor-pointer transition ${
                           selectedPreset === p.id
-                            ? 'bg-slate-800/80 border-cyan-500/50 text-white'
-                            : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                            ? 'bg-[#151E2B] border-[#43D4F4]/50 text-[#F8FAFC]'
+                            : 'bg-[#080B10] border-[#243140] text-[#94A3B8] hover:border-[#324458]'
                         }`}
                       >
                         <input
@@ -546,11 +550,11 @@ export const TelemetrySourcesPage: React.FC<{
                           value={p.id}
                           checked={selectedPreset === p.id}
                           onChange={(e) => setSelectedPreset(e.target.value)}
-                          className="mt-1"
+                          className="mt-0.5"
                         />
                         <div>
-                          <p className="font-semibold text-xs text-slate-200">{p.name}</p>
-                          <p className="text-[11px] text-slate-400 leading-normal">{p.desc}</p>
+                          <p className="font-semibold text-xs text-[#E2E8F0]">{p.name}</p>
+                          <p className="text-[11px] text-[#64748B] leading-normal font-sans">{p.desc}</p>
                         </div>
                       </label>
                     ))}
@@ -558,7 +562,7 @@ export const TelemetrySourcesPage: React.FC<{
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-mono text-slate-300 mb-1">
+                  <label className="block text-[11px] text-[#94A3B8] mb-1">
                     Select JSON or JSONL file (Max 5MB):
                   </label>
                   <input
@@ -569,36 +573,36 @@ export const TelemetrySourcesPage: React.FC<{
                         setSelectedFile(e.target.files[0]);
                       }
                     }}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-300 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer"
+                    className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#94A3B8] file:mr-3 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#151E2B] file:text-[#E2E8F0] hover:file:bg-[#1C283A] cursor-pointer"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[10px] text-[#64748B] mt-1 font-sans">
                     Must adhere to normalized SecurityEvent schema or raw collector format.
                   </p>
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#243140]">
                 <button
                   type="button"
                   onClick={() => setIsIngestModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer"
+                  className="px-4 py-2 rounded border border-[#243140] bg-[#080B10] text-[#94A3B8] hover:text-[#F8FAFC] transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingIngest}
-                  className="flex items-center gap-2 px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg shadow-cyan-950/40 transition disabled:opacity-50 cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] text-xs font-bold transition disabled:opacity-50 cursor-pointer shadow-sm"
                 >
                   {isSubmittingIngest ? (
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>Ingesting & Evaluating...</span>
+                      <span>Ingesting &amp; Evaluating...</span>
                     </>
                   ) : (
                     <>
                       <UploadCloud className="w-3.5 h-3.5" />
-                      <span>Ingest & Run Detections</span>
+                      <span>Ingest &amp; Run Detections</span>
                     </>
                   )}
                 </button>
@@ -610,16 +614,16 @@ export const TelemetrySourcesPage: React.FC<{
 
       {/* MODAL 2: Register New Source */}
       {isRegisterModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="font-bold text-white text-base flex items-center gap-2">
-                <PlusCircle className="w-5 h-5 text-cyan-400" />
-                Register Log Source
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-xl bg-[#101722] border border-[#243140] shadow-2xl p-6 space-y-4 font-mono text-xs">
+            <div className="flex items-center justify-between border-b border-[#243140] pb-3">
+              <h3 className="font-bold text-[#F8FAFC] text-sm flex items-center gap-2">
+                <PlusCircle className="w-4 h-4 text-[#43D4F4]" />
+                Register Log Source Feed
               </h3>
               <button
                 onClick={() => setIsRegisterModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xl font-mono leading-none cursor-pointer"
+                className="text-[#64748B] hover:text-[#F8FAFC] text-lg font-mono leading-none cursor-pointer"
               >
                 &times;
               </button>
@@ -627,36 +631,36 @@ export const TelemetrySourcesPage: React.FC<{
 
             <form onSubmit={handleRegisterSource} className="space-y-3">
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">Source ID (Slug):</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">Source ID (Slug):</label>
                 <input
                   type="text"
                   placeholder="e.g. okta-sso-logs, crowdstrike-fdr"
                   value={newSourceId}
                   onChange={(e) => setNewSourceId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+                  className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#43D4F4]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">Source Display Name:</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">Display Name:</label>
                 <input
                   type="text"
                   placeholder="e.g. Okta Identity Provider Feed"
                   value={newSourceName}
                   onChange={(e) => setNewSourceName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                  className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-mono text-slate-300 mb-1">Source Type:</label>
+                  <label className="block text-[11px] text-[#94A3B8] mb-1">Source Type:</label>
                   <select
                     value={newSourceType}
                     onChange={(e) => setNewSourceType(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+                    className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#43D4F4] cursor-pointer"
                   >
                     <option value="auth_log">Authentication Log</option>
                     <option value="endpoint">Endpoint / Process</option>
@@ -665,11 +669,11 @@ export const TelemetrySourcesPage: React.FC<{
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-mono text-slate-300 mb-1">Format:</label>
+                  <label className="block text-[11px] text-[#94A3B8] mb-1">Format:</label>
                   <select
                     value={newSourceFormat}
                     onChange={(e) => setNewSourceFormat(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
+                    className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] font-mono focus:outline-none focus:border-[#43D4F4] cursor-pointer"
                   >
                     <option value="json">JSON Array</option>
                     <option value="jsonl">JSON Lines (.jsonl)</option>
@@ -678,28 +682,28 @@ export const TelemetrySourcesPage: React.FC<{
               </div>
 
               <div>
-                <label className="block text-xs font-mono text-slate-300 mb-1">Description:</label>
+                <label className="block text-[11px] text-[#94A3B8] mb-1">Description:</label>
                 <textarea
-                  placeholder="Brief summary of what security telemetry this feed provides..."
+                  placeholder="Security telemetry description..."
                   value={newSourceDesc}
                   onChange={(e) => setNewSourceDesc(e.target.value)}
                   rows={2}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 resize-none"
+                  className="w-full bg-[#080B10] border border-[#243140] rounded p-2 text-xs text-[#F8FAFC] focus:outline-none focus:border-[#43D4F4] resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#243140]">
                 <button
                   type="button"
                   onClick={() => setIsRegisterModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer"
+                  className="px-4 py-2 rounded border border-[#243140] bg-[#080B10] text-[#94A3B8] hover:text-[#F8FAFC] transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isRegistering}
-                  className="px-5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] text-xs font-bold transition disabled:opacity-50 cursor-pointer"
                 >
                   {isRegistering ? 'Registering...' : 'Register Source'}
                 </button>

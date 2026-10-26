@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 import type { HealthResponse } from '../../api/types';
-import { RefreshCw, Database } from 'lucide-react';
+import { RefreshCw, Database, Terminal } from 'lucide-react';
 
 interface HeaderProps {
   currentSection: string;
@@ -38,49 +38,65 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleManualRefresh = () => {
     onRefresh();
-    setLastRefreshed(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    setLastRefreshed(
+      new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    );
     checkHealth();
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-[#1c2944] bg-[#090e1a]/95 px-6 backdrop-blur-md">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#243140] bg-[#080B10]/95 px-6 backdrop-blur-md select-none">
+      {/* Active Section & Forensic Path */}
       <div className="flex items-center gap-3">
-        <h1 className="text-sm font-semibold tracking-wide text-slate-100 uppercase">{currentSection}</h1>
+        <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#64748B]">
+          <Terminal className="w-3.5 h-3.5 text-[#43D4F4]" />
+          <span>TRACEPROOF</span>
+          <span className="text-[#243140]">/</span>
+        </div>
+        <h1 className="text-xs sm:text-sm font-semibold tracking-wider text-[#F8FAFC] uppercase font-mono">
+          {currentSection}
+        </h1>
       </div>
 
-      <div className="flex items-center gap-4">
-        {/* Backend Connectivity Status */}
-        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded border border-[#1e2c48] bg-[#0e1628] text-xs">
+      {/* Operations Telemetry Bar */}
+      <div className="flex items-center gap-3">
+        {/* Environment / API Connectivity */}
+        <div className="flex items-center gap-2 px-2.5 py-1 rounded bg-[#101722] border border-[#243140] text-xs font-mono">
           {isOnline ? (
             <>
-              <span className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-              <span className="font-mono text-emerald-400">API CONNECTED</span>
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#71F0AB] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#71F0AB]" />
+              </span>
+              <span className="text-[#71F0AB] font-semibold text-[11px]">API ONLINE</span>
             </>
           ) : (
             <>
-              <span className="flex h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]" />
-              <span className="font-mono text-red-400">API OFFLINE</span>
+              <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
+              <span className="text-[#EF4444] font-semibold text-[11px]">OFFLINE</span>
             </>
           )}
         </div>
 
-        {/* Database target indicator */}
+        {/* Database Target */}
         {health && (
-          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#1e2c48] bg-[#0e1628] text-xs text-slate-400 font-mono">
-            <Database className="w-3.5 h-3.5 text-slate-400" />
-            <span className="truncate max-w-[150px]">{health.database_target}</span>
+          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#101722] border border-[#243140] text-[11px] text-[#94A3B8] font-mono">
+            <Database className="w-3.5 h-3.5 text-[#43D4F4]" />
+            <span className="text-[#64748B]">DB:</span>
+            <span className="text-[#E2E8F0]">{health.database_target}</span>
           </div>
         )}
 
-        {/* Refresh button */}
+        {/* Sync Trigger */}
         <button
           onClick={handleManualRefresh}
           disabled={isRefreshing}
-          title={`Last refreshed at ${lastRefreshed}`}
-          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-slate-300 rounded border border-[#1e2c48] bg-[#0e1628] hover:bg-[#141f38] hover:border-[#2d3e64] transition-all cursor-pointer disabled:opacity-50"
+          title={`Last synchronized: ${lastRefreshed}`}
+          className="flex items-center gap-1.5 px-3 py-1 text-xs font-mono text-[#E2E8F0] rounded bg-[#101722] border border-[#243140] hover:border-[#324458] hover:bg-[#151E2B] transition-all cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-teal-400' : ''}`} />
-          <span className="hidden sm:inline">SYNC</span>
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#43D4F4]' : 'text-[#64748B]'}`} />
+          <span className="text-[11px] font-semibold">SYNC</span>
+          <span className="hidden sm:inline text-[10px] text-[#64748B] ml-1">({lastRefreshed})</span>
         </button>
       </div>
     </header>
