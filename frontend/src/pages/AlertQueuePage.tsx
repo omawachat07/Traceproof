@@ -8,6 +8,7 @@ import {
   ArrowUpDown,
   User,
   ShieldAlert,
+  AlertTriangle,
 } from 'lucide-react';
 import { api } from '../api/client';
 import type { AlertListItem } from '../api/types';
@@ -29,6 +30,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
 }) => {
   const [alerts, setAlerts] = useState<AlertListItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<{ status?: number; message: string } | null>(null);
   const [totalCount, setTotalCount] = useState<number>(0);
 
   // Filters
@@ -50,6 +52,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
 
   const fetchAlerts = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await api.listAlerts({
         status: statusFilter || undefined,
@@ -64,8 +67,12 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
       });
       setAlerts(res.alerts);
       setTotalCount(res.total_count);
+      setError(null);
     } catch (err: any) {
-      onShowToast(err.message || 'Failed to fetch alert queue', 'error');
+      const status = typeof err?.status === 'number' ? err.status : undefined;
+      const message = err?.message || 'Failed to fetch alert queue';
+      setError({ status, message });
+      onShowToast(message, 'error');
     } finally {
       setLoading(false);
     }
@@ -250,14 +257,48 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
             <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
             Loading alerts...
           </div>
+        ) : error ? (
+          <div className="p-8">
+            <EmptyState
+              icon={AlertTriangle}
+              title={
+                error.status === 401
+                  ? 'Authentication Required'
+                  : error.status === 500
+                  ? 'API Server Error (500)'
+                  : !error.status
+                  ? 'Backend Service Unavailable'
+                  : 'Failed to Retrieve Alert Queue'
+              }
+              description={error.message}
+              actionLabel="Retry Request"
+              onAction={fetchAlerts}
+            />
+          </div>
         ) : alerts.length === 0 ? (
           <div className="p-8">
             <EmptyState
               icon={Filter}
-              title="No alerts match these filters"
-              description="Try adjusting your filter criteria or search query to find matching alerts."
-              actionLabel="Reset filters"
-              onAction={handleResetFilters}
+              title={
+                search || statusFilter || priorityFilter || severityFilter || ruleFilter || assignedFilter
+                  ? 'No alerts match these filters'
+                  : 'SOC Alert Queue is Empty'
+              }
+              description={
+                search || statusFilter || priorityFilter || severityFilter || ruleFilter || assignedFilter
+                  ? 'Try adjusting your filter criteria or search query to find matching alerts.'
+                  : 'No security alerts are recorded in the repository. Ingest synthetic telemetry to evaluate detection rules.'
+              }
+              actionLabel={
+                search || statusFilter || priorityFilter || severityFilter || ruleFilter || assignedFilter
+                  ? 'Reset filters'
+                  : undefined
+              }
+              onAction={
+                search || statusFilter || priorityFilter || severityFilter || ruleFilter || assignedFilter
+                  ? handleResetFilters
+                  : undefined
+              }
             />
           </div>
         ) : (
@@ -308,7 +349,11 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
                       </div>
                     </td>
                     <td className="py-2.5 px-3 text-[#94A3B8]" onClick={() => onSelectAlert(alert.alert_id)}>
-                      {alert.source_ip}
+                      {alert.source_ip ? (
+                        <span>{alert.source_ip}</span>
+                      ) : (
+                        <span className="text-[#64748B] italic">—</span>
+                      )}
                     </td>
                     <td className="py-2.5 px-3" onClick={() => onSelectAlert(alert.alert_id)}>
                       {alert.assigned_to ? (

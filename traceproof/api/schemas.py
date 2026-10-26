@@ -55,7 +55,7 @@ class AlertListItem(BaseModel):
     priority_reason: Optional[str] = None
     status: str
     username: str
-    source_ip: str
+    source_ip: Optional[str] = None
     assigned_to: Optional[str] = None
     triggered_at: str
     updated_at: str
@@ -77,7 +77,7 @@ class SecurityEventItem(BaseModel):
     action: str
     status: str
     user: str
-    source_ip: str
+    source_ip: Optional[str] = None
     destination_ip: Optional[str] = None
     source_port: Optional[int] = None
     destination_port: Optional[int] = None
@@ -118,7 +118,7 @@ class AlertDetailResponse(BaseModel):
     description: str
     explanation: str
     username: str
-    source_ip: str
+    source_ip: Optional[str] = None
     triggered_at: str
     updated_at: str
     assigned_to: Optional[str] = None
@@ -151,31 +151,32 @@ class AlertAssignRequest(BaseModel):
 # =============================================================================
 
 class CaseCreateRequest(BaseModel):
-    title: str
-    summary: str = ""
+    title: str = Field(..., min_length=1, max_length=200)
+    summary: str = Field(default="", max_length=5000)
     alert_ids: List[str] = Field(default_factory=list)
-    analyst: Optional[str] = "analyst"
-    severity: Optional[str] = "medium"
+    analyst: Optional[str] = Field(default="analyst", max_length=100)
+    severity: Optional[str] = Field(default="medium", max_length=20)
+    classification: Optional[str] = Field(default="demo", max_length=20)
 
 
 class CaseStatusUpdateRequest(BaseModel):
-    status: str
-    analyst: Optional[str] = "analyst"
+    status: str = Field(..., max_length=50)
+    analyst: Optional[str] = Field(default="analyst", max_length=100)
 
 
 class CaseSummaryUpdateRequest(BaseModel):
-    summary: str
-    analyst: Optional[str] = "analyst"
+    summary: str = Field(..., max_length=5000)
+    analyst: Optional[str] = Field(default="analyst", max_length=100)
 
 
 class CaseAttachAlertsRequest(BaseModel):
     alert_ids: List[str]
-    analyst: Optional[str] = "analyst"
+    analyst: Optional[str] = Field(default="analyst", max_length=100)
 
 
 class CaseNoteCreateRequest(BaseModel):
-    content: str
-    analyst: Optional[str] = "analyst"
+    content: str = Field(..., min_length=1, max_length=10000)
+    analyst: Optional[str] = Field(default="analyst", max_length=100)
 
 
 class CaseNoteItem(BaseModel):
@@ -193,7 +194,7 @@ class TimelineEventItem(BaseModel):
     action: str
     status: str
     user: str
-    source_ip: str
+    source_ip: Optional[str] = None
     destination_ip: Optional[str] = None
     source_port: Optional[int] = None
     destination_port: Optional[int] = None
@@ -221,6 +222,7 @@ class CaseItem(BaseModel):
     alert_ids: List[str]
     alert_count: int
     notes_count: int
+    classification: Optional[str] = "demo"
 
 
 class CaseDetailResponse(BaseModel):
@@ -408,3 +410,91 @@ class PlaybookRunHistoryItem(BaseModel):
     summary: str
     started_at: str
     completed_at: Optional[str] = None
+
+
+# =============================================================================
+# AUTHENTICATION & USER PROFILE
+# =============================================================================
+
+class UserRegisterRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=32)
+    email: str = Field(..., min_length=5, max_length=255)
+    password: str = Field(..., min_length=8, max_length=128)
+    display_name: Optional[str] = Field(default=None, max_length=100)
+
+
+class UserLoginRequest(BaseModel):
+    username_or_email: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class UserProfileResponse(BaseModel):
+    user_id: str
+    username: str
+    email: str
+    display_name: str
+    role: str
+    is_active: bool
+    created_at: str
+    updated_at: str
+    requires_password_change: bool = False
+
+
+class UserProfileUpdateRequest(BaseModel):
+    display_name: Optional[str] = Field(default=None, max_length=100)
+    email: Optional[str] = Field(default=None, min_length=5, max_length=255)
+
+
+class UserRoleUpdateRequest(BaseModel):
+    role: str = Field(..., max_length=20)
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class SessionItem(BaseModel):
+    session_id: str
+    user_id: str
+    created_at: str
+    expires_at: str
+    last_activity_at: str
+    ip_address: Optional[str] = None
+    user_agent: Optional[str] = None
+    is_current: bool = False
+
+
+class BootstrapStatusResponse(BaseModel):
+    has_bootstrap: bool
+    username: Optional[str] = None
+    must_change: bool = False
+
+
+class AuthStatusResponse(BaseModel):
+    authenticated: bool
+    role: str
+    user: Optional[UserProfileResponse] = None
+    registration_enabled: bool = True
+    requires_password_change: bool = False
+
+
+# =============================================================================
+# COLLECTOR PERMISSION SETUP
+# =============================================================================
+
+class ChannelPermissionTokenRequest(BaseModel):
+    channel_name: str = Field(..., max_length=64)
+    admin_username: Optional[str] = Field(default=None, max_length=64)
+    admin_password: Optional[str] = Field(default=None, max_length=128)
+
+
+class ChannelPermissionApplyRequest(BaseModel):
+    channel_name: str = Field(..., max_length=64)
+    confirmation_token: str = Field(..., min_length=16, max_length=64)
+
+
+class ChannelPermissionCancelRequest(BaseModel):
+    confirmation_token: str = Field(..., min_length=16, max_length=64)
+
+

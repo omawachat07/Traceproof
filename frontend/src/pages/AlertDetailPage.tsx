@@ -204,7 +204,13 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           </div>
           <div>
             <span className="text-[10px] text-[#64748B] uppercase block">Source IP Address</span>
-            <div className="text-[#F8FAFC] font-bold mt-1">{alert.source_ip}</div>
+            <div className="text-[#F8FAFC] font-bold mt-1">
+              {alert.source_ip ? (
+                <span>{alert.source_ip}</span>
+              ) : (
+                <span className="text-[#94A3B8] font-normal italic">— (Host Local)</span>
+              )}
+            </div>
           </div>
           <div>
             <span className="text-[10px] text-[#64748B] uppercase block">Assigned Analyst</span>
@@ -346,19 +352,100 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
                       </div>
                     </div>
 
-                    {/* Raw JSON Syntax Inspector */}
+                    {/* Evidence-First Inspector */}
                     {isExpanded && (
-                      <div className="p-3.5 border-t border-[#243140] bg-[#04060A] space-y-2">
-                        <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B]">
-                          <span className="flex items-center gap-1 text-[#43D4F4]">
-                            <FileCode className="w-3 h-3" />
-                            Normalized Event JSON
-                          </span>
+                      <div className="p-3.5 border-t border-[#243140] bg-[#04060A] space-y-3">
+                        <div className="text-[10px] font-mono text-[#64748B] uppercase tracking-wider flex items-center justify-between">
+                          <span>Observed Forensic Evidence</span>
                           <span>Event ID: {ev.event_id}</span>
                         </div>
-                        <pre className="text-[11px] font-mono text-[#A7F3D0] bg-[#080B10] p-3 rounded border border-[#243140] overflow-x-auto leading-relaxed">
-                          {JSON.stringify(ev, null, 2)}
-                        </pre>
+
+                        {/* Structured Evidence Key-Value Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono bg-[#080B10] p-3 rounded-lg border border-[#243140]">
+                          <div>
+                            <span className="text-[10px] text-[#64748B] block">Observed Process</span>
+                            <span className="text-[#F8FAFC] font-semibold break-all">
+                              {(ev.details as any)?.process_name || '—'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-[#64748B] block">Process ID / PID</span>
+                            <span className="text-[#E2E8F0]">
+                              {(ev.details as any)?.process_id || '—'}
+                            </span>
+                          </div>
+
+                          {(ev.details as any)?.command_line && (
+                            <div className="sm:col-span-2">
+                              <span className="text-[10px] text-[#64748B] block">Observed Command Line</span>
+                              <pre className="text-[11px] text-[#71F0AB] bg-[#101722] p-2 rounded border border-[#243140] overflow-x-auto whitespace-pre-wrap break-all mt-0.5">
+                                {(ev.details as any)?.command_line}
+                              </pre>
+                            </div>
+                          )}
+
+                          <div>
+                            <span className="text-[10px] text-[#64748B] block">Parent Process</span>
+                            <span className="text-[#E2E8F0] break-all">
+                              {(ev.details as any)?.parent_process_name || '—'}
+                              {(ev.details as any)?.parent_process_id ? ` (PID: ${(ev.details as any).parent_process_id})` : ''}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-[#64748B] block">Target Account</span>
+                            <span className="text-[#43D4F4] font-semibold">
+                              {ev.user || '—'}
+                              {(ev.details as any)?.target_domain ? ` (${(ev.details as any).target_domain})` : ''}
+                            </span>
+                          </div>
+
+                          <div>
+                            <span className="text-[10px] text-[#64748B] block">Source IP / Port</span>
+                            <span className="text-[#E2E8F0]">
+                              {ev.source_ip ? (
+                                `${ev.source_ip}${(ev.details as any)?.source_port ? `:${(ev.details as any).source_port}` : ''}`
+                              ) : (
+                                <span className="text-[#64748B] italic">— (Host Local)</span>
+                              )}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-[#64748B] block">Log Channel & Record ID</span>
+                            <span className="text-[#E2E8F0]">
+                              {(ev.details as any)?.channel || '—'}
+                              {(ev.details as any)?.record_id ? ` (Rec #${(ev.details as any).record_id})` : ''}
+                            </span>
+                          </div>
+
+                          {(ev.details as any)?.logon_type && (
+                            <div>
+                              <span className="text-[10px] text-[#64748B] block">Logon Type</span>
+                              <span className="text-[#E2E8F0]">Type {(ev.details as any).logon_type}</span>
+                            </div>
+                          )}
+
+                          {(ev.details as any)?.failure_reason && (
+                            <div className="sm:col-span-2">
+                              <span className="text-[10px] text-[#64748B] block">Failure Reason / Status</span>
+                              <span className="text-[#EF4444]">
+                                {(ev.details as any).failure_reason} (Status: {(ev.details as any)?.failure_status || '—'})
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Normalized JSON Inspector */}
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B]">
+                            <span className="flex items-center gap-1 text-[#43D4F4]">
+                              <FileCode className="w-3 h-3" />
+                              Normalized Event JSON
+                            </span>
+                          </div>
+                          <pre className="text-[11px] font-mono text-[#A7F3D0] bg-[#080B10] p-3 rounded border border-[#243140] overflow-x-auto leading-relaxed max-h-56">
+                            {JSON.stringify(ev, null, 2)}
+                          </pre>
+                        </div>
                       </div>
                     )}
                   </div>

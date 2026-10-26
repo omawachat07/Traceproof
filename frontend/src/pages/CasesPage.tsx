@@ -28,6 +28,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
 }) => {
   const [cases, setCases] = useState<CaseItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<{ status?: number; message: string } | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('');
 
   // Create Case Modal
@@ -39,11 +40,16 @@ export const CasesPage: React.FC<CasesPageProps> = ({
 
   const fetchCases = async () => {
     setLoading(true);
+    setError(null);
     try {
       const data = await api.listCases(statusFilter || undefined);
       setCases(data);
+      setError(null);
     } catch (err: any) {
-      onShowToast(err.message || 'Failed to list cases', 'error');
+      const status = typeof err?.status === 'number' ? err.status : undefined;
+      const message = err?.message || 'Failed to list cases';
+      setError({ status, message });
+      onShowToast(message, 'error');
     } finally {
       setLoading(false);
     }
@@ -116,11 +122,31 @@ export const CasesPage: React.FC<CasesPageProps> = ({
           <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
           Loading cases...
         </div>
+      ) : error ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title={
+            error.status === 401
+              ? 'Authentication Required'
+              : error.status === 500
+              ? 'API Server Error (500)'
+              : !error.status
+              ? 'Backend Service Unavailable'
+              : 'Failed to Retrieve Cases'
+          }
+          description={error.message}
+          actionLabel="Retry Request"
+          onAction={fetchCases}
+        />
       ) : cases.length === 0 ? (
         <EmptyState
           icon={AlertTriangle}
-          title="No cases match these filters"
-          description="There are currently no investigation cases matching the selected status filter."
+          title={statusFilter ? 'No cases match this status' : 'No Investigation Cases Recorded'}
+          description={
+            statusFilter
+              ? 'There are currently no investigation cases matching the selected status filter.'
+              : 'No incident investigation cases are currently recorded in the repository.'
+          }
           actionLabel="Create Case"
           onAction={() => setShowCreateModal(true)}
         />

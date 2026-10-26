@@ -4,6 +4,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from traceproof.api.deps import (
+    get_current_user_role,
     get_repo,
     get_triage_service,
     require_analyst_permission,
@@ -118,6 +119,7 @@ def list_alerts(
 @router.get("/{alert_id}", response_model=AlertDetailResponse)
 def get_alert_detail(
     alert_id: str,
+    role: UserRole = Depends(get_current_user_role),
     repo: EventRepository = Depends(get_repo),
 ) -> AlertDetailResponse:
     """Retrieve complete alert details with supporting events, audit history, and linked cases."""
@@ -166,8 +168,9 @@ def get_alert_detail(
         for h in history_entries
     ]
 
-    # Linked cases
-    all_cases = repo.list_cases()
+    # Linked cases (strictly isolate private operational cases from public/viewer requests)
+    classification_filter = "demo" if role in (UserRole.PUBLIC, UserRole.VIEWER) else None
+    all_cases = repo.list_cases(classification=classification_filter)
     linked_cases = [
         CaseBrief(
             case_id=c.case_id,
@@ -241,7 +244,7 @@ def update_alert_status(
             detail=str(e),
         )
 
-    return get_alert_detail(alert_id, repo)
+    return get_alert_detail(alert_id, role=_role, repo=repo)
 
 
 @router.patch("/{alert_id}/assign", response_model=AlertDetailResponse)
@@ -265,7 +268,7 @@ def assign_alert(
             detail=f"Alert '{alert_id}' not found.",
         )
 
-    return get_alert_detail(alert_id, repo)
+    return get_alert_detail(alert_id, role=_role, repo=repo)
 
 
 @router.get("/{alert_id}/history", response_model=List[AlertHistoryItem])

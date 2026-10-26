@@ -358,6 +358,28 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output validation results as raw JSON to stdout",
     )
 
+    # Command: admin
+    admin_cmd = subparsers.add_parser("admin", help="Manage local administrator credentials and lifecycle")
+    admin_sub = admin_cmd.add_subparsers(dest="admin_action", help="Admin actions")
+
+    # admin init
+    admin_init = admin_sub.add_parser("init", help="Initialize local administrator account with secure password")
+    admin_init.add_argument("--username", default="admin", help="Administrator username (default: admin)")
+    admin_init.add_argument("--password", "-p", help="Administrator password (if omitted, prompts interactively)")
+    admin_init.add_argument("--no-must-change", action="store_true", help="Do not enforce password change at first web login")
+    admin_init.add_argument("--db", default="traceproof.db", help="Path to SQLite database file")
+
+    # admin reset-password
+    admin_reset = admin_sub.add_parser("reset-password", help="Reset/rotate administrator password without losing platform data")
+    admin_reset.add_argument("--username", default="admin", help="Administrator username (default: admin)")
+    admin_reset.add_argument("--password", "-p", help="New administrator password (if omitted, prompts interactively)")
+    admin_reset.add_argument("--must-change", action="store_true", help="Enforce password change at next web login")
+    admin_reset.add_argument("--db", default="traceproof.db", help="Path to SQLite database file")
+
+    # admin status
+    admin_status = admin_sub.add_parser("status", help="Inspect administrator account status without revealing secrets")
+    admin_status.add_argument("--db", default="traceproof.db", help="Path to SQLite database file")
+
     return parser
 
 
@@ -1027,6 +1049,83 @@ def handle_case(args: argparse.Namespace) -> None:
         repo.close()
 
 
+def handle_admin(args: argparse.Namespace) -> None:
+    """Handle admin management subcommands."""
+    import getpass
+    from traceproof.auth.service import AuthService, WeakPasswordError
+    from traceproof.storage.repository import EventRepository
+    from traceproof.storage.db import init_db
+
+    db_path = Path(args.db)
+    init_db(db_path)
+    repo = EventRepository(db_path)
+    auth_svc = AuthService(repo)
+
+    try:
+        if args.admin_action == "init":
+            cursor = repo.conn.cursor()
+            cursor.execute("SELECT user_id FROM users WHERE username = ? AND role = 'admin';", (args.username,))
+            if cursor.fetchone():
+                print(f"[!] Administrator account '{args.username}' already exists in {db_path.name}.")
+                print(f"[i] To rotate the password, run: python -m traceproof admin reset-password")
+                return
+
+            pw = args.password
+            if not pw:
+                pw1 = getpass.getpass(f"Enter initial administrator password for '{args.username}': ")
+                pw2 = getpass.getpass("Confirm initial administrator password: ")
+                if pw1 != pw2:
+                    print("[-] Error: Passwords do not match.", file=sys.stderr)
+                    sys.exit(1)
+                pw = pw1
+
+            must_change = not getattr(args, "no_must_change", False)
+            auth_svc.bootstrap_admin(pw, username=args.username, must_change=must_change)
+            print(f"[+] Administrator account '{args.username}' initialized successfully.")
+            print(f"[+] Hashed credentials stored securely in {db_path.name}.")
+            if must_change:
+                print(f"[i] First-login password change is enforced at next web console login (127.0.0.1:5173).")
+
+        elif args.admin_action == "reset-password":
+            pw = args.password
+            if not pw:
+                pw1 = getpass.getpass(f"Enter new administrator password for '{args.username}': ")
+                pw2 = getpass.getpass("Confirm new administrator password: ")
+                if pw1 != pw2:
+                    print("[-] Error: Passwords do not match.", file=sys.stderr)
+                    sys.exit(1)
+                pw = pw1
+
+            must_change = getattr(args, "must_change", False)
+            auth_svc.reset_admin_password(pw, username=args.username, must_change=must_change)
+            print(f"[+] Administrator password for '{args.username}' rotated successfully.")
+            print(f"[+] All existing active sessions for '{args.username}' have been invalidated.")
+            print(f"[+] Application data, alerts, cases, and telemetry preserved.")
+
+        elif args.admin_action == "status":
+            cursor = repo.conn.cursor()
+            cursor.execute("SELECT user_id, username, email, is_active, created_at, updated_at FROM users WHERE role = 'admin';")
+            rows = cursor.fetchall()
+            if not rows:
+                print(f"[-] No administrator account found in {db_path.name}.")
+                print(f"[i] Run 'python -m traceproof admin init' to set up initial credentials.")
+                return
+
+            print(f"[+] Local Administrator Status ({db_path.name}):")
+            for r in rows:
+                req_change = auth_svc.requires_password_change(r["user_id"])
+                print(f"    - Username: {r['username']}")
+                print(f"    - Email: {r['email']}")
+                print(f"    - Active: {'Yes' if r['is_active'] else 'No'}")
+                print(f"    - Password Change Required: {'Yes' if req_change else 'No'}")
+                print(f"    - Last Updated: {r['updated_at']}")
+    except WeakPasswordError as e:
+        print(f"[-] Password Validation Error: {e}", file=sys.stderr)
+        sys.exit(1)
+    finally:
+        repo.close()
+
+
 def main() -> None:
     """Entry point for the TraceProof CLI."""
     parser = build_parser()
@@ -1065,6 +1164,11 @@ def main() -> None:
                 print("Please specify a playbook action: list, preview, simulate")
                 sys.exit(1)
             handle_playbook(args)
+        elif args.command == "admin":
+            if not getattr(args, "admin_action", None):
+                print("Please specify an admin action: init, reset-password, status")
+                sys.exit(1)
+            handle_admin(args)
         else:
             parser.print_help()
     except (EventParsingError, FileNotFoundError) as err:

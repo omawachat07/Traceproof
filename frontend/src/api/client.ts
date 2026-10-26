@@ -9,6 +9,9 @@ import type {
   AlertListResponse,
   AlertStatusUpdateRequest,
   AlertSummaryResponse,
+  AuthStatusResponse,
+  BootstrapStatusResponse,
+  CollectorActivityResponse,
   CaseAttachAlertsRequest,
   CaseCreateRequest,
   CaseDetailResponse,
@@ -21,14 +24,24 @@ import type {
   IngestFileResponse,
   IngestionRunItem,
   OverviewSummaryResponse,
+  PasswordChangeRequest,
   PlaybookItem,
   PlaybookRunHistoryItem,
   PlaybookSimulateRequest,
   PlaybookSimulateResponse,
   RuleCatalogueItem,
+  SessionItem,
+  CollectorStatusResponse,
   SourceItem,
   SourceRegisterRequest,
+  UserLoginRequest,
+  UserProfile,
+  UserProfileUpdateRequest,
+  UserRegisterRequest,
   ValidationSuiteResponse,
+  ChannelPermissionInfo,
+  PermissionTokenResponse,
+  PermissionApplyResponse,
 } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
@@ -57,6 +70,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
 
   const response = await fetch(url, {
+    credentials: 'include',
     ...options,
     headers,
   });
@@ -234,6 +248,10 @@ export const api = {
     return request<IngestionRunItem[]>(`/sources/${encodeURIComponent(sourceId)}/runs`);
   },
 
+  async listAllRuns(limit: number = 100): Promise<IngestionRunItem[]> {
+    return request<IngestionRunItem[]>(`/sources/runs/all?limit=${limit}`);
+  },
+
   async ingestSourceTelemetry(
     sourceId: string,
     params: { samplePreset?: string; file?: File }
@@ -269,5 +287,122 @@ export const api = {
 
   async listPlaybookRuns(): Promise<PlaybookRunHistoryItem[]> {
     return request<PlaybookRunHistoryItem[]>('/playbooks/runs');
+  },
+
+  // Authentication & Account System
+  async getAuthStatus(): Promise<AuthStatusResponse> {
+    return request<AuthStatusResponse>('/auth/me');
+  },
+
+  async getBootstrapStatus(): Promise<BootstrapStatusResponse> {
+    return request<BootstrapStatusResponse>('/auth/bootstrap-status');
+  },
+
+  async login(payload: UserLoginRequest): Promise<UserProfile> {
+    return request<UserProfile>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async register(payload: UserRegisterRequest): Promise<UserProfile> {
+    return request<UserProfile>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async logout(): Promise<{ success: boolean; message: string }> {
+    return request<{ success: boolean; message: string }>('/auth/logout', {
+      method: 'POST',
+    });
+  },
+
+  async updateProfile(payload: UserProfileUpdateRequest): Promise<UserProfile> {
+    return request<UserProfile>('/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async changePassword(payload: PasswordChangeRequest): Promise<{ success: boolean; message: string }> {
+    return request<{ success: boolean; message: string }>('/auth/password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listSessions(): Promise<SessionItem[]> {
+    return request<SessionItem[]>('/auth/sessions');
+  },
+
+  async revokeSession(sessionId: string): Promise<{ success: boolean; message: string }> {
+    return request<{ success: boolean; message: string }>(`/auth/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // Local Operating System Collector
+  async getCollectorStatus(): Promise<CollectorStatusResponse> {
+    return request<CollectorStatusResponse>('/collector/status');
+  },
+
+  async getCollectorActivity(): Promise<CollectorActivityResponse> {
+    return request<CollectorActivityResponse>('/collector/activity');
+  },
+
+  async pollCollector(): Promise<{ success: boolean; cycle_result: any; status: CollectorStatusResponse }> {
+    return request<{ success: boolean; cycle_result: any; status: CollectorStatusResponse }>('/collector/poll', {
+      method: 'POST',
+    });
+  },
+
+  async startCollector(): Promise<{ success: boolean; is_running: boolean; message: string; status: CollectorStatusResponse }> {
+    return request<{ success: boolean; is_running: boolean; message: string; status: CollectorStatusResponse }>('/collector/start', {
+      method: 'POST',
+    });
+  },
+
+  async stopCollector(): Promise<{ success: boolean; is_running: boolean; message: string; status: CollectorStatusResponse }> {
+    return request<{ success: boolean; is_running: boolean; message: string; status: CollectorStatusResponse }>('/collector/stop', {
+      method: 'POST',
+    });
+  },
+
+  // Collector Permission Setup
+  async getChannelPermissionInfo(channel: string): Promise<ChannelPermissionInfo> {
+    return request<ChannelPermissionInfo>(`/collector/permissions/info?channel=${encodeURIComponent(channel)}`);
+  },
+
+  async requestPermissionToken(
+    channelName: string,
+    adminUsername?: string,
+    adminPassword?: string
+  ): Promise<PermissionTokenResponse> {
+    return request<PermissionTokenResponse>('/collector/permissions/token', {
+      method: 'POST',
+      body: JSON.stringify({
+        channel_name: channelName,
+        admin_username: adminUsername || undefined,
+        admin_password: adminPassword || undefined,
+      }),
+    });
+  },
+
+  async applyPermissionRemediation(channelName: string, confirmationToken: string): Promise<PermissionApplyResponse> {
+    return request<PermissionApplyResponse>('/collector/permissions/apply', {
+      method: 'POST',
+      body: JSON.stringify({
+        channel_name: channelName,
+        confirmation_token: confirmationToken,
+      }),
+    });
+  },
+
+  async cancelPermissionRemediation(confirmationToken: string): Promise<{ cancelled: boolean; message: string }> {
+    return request<{ cancelled: boolean; message: string }>('/collector/permissions/cancel', {
+      method: 'POST',
+      body: JSON.stringify({ confirmation_token: confirmationToken }),
+    });
   },
 };

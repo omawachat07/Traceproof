@@ -44,7 +44,13 @@ export interface OverviewSummaryResponse {
     suite_name: string;
     total_rules: number;
     validation_corpus_scenarios: number;
+    passed_scenarios?: number;
+    failed_scenarios?: number;
     status: string;
+    precision?: number;
+    recall?: number;
+    f1_score?: number;
+    benchmark_duration_ms?: number;
   };
 }
 
@@ -68,7 +74,7 @@ export interface AlertListItem {
   priority_reason?: string;
   status: 'new' | 'triaged' | 'investigating' | 'escalated' | 'resolved' | 'false_positive' | string;
   username: string;
-  source_ip: string;
+  source_ip: string | null;
   assigned_to?: string | null;
   triggered_at: string;
   updated_at: string;
@@ -90,7 +96,7 @@ export interface SecurityEventItem {
   action: string;
   status: string;
   user: string;
-  source_ip: string;
+  source_ip: string | null;
   destination_ip?: string | null;
   source_port?: number | null;
   destination_port?: number | null;
@@ -131,7 +137,7 @@ export interface AlertDetailResponse {
   description: string;
   explanation: string;
   username: string;
-  source_ip: string;
+  source_ip: string | null;
   triggered_at: string;
   updated_at: string;
   assigned_to?: string | null;
@@ -202,7 +208,7 @@ export interface TimelineEventItem {
   action: string;
   status: string;
   user: string;
-  source_ip: string;
+  source_ip: string | null;
   destination_ip?: string | null;
   source_port?: number | null;
   destination_port?: number | null;
@@ -401,4 +407,166 @@ export interface PlaybookRunHistoryItem {
   summary: string;
   started_at: string;
   completed_at?: string | null;
+}
+
+// =============================================================================
+// AUTHENTICATION & USER PROFILE
+// =============================================================================
+
+export interface UserProfile {
+  user_id: string;
+  username: string;
+  email: string;
+  display_name: string;
+  role: 'analyst' | 'admin' | string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  requires_password_change?: boolean;
+}
+
+export type UserProfileResponse = UserProfile;
+
+export interface AuthStatusResponse {
+  authenticated: boolean;
+  role: string;
+  user: UserProfile | null;
+  registration_enabled: boolean;
+  requires_password_change?: boolean;
+}
+
+export interface BootstrapStatusResponse {
+  has_bootstrap: boolean;
+  username: string | null;
+  must_change: boolean;
+}
+
+export interface CollectorActivityBucket {
+  timestamp: string;
+  count: number;
+  windows_count: number;
+}
+
+export interface CollectorActivityResponse {
+  total_events: number;
+  total_windows_events: number;
+  buckets: CollectorActivityBucket[];
+}
+
+export interface UserRegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+  display_name?: string;
+}
+
+export interface UserLoginRequest {
+  username_or_email: string;
+  password: string;
+}
+
+export interface UserProfileUpdateRequest {
+  display_name?: string;
+  email?: string;
+}
+
+export interface PasswordChangeRequest {
+  current_password: string;
+  new_password: string;
+}
+
+export interface SessionItem {
+  session_id: string;
+  user_id: string;
+  created_at: string;
+  expires_at: string;
+  last_activity_at: string;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  is_current: boolean;
+}
+
+// =============================================================================
+// LOCAL OPERATING SYSTEM COLLECTOR
+// =============================================================================
+
+export interface CollectorChannelStatus {
+  channel_name: string;
+  display_name: string;
+  accessible: boolean;
+  status: 'HEALTHY' | 'PERMISSION_DENIED' | 'NOT_INSTALLED' | 'DISABLED' | 'NO_EVENTS' | 'ERROR' | string;
+  event_ids?: string[];
+  error?: string | null;
+  description: string;
+  last_record_id: number;
+  events_collected: number;
+  last_event_time?: string | null;
+  remediation_guidance?: string | null;
+  remediation_available?: boolean;
+  remediation_action_id?: string | null;
+}
+
+export interface ChannelPermissionInfo {
+  channel_name: string;
+  action_id: string;
+  display_name: string;
+  target_group: string;
+  requested_permission: string;
+  permission_type: string;
+  reason: string;
+  impact: string;
+  audit_prerequisites: string[];
+  manual_instructions: string[];
+  manual_command: string;
+  rollback_instructions: string[];
+  rollback_command: string;
+  operating_mode?: 'local_monitoring' | 'public_demo';
+  can_configure_permissions?: boolean;
+  remediation_disabled_reason?: string | null;
+  admin_initialized?: boolean;
+  admin_must_change_password?: boolean;
+  admin_setup_instructions?: string;
+}
+
+export interface PermissionTokenResponse {
+  token: string;
+  expires_in_seconds: number;
+  channel_name: string;
+  action_id: string;
+  info: ChannelPermissionInfo;
+  authorized_admin?: string;
+}
+
+export interface PermissionApplyResponse {
+  success: boolean;
+  cancelled?: boolean;
+  channel_name: string;
+  action_taken?: string;
+  group_member?: boolean;
+  channel_accessible?: boolean;
+  channel_status?: string;
+  message: string;
+  audit_prerequisites?: string[];
+  rollback_command?: string;
+  rollback_instructions?: string[];
+}
+
+export interface CollectorStatusResponse {
+  mode: string;
+  operating_mode?: 'local_monitoring' | 'public_demo';
+  can_configure_permissions?: boolean;
+  remediation_disabled_reason?: string | null;
+  is_windows: boolean;
+  machine_name: string;
+  is_local_machine: boolean;
+  is_running: boolean;
+  permission_status: 'granted' | 'partial' | 'denied';
+  accessible_channels_count: number;
+  total_channels_count: number;
+  events_collected_total: number;
+  alerts_generated_total: number;
+  last_poll_timestamp?: string | null;
+  last_event_timestamp?: string | null;
+  channels: CollectorChannelStatus[];
+  remediation_guidance?: string | null;
 }

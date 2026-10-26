@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS events (
     action TEXT NOT NULL,
     status TEXT NOT NULL,
     user TEXT NOT NULL,
-    source_ip TEXT NOT NULL,
+    source_ip TEXT,
     destination_ip TEXT,
     source_port INTEGER,
     destination_port INTEGER,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS alerts (
     description TEXT,
     explanation TEXT NOT NULL,
     username TEXT NOT NULL,
-    source_ip TEXT NOT NULL,
+    source_ip TEXT,
     triggered_at TEXT NOT NULL,
     observed_time_window_json TEXT NOT NULL,
     configured_thresholds_json TEXT NOT NULL,
@@ -76,11 +76,13 @@ CREATE TABLE IF NOT EXISTS cases (
     status TEXT NOT NULL DEFAULT 'open',
     assigned_analyst TEXT DEFAULT 'analyst',
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'utc')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'utc'))
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'utc')),
+    classification TEXT NOT NULL DEFAULT 'demo'
 );
 
 CREATE INDEX IF NOT EXISTS idx_cases_status ON cases(status);
 CREATE INDEX IF NOT EXISTS idx_cases_created_at ON cases(created_at);
+CREATE INDEX IF NOT EXISTS idx_cases_classification ON cases(classification);
 
 CREATE TABLE IF NOT EXISTS case_alerts (
     case_id TEXT NOT NULL,
@@ -168,3 +170,72 @@ CREATE TABLE IF NOT EXISTS playbook_runs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_playbook_runs_alert ON playbook_runs(alert_id);
+
+-- Account System, Sessions, and Audit Logging
+CREATE TABLE IF NOT EXISTS users (
+    user_id TEXT PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'analyst',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'utc')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'utc'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    session_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'utc')),
+    expires_at TEXT NOT NULL,
+    last_activity_at TEXT NOT NULL DEFAULT (datetime('now', 'utc')),
+    ip_address TEXT,
+    user_agent TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS security_audit_log (
+    audit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp TEXT NOT NULL DEFAULT (datetime('now', 'utc')),
+    event_type TEXT NOT NULL,
+    user_id TEXT,
+    actor TEXT NOT NULL,
+    ip_address TEXT,
+    details_json TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_security_audit_timestamp ON security_audit_log(timestamp);
+CREATE INDEX IF NOT EXISTS idx_security_audit_user ON security_audit_log(user_id);
+CREATE INDEX IF NOT EXISTS idx_security_audit_type ON security_audit_log(event_type);
+
+CREATE TABLE IF NOT EXISTS login_rate_limits (
+    rate_key TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    first_attempt_at TEXT NOT NULL,
+    locked_until TEXT
+);
+
+CREATE TABLE IF NOT EXISTS collector_watermarks (
+    channel TEXT PRIMARY KEY,
+    last_record_id INTEGER NOT NULL DEFAULT 0,
+    last_event_time TEXT,
+    events_collected INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'utc'))
+);
+
+CREATE TABLE IF NOT EXISTS collector_status_log (
+    log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp TEXT NOT NULL DEFAULT (datetime('now', 'utc')),
+    channel TEXT NOT NULL,
+    status TEXT NOT NULL,
+    message TEXT
+);
+

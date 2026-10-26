@@ -47,7 +47,6 @@ class SuspiciousProcessExecutionRule(BaseDetectionRule):
         "event_type",
         "action",
         "user",
-        "source_ip",
     )
 
     def __init__(
@@ -82,7 +81,7 @@ class SuspiciousProcessExecutionRule(BaseDetectionRule):
                 continue
             if ev.event_type != "process":
                 continue
-            if not ev.user or not ev.source_ip or ev.timestamp is None:
+            if not ev.user or ev.timestamp is None:
                 continue
 
             details = ev.details if isinstance(ev.details, dict) else {}
@@ -106,15 +105,16 @@ class SuspiciousProcessExecutionRule(BaseDetectionRule):
                 continue
 
             raw_cmd = details.get("command_line") or details.get("process_name") or "Unknown"
+            host_display = ev.source_ip or details.get("computer") or "local host"
             explanation = (
                 f"Observed execution of process with suspicious indicator '{matched_indicator}' "
-                f"in field '{matched_field}' for user '{ev.user}' on host '{ev.source_ip}'. "
+                f"in field '{matched_field}' for user '{ev.user}' on host '{host_display}'. "
                 f"Full command: '{raw_cmd}'."
             )
 
             rec_action = (
                 f"Inspect the complete process lineage (parent process, process tree) for user '{ev.user}' "
-                f"on host '{ev.source_ip}'. If encoded commands are present, decode the base64 payload to "
+                f"on host '{host_display}'. If encoded commands are present, decode the base64 payload to "
                 f"inspect the underlying commands and verify whether this execution was authorized."
             )
 

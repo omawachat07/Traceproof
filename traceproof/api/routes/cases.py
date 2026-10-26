@@ -5,6 +5,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from traceproof.api.deps import (
+    get_current_user_role,
     get_repo,
     get_report_generator,
     get_timeline_service,
@@ -41,6 +42,7 @@ router = APIRouter(prefix="/cases", tags=["Cases"])
 def _to_case_item(case, repo: EventRepository) -> CaseItem:
     notes = repo.get_case_notes(case.case_id)
     analyst_name = getattr(case, "assigned_analyst", getattr(case, "analyst", "analyst"))
+    classification = getattr(case, "classification", "demo")
     return CaseItem(
         case_id=case.case_id,
         title=case.title,
@@ -53,16 +55,19 @@ def _to_case_item(case, repo: EventRepository) -> CaseItem:
         alert_ids=list(case.alert_ids),
         alert_count=len(case.alert_ids),
         notes_count=len(notes),
+        classification=classification,
     )
 
 
 @router.get("", response_model=List[CaseItem])
 def list_cases(
     status: Optional[str] = Query(None, description="Filter by case status: open, investigating, resolved, closed"),
+    role: UserRole = Depends(get_current_user_role),
     repo: EventRepository = Depends(get_repo),
 ) -> List[CaseItem]:
     """List investigation cases with optional status filter."""
-    cases = repo.list_cases(status=status)
+    classification_filter = "demo" if role in (UserRole.PUBLIC, UserRole.VIEWER) else None
+    cases = repo.list_cases(status=status, classification=classification_filter)
     return [_to_case_item(c, repo) for c in cases]
 
 
@@ -80,6 +85,7 @@ def create_case(
             alert_ids=payload.alert_ids,
             assigned_analyst=payload.analyst or "analyst",
             severity=payload.severity or "medium",
+            classification=payload.classification or "demo",
         )
     except AlertNotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
@@ -92,11 +98,15 @@ def create_case(
 @router.get("/{case_id}", response_model=CaseDetailResponse)
 def get_case(
     case_id: str,
+    role: UserRole = Depends(get_current_user_role),
     repo: EventRepository = Depends(get_repo),
 ) -> CaseDetailResponse:
     """Retrieve full incident case details, attached alerts, and analyst notes."""
     case = repo.get_case(case_id)
     if not case:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
+
+    if role in (UserRole.PUBLIC, UserRole.VIEWER) and getattr(case, "classification", "demo") == "private":
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
 
     case_item = _to_case_item(case, repo)
@@ -197,15 +207,23 @@ def attach_alerts_to_case(
         except AlertNotFoundError as e:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
-    return get_case(case_id, repo)
+    return get_case(case_id, role=_role, repo=repo)
 
 
 @router.get("/{case_id}/timeline", response_model=CaseTimelineResponse)
 def get_case_timeline(
     case_id: str,
+    role: UserRole = Depends(get_current_user_role),
+    repo: EventRepository = Depends(get_repo),
     timeline_svc: TimelineService = Depends(get_timeline_service),
 ) -> CaseTimelineResponse:
     """Retrieve chronological evidence timeline across all attached alerts."""
+    case = repo.get_case(case_id)
+    if not case:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
+    if role in (UserRole.PUBLIC, UserRole.VIEWER) and getattr(case, "classification", "demo") == "private":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
+
     try:
         timeline = timeline_svc.build_case_timeline(case_id)
     except CaseNotFoundError:
@@ -241,11 +259,14 @@ def get_case_timeline(
 @router.get("/{case_id}/notes", response_model=List[CaseNoteItem])
 def get_case_notes(
     case_id: str,
+    role: UserRole = Depends(get_current_user_role),
     repo: EventRepository = Depends(get_repo),
 ) -> List[CaseNoteItem]:
     """Get all analyst notes for a case."""
     case = repo.get_case(case_id)
     if not case:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
+    if role in (UserRole.PUBLIC, UserRole.VIEWER) and getattr(case, "classification", "demo") == "private":
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
 
     notes = repo.get_case_notes(case_id)
@@ -294,9 +315,17 @@ def export_case_report(
     case_id: str,
     format: str = Query("markdown", pattern="^(markdown|json)$"),
     download: bool = Query(False),
+    role: UserRole = Depends(get_current_user_role),
+    repo: EventRepository = Depends(get_repo),
     reporter: IncidentReportGenerator = Depends(get_report_generator),
 ) -> Response:
     """Generate and return or download an incident report in Markdown or JSON format."""
+    case = repo.get_case(case_id)
+    if not case:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
+    if role in (UserRole.PUBLIC, UserRole.VIEWER) and getattr(case, "classification", "demo") == "private":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found.")
+
     try:
         if format == "markdown":
             content = reporter.generate_markdown_report(case_id)

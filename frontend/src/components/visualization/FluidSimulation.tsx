@@ -38,8 +38,9 @@ export const FluidSimulation: React.FC<FluidSimulationProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return () => {};
 
-    // Check user preference for reduced motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Check user preference for reduced motion (system preference or user settings)
+    const userPrefReduced = typeof window !== 'undefined' && localStorage.getItem('traceproof_reduced_motion') === 'true';
+    const prefersReducedMotion = userPrefReduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion || !enabled) {
       return () => {};
     }
@@ -687,9 +688,15 @@ export const FluidSimulation: React.FC<FluidSimulationProps> = ({
   }, [enabled, densityDissipation, velocityDissipation, curlStrength, splatRadius]);
 
   useEffect(() => {
-    const cleanup = initSimulation();
+    let cleanup = initSimulation();
+    const handleStorage = () => {
+      cleanup();
+      cleanup = initSimulation();
+    };
+    window.addEventListener('storage', handleStorage);
     return () => {
       cleanup();
+      window.removeEventListener('storage', handleStorage);
     };
   }, [initSimulation]);
 

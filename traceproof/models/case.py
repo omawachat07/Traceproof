@@ -60,6 +60,7 @@ class Case:
         default_factory=lambda: datetime.now(timezone.utc)
     )
     alert_ids: Tuple[str, ...] = field(default_factory=tuple)
+    classification: str = "demo"
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert Case to JSON-serializable dictionary."""
@@ -76,4 +77,5 @@ class Case:
             "created_at": created_utc,
             "updated_at": updated_utc,
             "alert_ids": list(self.alert_ids),
+            "classification": self.classification,
         }

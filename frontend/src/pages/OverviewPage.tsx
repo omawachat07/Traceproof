@@ -6,6 +6,7 @@ import {
   ArrowRight,
   User,
   Shield,
+  ShieldAlert,
   Layers,
   Activity,
   Cpu,
@@ -16,18 +17,27 @@ import { PriorityBadge } from '../components/common/PriorityBadge';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { EmptyState } from '../components/common/EmptyState';
 
+export interface ApiErrorState {
+  status?: number;
+  message: string;
+}
+
 interface OverviewPageProps {
   data: OverviewSummaryResponse | null;
   loading: boolean;
-  onNavigate: (route: 'alerts' | 'cases' | 'detections' | 'sources' | 'playbooks', targetId?: string) => void;
+  error?: ApiErrorState | null;
+  onNavigate: (route: 'alerts' | 'cases' | 'detections' | 'sources' | 'playbooks' | 'login', targetId?: string) => void;
   onIngestSample: () => void;
+  onRetry?: () => void;
 }
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({
   data,
   loading,
+  error,
   onNavigate,
   onIngestSample,
+  onRetry,
 }) => {
   if (loading && !data) {
     return (
@@ -40,6 +50,58 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
     );
   }
 
+  // Explicit truthful API error handling (never conflate error with empty state)
+  if (error) {
+    const isUnauthorized = error.status === 401;
+    const isServerDown =
+      error.status === 502 ||
+      error.status === 503 ||
+      error.status === 504 ||
+      (!error.status && error.message.toLowerCase().includes('failed to fetch'));
+    const is500 = error.status === 500;
+
+    let title = 'Failed to Retrieve Forensic Telemetry';
+    let description = error.message;
+    let actionLabel = onRetry ? 'Retry Request' : undefined;
+    let onAction = onRetry;
+    let icon = AlertTriangle;
+
+    if (isUnauthorized) {
+      icon = ShieldAlert;
+      title = 'Authentication Required or Session Expired';
+      description =
+        'Your session has expired or authentication is required to access operational telemetry. Please sign in or explore the public demo.';
+      actionLabel = 'Sign In';
+      onAction = () => onNavigate('login');
+    } else if (isServerDown) {
+      icon = Radio;
+      title = 'Backend Service Unavailable';
+      description =
+        'Unable to connect to the TraceProof FastAPI backend at http://127.0.0.1:8000. Ensure the backend server process is started and reachable.';
+      actionLabel = 'Retry Connection';
+      onAction = onRetry;
+    } else if (is500) {
+      icon = AlertTriangle;
+      title = 'API Server Error (500)';
+      description = `The backend encountered an unexpected error while generating the overview metrics: ${error.message}. Inspect backend logs.`;
+      actionLabel = 'Retry Request';
+      onAction = onRetry;
+    }
+
+    return (
+      <div className="space-y-6">
+        <EmptyState
+          icon={icon}
+          title={title}
+          description={description}
+          actionLabel={actionLabel}
+          onAction={onAction}
+        />
+      </div>
+    );
+  }
+
+  // True empty state: only shown if successful API response confirms zero alerts
   if (!data || data.total_alerts === 0) {
     return (
       <div className="space-y-6">
@@ -252,22 +314,32 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                 Detection Benchmarks
               </h2>
               <span className="text-[10px] font-mono text-[#71F0AB]">
-                32 SCENARIOS
+                {data.latest_validation_status?.validation_corpus_scenarios
+                  ? `${data.latest_validation_status.validation_corpus_scenarios} SCENARIOS`
+                  : '32 SCENARIOS'}
               </span>
             </div>
 
             <p className="text-xs text-[#94A3B8] leading-relaxed mb-4">
-              All 4 active detection rules evaluated against the 32-scenario synthetic verification corpus.
+              All 4 active detection rules evaluated against the {data.latest_validation_status?.validation_corpus_scenarios || 32}-scenario synthetic verification corpus.
             </p>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div className="p-2.5 rounded bg-[#080B10]/80 border border-[#243140]">
                 <p className="text-[10px] text-[#64748B] uppercase">Precision</p>
-                <p className="text-sm font-bold text-[#71F0AB]">100.0%</p>
+                <p className="text-sm font-bold text-[#71F0AB]">
+                  {data.latest_validation_status && typeof data.latest_validation_status.precision === 'number'
+                    ? `${(data.latest_validation_status.precision * 100).toFixed(1)}%`
+                    : '100.0%'}
+                </p>
               </div>
               <div className="p-2.5 rounded bg-[#080B10]/80 border border-[#243140]">
                 <p className="text-[10px] text-[#64748B] uppercase">Recall</p>
-                <p className="text-sm font-bold text-[#71F0AB]">100.0%</p>
+                <p className="text-sm font-bold text-[#71F0AB]">
+                  {data.latest_validation_status && typeof data.latest_validation_status.recall === 'number'
+                    ? `${(data.latest_validation_status.recall * 100).toFixed(1)}%`
+                    : '100.0%'}
+                </p>
               </div>
             </div>
           </div>

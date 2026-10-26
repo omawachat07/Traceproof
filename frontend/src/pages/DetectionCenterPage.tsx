@@ -168,9 +168,9 @@ export const DetectionCenterPage: React.FC = () => {
         <MetricCard
           title="Pass Rate"
           value={
-            validationData
+            validationData && validationData.total_scenarios > 0
               ? `${Math.round((validationData.passed_scenarios / validationData.total_scenarios) * 100)}%`
-              : '100%'
+              : '--'
           }
           icon={CheckCircle2}
           subtitle={
@@ -178,22 +178,28 @@ export const DetectionCenterPage: React.FC = () => {
               ? `${validationData.passed_scenarios}/${validationData.total_scenarios} passed`
               : 'Benchmark ready'
           }
-          badge={{ text: 'Verified', variant: 'success' }}
+          badge={{
+            text: validationData ? 'Verified' : 'Ready',
+            variant: validationData ? 'success' : 'neutral',
+          }}
         />
         <MetricCard
           title="Evaluation Latency"
           value={
             validationData?.benchmark_duration_ms
               ? `${validationData.benchmark_duration_ms.toFixed(1)} ms`
-              : '3.2 ms'
+              : '--'
           }
           icon={Activity}
           subtitle={
             validationData?.events_per_second
               ? `${Math.round(validationData.events_per_second).toLocaleString()} ev/s`
-              : 'In-memory eval'
+              : 'Awaiting execution'
           }
-          badge={{ text: 'In-Memory', variant: 'info' }}
+          badge={{
+            text: validationData ? 'In-Memory' : 'Ready',
+            variant: 'info',
+          }}
         />
       </div>
 

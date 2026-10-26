@@ -32,6 +32,10 @@ export const AppShell: React.FC<AppShellProps> = ({
     detections: 'Detection Center',
     sources: 'Telemetry Sources',
     playbooks: 'Response Playbooks',
+    login: 'Account Sign In',
+    register: 'Create Account',
+    profile: 'Operator Profile',
+    settings: 'System Settings',
   };
 
   return (
@@ -63,6 +67,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           currentSection={routeTitles[currentRoute]}
           onRefresh={onRefresh}
           isRefreshing={isRefreshing}
+          onRouteChange={onRouteChange}
         />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#080B10]/40 cyber-grid-bg relative z-10">
           <div className="mx-auto max-w-7xl relative z-10">

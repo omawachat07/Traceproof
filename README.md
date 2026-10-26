@@ -2,6 +2,13 @@
 
 **TraceProof** is an open-source cybersecurity detection validation, SOC operations, and incident investigation platform designed to simulate threat behaviors, validate modular detection engineering rules, prioritize alert queues, automate safe advisory response playbooks, correlate multi-alert timelines, and generate reproducible, evidence-linked incident reports.
 
+> [!NOTE]
+> **Project Status:** Prepared for GitHub publication and future deployment. Currently verified and running as a local-first platform on Windows (bound strictly to `127.0.0.1`). Not yet publicly deployed to cloud infrastructure.
+
+> **Project Governance & Engineering Documentation:**  
+> - 🗺️ **[Project Roadmap & Milestone Verification Matrix](docs/PROJECT_ROADMAP.md)** (Milestones 9 through 14)  
+> - 🔒 **[Security Controls & Least-Privilege Specification](docs/SECURITY_CONTROLS.md)** (RBAC, isolation, & collector controls)
+
 ---
 
 ## 🏛️ Architecture Overview
@@ -327,21 +334,40 @@ Security response playbooks in TraceProof provide actionable guidance while enfo
 ## ⚙️ Setup and Installation
 
 ### 1. Prerequisites
-- Python 3.10+ (tested on Python 3.14)
+- **Python**: 3.10+ (tested on Python 3.12, 3.14 AMD64)
+- **Node.js**: 18+ & npm (for React 19 frontend)
+- **Operating System**: Windows 10/11 or Windows Server (for live Windows Event Log monitoring; Linux/macOS supported for synthetic telemetry, CLI, and web UI)
 
 ### 2. Install Dependencies
 ```bash
+# Python dependencies
 pip install -r requirements.txt
+
+# Frontend dependencies
+cd frontend
+npm install
+cd ..
+```
+
+### 3. Unified Local Launcher (Recommended)
+TraceProof includes a single-command local launcher that verifies prerequisites, checks SQLite database migrations, inspects Windows Event Log channel permissions, and starts both backend (`127.0.0.1:8000`) and frontend (`127.0.0.1:5173`) with graceful shutdown on `Ctrl+C`:
+
+```bash
+# Via Python:
+python start_traceproof.py
+
+# Or via Windows Command Prompt / Double-Click:
+run_local.bat
 ```
 
 ---
 
 ## 🧪 Running Automated Tests
 
-Run the full pytest suite (128 unit and integration tests covering parser, storage, detection pack, validation engine, case management, timeline, reporting, and SOC operations):
+Run the full pytest suite (199 unit, integration, and security baseline tests covering parser, storage, detection pack, validation engine, case management, timeline, reporting, SOC operations, account security, Windows collector, detection reliability, and end-to-end workflows):
 
 ```bash
-python -m pytest -v
+python -m pytest tests/ -v
 ```
 
 ### Actual Test Execution Results
@@ -350,27 +376,33 @@ python -m pytest -v
 platform win32 -- Python 3.14.8, pytest-9.1.1, pluggy-1.7.0
 rootdir: C:\Traceproof Project
 configfile: pytest.ini
-testpaths: tests
-collected 128 items
+collected 199 items
 
-tests/test_auth_sequence.py ..........                                   [  7%]
-tests/test_case_management.py .........                                  [ 14%]
-tests/test_cli_workflow.py .                                             [ 15%]
-tests/test_distributed_auth.py ........                                  [ 21%]
-tests/test_engine_integration.py ....                                    [ 25%]
-tests/test_event_parser.py ..............................                [ 48%]
-tests/test_models.py ..                                                  [ 50%]
-tests/test_notes.py ....                                                 [ 53%]
-tests/test_password_spray.py .........                                   [ 60%]
-tests/test_reporting.py ......                                           [ 64%]
-tests/test_rule_pack_integration.py ....                                 [ 67%]
-tests/test_soc_operations.py .............                               [ 77%]
-tests/test_storage.py .....                                              [ 81%]
-tests/test_suspicious_process.py ......                                  [ 85%]
-tests/test_timeline.py ...                                               [ 88%]
+tests/test_account_system.py ...............                             [  7%]
+tests/test_api.py .........                                              [ 12%]
+tests/test_auth_sequence.py ..........                                   [ 17%]
+tests/test_case_management.py .........                                  [ 21%]
+tests/test_cli_workflow.py .                                             [ 22%]
+tests/test_data_integrity.py .....                                       [ 24%]
+tests/test_detection_quality_reliability.py ...............              [ 32%]
+tests/test_distributed_auth.py ........                                  [ 36%]
+tests/test_end_to_end_soc_workflow.py ..                                 [ 37%]
+tests/test_engine_integration.py ....                                    [ 39%]
+tests/test_event_parser.py ..............................                [ 54%]
+tests/test_local_collector.py .....                                      [ 56%]
+tests/test_models.py ..                                                  [ 57%]
+tests/test_notes.py ....                                                 [ 59%]
+tests/test_password_spray.py .........                                   [ 64%]
+tests/test_reporting.py ......                                           [ 67%]
+tests/test_rule_pack_integration.py ....                                 [ 69%]
+tests/test_security_baseline.py ................                         [ 77%]
+tests/test_soc_operations.py .............                               [ 84%]
+tests/test_storage.py .....                                              [ 86%]
+tests/test_suspicious_process.py ......                                  [ 89%]
+tests/test_timeline.py ...                                               [ 91%]
 tests/test_validation_runner.py ................                         [100%]
 
-============================= 128 passed in 4.75s =============================
+====================== 199 passed, 2 warnings in 28.5s =======================
 ```
 
 ---
@@ -622,22 +654,49 @@ Milestone 7 brings a full interactive Web Interface and FastAPI REST API to Trac
 
 ---
 
+### 📋 Prerequisites & Local Requirements
+
+- **Operating System**: Windows 10 or Windows 11 (AMD64).
+- **Python**: Python 3.10 or higher (tested and verified on Python 3.14.8 AMD64).
+- **Node.js & npm**: Node.js 18+ (tested on Node.js v22.14.0) and npm.
+- **Network Interface**: Bound strictly to local loopback (`127.0.0.1`). External network exposure is disabled.
+
+---
+
 ### 🚀 Getting Started
 
-#### 1. Backend Setup & API Server
-```bash
+#### Option A: Unified Local Launcher (Recommended)
+
+TraceProof includes a local supervisor script that verifies prerequisites, checks the local SQLite database, probes Windows event collector permissions, and starts both backend and frontend services bound strictly to `127.0.0.1`:
+
+```powershell
+# Using Python
+python start_traceproof.py
+
+# Or via Windows batch launcher
+run_local.bat
+```
+
+Services initialized:
+- **Web Console UI**: `http://127.0.0.1:5173`
+- **REST API Backend**: `http://127.0.0.1:8000/api/v1/health`
+- **Interactive Documentation**: `http://127.0.0.1:8000/docs`
+
+---
+
+#### Option B: Manual Service Startup
+
+##### 1. Backend Setup & API Server
+```powershell
 # Install Python dependencies
 pip install -r requirements.txt
 
-# Start FastAPI server on port 8000
-uvicorn traceproof.api.app:app --reload --port 8000
+# Start FastAPI server on port 8000 bound to loopback
+python -m uvicorn traceproof.api.app:app --host 127.0.0.1 --port 8000
 ```
-- API Health Check: `http://127.0.0.1:8000/api/v1/health`
-- Interactive Swagger UI: `http://127.0.0.1:8000/docs`
-- Alternative ReDoc UI: `http://127.0.0.1:8000/redoc`
 
-#### 2. Frontend Setup & Web UI
-```bash
+##### 2. Frontend Setup & Web UI
+```powershell
 # Navigate to frontend directory
 cd frontend
 
@@ -645,16 +704,41 @@ cd frontend
 npm install
 
 # Start Vite development server (proxies /api to 127.0.0.1:8000)
-npm run dev
+npm run dev -- --host 127.0.0.1 --port 5173
 ```
-Open your browser at `http://localhost:5173`.
 
-#### 3. Building Frontend for Production
-```bash
+##### 3. Building Frontend for Production
+```powershell
 cd frontend
 npm run build
 ```
-Generates a strictly typechecked, optimized SPA bundle in `frontend/dist/`.
+Generates a strictly typechecked, optimized SPA bundle in `frontend/dist/` with zero TypeScript errors.
+
+---
+
+### 🔐 Local Administrator Credential Management
+
+TraceProof enforces a local-only credential lifecycle. Passwords are never stored in plaintext, returned in API responses, or committed to Git. Passwords are authenticated using salted, memory-hard `scrypt` hashes.
+
+From the project root directory (`C:\Traceproof Project`):
+
+#### 1. Check Administrator Status
+```powershell
+python -m traceproof admin status
+```
+Inspects account existence, email, active status, and first-login password change requirements without revealing secrets.
+
+#### 2. Initialize Initial Administrator Account
+```powershell
+python -m traceproof admin init
+```
+Prompts for initial administrator credentials using secure masked terminal input (`getpass`). Enforces a password change at first web login by default (append `--no-must-change` to disable).
+
+#### 3. Rotate Administrator Password
+```powershell
+python -m traceproof admin reset-password
+```
+Interactively rotates the administrator password without data loss, invalidating all existing active sessions while preserving cases, alerts, and telemetry.
 
 ---
 
@@ -710,18 +794,150 @@ Generates a strictly typechecked, optimized SPA bundle in `frontend/dist/`.
 
 ---
 
-## 🧪 Automated Test Suite (136 Tests Passing)
+## 🧪 Automated Test Suite (228 Tests Passing)
 
-TraceProof maintains a comprehensive test suite across the entire Python engine, SQLite storage layer, detection rulepack, validation runner, and FastAPI REST endpoints.
+TraceProof maintains a comprehensive test suite across the entire Python engine, SQLite storage layer, detection rulepack, validation runner, account system, security baseline, detection quality boundaries, collector permissions, and local Windows event collector.
 
 Run the test suite:
-```bash
-python -m pytest -v
+```powershell
+python -m pytest tests/
 ```
 Actual output:
 ```text
-======================= 136 passed, 1 warning in 8.65s ========================
+====================== 228 passed, 3 warnings in 37.3s =======================
 ```
+
+---
+
+## 🪟 Local Windows Event Log Monitoring & Optional Permission Setup
+
+TraceProof incorporates an automatic, local-first Windows Event Log collector (`traceproof.collector.windows_events.WindowsEventCollector`) that queries operating-system security telemetry directly via PowerShell/Win32 APIs.
+
+### 1. Operating Mode Guardrails: Public Demo vs Local Monitoring
+
+TraceProof enforces a strict separation between public demonstrations and privileged local monitoring:
+
+- **Public Demo Mode (`TRACEPROOF_OPERATING_MODE=public_demo`) [Default]**:
+  All unconfigured deployments default to Public Demo Mode. Host-level Windows permission configuration actions are strictly disabled and return `HTTP 403 Forbidden` (`detail="Administrative Windows configuration changes are disabled in Public Demo Mode"`).
+- **Local Monitoring Mode (`TRACEPROOF_OPERATING_MODE=local_monitoring`)**:
+  Enabled through explicit environment variable configuration on the monitored Windows host (`start_traceproof.py` configures this for local execution). Permits authorized administrators to configure read-only access to restricted channels.
+
+### 2. Two-Layer Authorization Architecture
+
+When configuring read access to restricted event channels (such as `Security`):
+1. **Application Layer (TraceProof Admin Challenge)**:
+   The operator must authenticate in-app with valid TraceProof administrator credentials. The backend verifies salted `scrypt` hashes, checks account status, enforces rate limiting, and issues a 60-second single-use authorization token.
+2. **Operating System Layer (Native Windows UAC Elevation)**:
+   Once authorized in TraceProof, the user confirms the exact target channel and least-privilege group membership (`Event Log Readers`). Windows then interactively displays its native User Account Control (UAC) elevation prompt. **Zero Windows OS credentials are ever solicited, stored, or processed by TraceProof.**
+
+### 3. Monitored Event Channels & Event IDs
+
+| Channel | Monitored Event IDs | Security Purpose | Required Privileges |
+|---|---|---|---|
+| **`Windows PowerShell`** | `400`, `600` | Engine startup, provider lifecycle, CLI command line inspection (`PROC-001`) | Standard User (Accessible) |
+| **`Microsoft-Windows-PowerShell/Operational`** | `4104` | Detailed script block logging and obfuscated payload execution (`PROC-001`) | Standard User (Accessible) |
+| **`System`** | `7045` | New Windows service creation and persistence indicators | Standard User (Accessible) |
+| **`Security`** | `4624`, `4625`, `4688`, `5156` | Successful logons, failed logons, process creation, network connections (`AUTH-001`, `002`, `003`, `PROC-001`) | `Event Log Readers` or Admin |
+
+### 4. Least-Privilege Manual Setup Alternative
+
+If the operator prefers manual configuration rather than the in-app UAC flow:
+
+```powershell
+# Run ONCE in an elevated (Run as Administrator) PowerShell console:
+net localgroup "Event Log Readers" $env:USERNAME /add
+```
+*Note: After running this command, sign out and sign back in to apply the updated Windows group membership token.*
+
+### 3. Enabling Audit Policies for Windows Security Telemetry
+
+To ensure Windows emits logon failures and process creation command lines into the Event Log, configure the local audit policy:
+
+```powershell
+# 1. Enable Logon and Logoff Auditing (Events 4624, 4625):
+auditpol /set /subcategory:"Logon" /success:enable /failure:enable
+
+# 2. Enable Process Creation Auditing (Event 4688):
+auditpol /set /subcategory:"Process Creation" /success:enable
+
+# 3. Include command-line arguments in Process Creation events:
+reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit" /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 1 /f
+
+# 4. Enable PowerShell Script Block Logging (Event 4104):
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging" /v EnableScriptBlockLogging /t REG_DWORD /d 1 /f
+```
+
+---
+
+## 💾 Database Backup, Restore, and Disaster Recovery Procedures (Milestone 14)
+
+TraceProof stores all operational telemetry, alerts, cases, timelines, notes, and audit history in a local SQLite 3 database (`traceproof.db`) configured in Write-Ahead Logging (WAL) mode.
+
+### 1. Online Database Backup SOP
+
+Because SQLite WAL mode permits concurrent reads and writes, perform backups using SQLite's online backup API or CLI `.backup` command to avoid file corruption or locking:
+
+```bash
+# Method A: Using SQLite CLI
+sqlite3 traceproof.db ".backup 'backups/traceproof_backup_$(Get-Date -Format yyyyMMdd_HHmmss).db'"
+
+# Method B: Using Python online backup script
+python -c "
+import sqlite3, shutil, datetime
+src = sqlite3.connect('traceproof.db')
+dst = sqlite3.connect(f'traceproof_backup_{datetime.datetime.now().strftime(\"%Y%m%d_%H%M%S\")}.db')
+src.backup(dst)
+dst.close()
+src.close()
+print('[+] Online backup completed successfully.')
+"
+```
+
+### 2. Backup Integrity Verification
+Always verify the integrity of the backup copy before archiving:
+```bash
+sqlite3 traceproof_backup.db "PRAGMA integrity_check;"
+# Output must be: "ok"
+```
+
+### 3. Disaster Recovery & Restoration SOP
+To restore TraceProof from a backup:
+1. Stop TraceProof services (`Ctrl+C` in launcher console).
+2. Archive the corrupted database and WAL files:
+   ```bash
+   move traceproof.db traceproof.db.corrupted
+   if exist traceproof.db-wal move traceproof.db-wal traceproof.db-wal.corrupted
+   if exist traceproof.db-shm move traceproof.db-shm traceproof.db-shm.corrupted
+   ```
+3. Copy the verified backup into place:
+   ```bash
+   copy traceproof_backup.db traceproof.db
+   ```
+4. Run the startup launcher: `python start_traceproof.py`. Migrations will automatically verify tables and schema versions.
+
+---
+
+## 🔒 Local-First Architecture & Network Isolation Guarantees (Milestone 14)
+
+TraceProof is designed and engineered strictly for **local-first deployment** on the computer being monitored:
+
+- **Loopback Binding (`127.0.0.1`)**: The FastAPI server and Vite dev server bind strictly to `127.0.0.1` (loopback). They do not listen on `0.0.0.0` or expose management endpoints to external network interfaces.
+- **CORS Hardening**: CORS policies strictly whitelist local loopback origins (`http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:3000`, `http://127.0.0.1:3000`). Wildcards (`*`) are disallowed when credentials are supported.
+- **Session Security**: Session cookies (`traceproof_session`) enforce `HttpOnly` (mitigating XSS theft) and `SameSite=Lax` (mitigating CSRF). In production environments (`TRACEPROOF_ENV=production`), `Secure` cookies are enforced.
+- **No Multi-Tenancy**: The platform operates as a dedicated single-tenant host monitor. Private cases and forensic timelines are strictly isolated from unauthenticated visitors via server-side BOLA/IDOR authorization guards.
+
+---
+
+## 📋 Operational Risk Register
+
+| Risk ID | Category | Risk Description | Severity | Platform Mitigation & Safeguards |
+|---|---|---|---|---|
+| **RSK-01** | Privacy / Data Exposure | Accidental exposure of private host security telemetry to public demo visitors. | **High** | Server-side role dependency (`require_analyst_permission`) and explicit `classification="private"` checks returning 404 Not Found on all private cases, notes, timelines, and reports for unauthenticated callers. |
+| **RSK-02** | System Integrity | Accidental execution of destructive remediation actions (process termination, account lock). | **High** | Architectural invariant: all playbooks (`PB-AUTH-001`, `PB-PROC-001`) are strictly advisory simulations (`live_execution_prevented: true`). No destructive system commands exist in the codebase. |
+| **RSK-03** | Privilege Escalation | Web application running as Administrator introducing local elevation vulnerabilities. | **High** | Least-privilege collector design: Windows Event Log collection operates under standard user tokens using group membership in `Event Log Readers`. No administrator rights required for server operation. |
+| **RSK-04** | Telemetry Storm / DoS | Host event burst overflowing memory or SQLite lock contention during large volume spikes. | **Medium** | Incremental record-ID watermarking in SQLite, 3-second polling interval with bounded batch slices (`slice_size=50`), and WAL journal mode supporting non-blocking concurrent readers. |
+| **RSK-05** | Clock Drift / Skew | Local system clock alterations causing detection windows (`<= 60s`, `<= 300s`) to miscalculate. | **Low** | All event timestamps normalized immediately to UTC ISO-8601 at ingestion; time delta calculations operate on UTC epoch seconds. |
+| **RSK-06** | Evasion / Obfuscation | Adversary using unmonitored command switches or variable encoding to bypass string detection. | **Medium** | Normalized case-insensitive matching across known indicator flags; transparently documented in rule specifications that indicator matching is not a substitute for behavioral EDR. |
 
 ---
 
@@ -731,5 +947,20 @@ Actual output:
 2. **Synthetic Validation Scope**: Detection quality metrics (100% precision/recall on synthetic sets) demonstrate mathematical correctness, deterministic threshold enforcement, and edge-case conformance. They do **not** claim production false positive immunity or resistance against real-world adversarial evasion.
 3. **Threshold Boundaries**: In accordance with SIEM best practices, time window boundaries are inclusive (`<= window_seconds`).
 4. **Log Integrity**: Event IDs and normalized timestamps are preserved strictly from original sources without synthetic alteration.
-5. **Lab-First Platform Scope (Not a Production SIEM)**: TraceProof is an educational, lab-first cybersecurity operations platform designed for detection validation, alert queue triage, and evidence-linked investigations. It does not claim enterprise SIEM scale, distributed agent management, or continuous endpoint kernel monitoring.
+5. **Lab-First Platform Scope (Not an Enterprise EDR)**: TraceProof is an educational, lab-first cybersecurity operations platform designed for detection validation, alert queue triage, and evidence-linked investigations. It does not claim enterprise SIEM scale, distributed agent management, or continuous endpoint kernel monitoring.
 6. **Strict Non-Execution Playbook Safety Guardrails**: Response playbooks operate exclusively in an advisory, simulated capacity. TraceProof deliberately and strictly enforces that no live containment commands (e.g. terminating running processes, modifying live firewalls, disabling user accounts, or killing sessions) are ever executed on host systems. All containment steps provide analyst guidance and log simulation audit records only.
+7. **Local Host Monitoring vs. Cloud Hosting**: The live Windows Event Log collector requires direct local execution on a Windows host. When deployed in cloud container environments (e.g., Linux containers), live Windows event channels are not present, and TraceProof functions via synthetic file/stream ingestion feeds.
+8. **Windows Security Log Access Boundary**: Reading Windows `Security` audit events requires least-privilege membership in the local `Event Log Readers` group or interactive Windows UAC elevation. TraceProof will never attempt to bypass Windows security controls.
+
+---
+
+## 🏁 Final Milestone Verification Matrix (Milestones 10–14)
+
+| Milestone | Title | Focus Area | Status | Key Verified Evidence |
+|---|---|---|---|---|
+| **Milestone 10** | Data Integrity & Mock-Data Audit | Relational metric tracing, deduplication, cold restart | **Verified Complete** | Dynamic summary API, `GET /api/v1/sources/runs/all`, 5 automated tests in `tests/test_data_integrity.py`. |
+| **Milestone 11** | Local Real-Time Monitoring | Windows Event Log collector, live host detection | **Verified Complete** | Live collection across channels on `OMAWACHAT07`, watermark progression, genuine `-EncodedCommand` alert generation (`tests/test_local_collector.py`). |
+| **Milestone 12** | Detection Quality & Reliability | Confusion matrix, boundary tests, malformed inputs | **Verified Complete** | 15 tests in `tests/test_detection_quality_reliability.py`, mathematical precision/recall/F1 (1.0), 32 scenario benchmark 100%. |
+| **Milestone 13** | End-to-End SOC Workflow | 9-phase forensic lifecycle, RBAC isolation, cold restart | **Verified Complete** | `tests/test_end_to_end_soc_workflow.py` validating complete lifecycle from ingestion to Markdown/JSON reporting and playbook simulation. |
+| **Milestone 14** | Final Security & Local Release Readiness | Hardening, unified launcher, in-app admin auth, UAC separation | **Verified Complete** | `start_traceproof.py`, `run_local.bat`, in-app admin challenge in `Header.tsx`, 228 total tests passing, clean frontend build. |
+

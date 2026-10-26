@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 def compute_alert_fingerprint(
     rule_id: str,
     username: str,
-    source_ip: str,
+    source_ip: Optional[str],
     supporting_event_ids: Sequence[str],
 ) -> str:
     """Compute a deterministic SHA-256 fingerprint for deduplication.
@@ -18,7 +18,8 @@ def compute_alert_fingerprint(
     the exact same fingerprint, preventing duplicate alerts across runs.
     """
     sorted_ids = ",".join(sorted(supporting_event_ids))
-    payload = f"{rule_id}:{username}:{source_ip}:{sorted_ids}"
+    ip_str = source_ip or ""
+    payload = f"{rule_id}:{username}:{ip_str}:{sorted_ids}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -34,14 +35,14 @@ class Alert:
     description: str
     explanation: str
     username: str
-    source_ip: str
-    triggered_at: datetime
-    observed_time_window: Dict[str, Any]
-    configured_thresholds: Dict[str, Any]
-    observed_failures_count: int
-    supporting_event_ids: Tuple[str, ...]
-    recommended_action: str
-    fingerprint: str
+    source_ip: Optional[str] = None
+    triggered_at: datetime = None  # type: ignore
+    observed_time_window: Dict[str, Any] = None  # type: ignore
+    configured_thresholds: Dict[str, Any] = None  # type: ignore
+    observed_failures_count: int = 0
+    supporting_event_ids: Tuple[str, ...] = ()
+    recommended_action: str = ""
+    fingerprint: str = ""
     created_at: Optional[datetime] = None
     status: str = "new"
     assigned_to: Optional[str] = None
@@ -60,7 +61,7 @@ class Alert:
         description: str,
         explanation: str,
         username: str,
-        source_ip: str,
+        source_ip: Optional[str],
         triggered_at: datetime,
         observed_time_window: Dict[str, Any],
         configured_thresholds: Dict[str, Any],

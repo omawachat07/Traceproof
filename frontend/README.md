@@ -1,32 +1,22 @@
-# React + TypeScript + Vite
+# TraceProof — Security Operations Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Vite + Tailwind CSS v4 single-page application for the **TraceProof** SOC platform.
 
-Currently, two official plugins are available:
+## Features
+- **Cyber Data Flow Visual Architecture**: Dark SOC operational aesthetic with low-friction contrast and information-dense layouts.
+- **Persistent GPU Fluid Simulation**: Cursor-reactive WebGL2 simulation running in the background without obstructing evidence or text legibility.
+- **Real-Time SOC Operations**: Live alert triage queue, incident case management, evidence timeline correlation, and response playbook simulations.
+- **Local Monitoring Integration**: Live status of host machine Windows Event collection and real-time toast notifications for newly detected security events.
+- **Least-Privilege Demo Isolation**: Public demo mode with isolated ground-truth data, with analyst and administrator operational workflows unlocked via authenticated server sessions.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Development & Build Commands
+```bash
+# Start local dev server
+npm run dev
 
-## React Compiler
+# Type-check and production build
+npm run build
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# Run linter
+npm run lint
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.

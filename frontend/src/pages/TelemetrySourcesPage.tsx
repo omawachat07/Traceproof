@@ -51,24 +51,15 @@ export const TelemetrySourcesPage: React.FC<{
     try {
       setIsLoading(true);
       setError(null);
-      const sourceList = await api.listSources();
+      const [sourceList, allRuns] = await Promise.all([
+        api.listSources(),
+        api.listAllRuns(100),
+      ]);
       setSources(sourceList);
+      setRuns(allRuns);
 
-      if (sourceList.length > 0) {
-        const allRuns: IngestionRunItem[] = [];
-        for (const s of sourceList.slice(0, 5)) {
-          try {
-            const sRuns = await api.listSourceRuns(s.source_id);
-            allRuns.push(...sRuns);
-          } catch {
-            // ignore empty run lists
-          }
-        }
-        allRuns.sort((a, b) => new Date(b.started_at).getTime() - new Date(a.started_at).getTime());
-        setRuns(allRuns);
-        if (!targetSourceId && sourceList[0]) {
-          setTargetSourceId(sourceList[0].source_id);
-        }
+      if (sourceList.length > 0 && !targetSourceId) {
+        setTargetSourceId(sourceList[0].source_id);
       }
     } catch (err: any) {
       console.error('Failed to load telemetry sources:', err);

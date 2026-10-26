@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AppShell } from './components/layout/AppShell';
 import type { NavRoute } from './components/layout/Sidebar';
@@ -10,6 +10,11 @@ import { CaseDetailPage } from './pages/CaseDetailPage';
 import { DetectionCenterPage } from './pages/DetectionCenterPage';
 import { TelemetrySourcesPage } from './pages/TelemetrySourcesPage';
 import { PlaybooksPage } from './pages/PlaybooksPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { useAuth, AuthProvider } from './context/AuthContext';
 import { api } from './api/client';
 import type { OverviewSummaryResponse } from './api/types';
 import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
@@ -20,13 +25,15 @@ interface Toast {
   type: 'success' | 'error' | 'info';
 }
 
-export function App() {
+function AppContent() {
+  const { isAuthenticated, isLoading: isAuthLoading, requiresPasswordChange, registrationEnabled } = useAuth();
   const [currentRoute, setCurrentRoute] = useState<NavRoute>('overview');
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [initialPlaybookAlertId, setInitialPlaybookAlertId] = useState<string | undefined>(undefined);
 
   const [overviewData, setOverviewData] = useState<OverviewSummaryResponse | null>(null);
+  const [overviewError, setOverviewError] = useState<{ status?: number; message: string } | null>(null);
   const [isLoadingOverview, setIsLoadingOverview] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -44,15 +51,29 @@ export function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  const prevAlertsCountRef = useRef<number | null>(null);
+
   // Fetch overview summary for badges & header
   const fetchOverview = useCallback(async (quiet = false) => {
     if (!quiet) setIsRefreshing(true);
     try {
       const data = await api.getOverviewSummary();
+      
+      // Auto-notify on real-time alerts without manual refresh
+      if (prevAlertsCountRef.current !== null && data.total_alerts > prevAlertsCountRef.current) {
+        const diff = data.total_alerts - prevAlertsCountRef.current;
+        showToast(`Real-time alert: ${diff} new security event alert(s) detected!`, 'info');
+      }
+      prevAlertsCountRef.current = data.total_alerts;
+
       setOverviewData(data);
+      setOverviewError(null);
     } catch (err: any) {
       console.error('Failed to fetch overview metrics:', err);
-      if (!quiet) showToast(err.message || 'Failed to refresh telemetry', 'error');
+      const status = typeof err?.status === 'number' ? err.status : undefined;
+      const message = err?.message || 'Failed to refresh telemetry';
+      setOverviewError({ status, message });
+      if (!quiet) showToast(message, 'error');
     } finally {
       setIsLoadingOverview(false);
       setIsRefreshing(false);
@@ -60,12 +81,15 @@ export function App() {
   }, [showToast]);
 
   useEffect(() => {
-    fetchOverview(true);
-    const interval = setInterval(() => {
+    if (isAuthenticated) {
       fetchOverview(true);
-    }, 30000); // 30s background poll
-    return () => clearInterval(interval);
-  }, [fetchOverview]);
+      // Real-time automatic telemetry synchronization every 5 seconds
+      const interval = setInterval(() => {
+        fetchOverview(true);
+      }, 5000);
+      return () => clearInterval(interval);
+    }
+  }, [fetchOverview, isAuthenticated]);
 
   // Route switcher
   const handleRouteChange = (route: NavRoute) => {
@@ -75,7 +99,7 @@ export function App() {
   };
 
   // Navigate helper from overview or other components
-  const handleNavigate = (route: 'alerts' | 'cases' | 'detections' | 'sources' | 'playbooks', targetId?: string) => {
+  const handleNavigate = (route: 'alerts' | 'cases' | 'detections' | 'sources' | 'playbooks' | 'login', targetId?: string) => {
     if (route === 'alerts' && targetId) {
       setSelectedCaseId(null);
       setSelectedAlertId(targetId);
@@ -92,7 +116,7 @@ export function App() {
     } else {
       setSelectedAlertId(null);
       setSelectedCaseId(null);
-      setCurrentRoute(route);
+      setCurrentRoute(route as NavRoute);
     }
   };
 
@@ -113,6 +137,32 @@ export function App() {
       showToast(err.message || 'Sample ingestion failed', 'error');
     }
   };
+
+  if (isAuthLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-[#080B10]">
+        <div className="flex items-center gap-3 text-xs font-mono text-[#94A3B8]">
+          <span className="h-2 w-2 rounded-full bg-[#43D4F4] animate-ping" />
+          VERIFYING ACCESS CONTROL POLICY...
+        </div>
+      </div>
+    );
+  }
+
+  // Mandatory Authentication Guard
+  if (!isAuthenticated || requiresPasswordChange) {
+    return (
+      <div className="relative min-h-screen bg-[#080B10] flex flex-col justify-center">
+        <LoginPage
+          onSuccess={() => {
+            fetchOverview(true);
+            setCurrentRoute('overview');
+          }}
+          onNavigateToRegister={registrationEnabled ? () => setCurrentRoute('register') : undefined}
+        />
+      </div>
+    );
+  }
 
   return (
     <AppShell
@@ -169,8 +219,10 @@ export function App() {
             <OverviewPage
               data={overviewData}
               loading={isLoadingOverview}
+              error={overviewError}
               onNavigate={handleNavigate}
               onIngestSample={handleIngestSample}
+              onRetry={() => fetchOverview(false)}
             />
           </motion.div>
         )}
@@ -291,8 +343,97 @@ export function App() {
             />
           </motion.div>
         )}
+
+        {/* LOGIN ROUTE */}
+        {currentRoute === 'login' && (
+          <motion.div
+            key="login"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <LoginPage
+              onSuccess={() => {
+                showToast('Signed in successfully', 'success');
+                handleRouteChange('overview');
+                fetchOverview(true);
+              }}
+              onNavigateToRegister={registrationEnabled ? () => handleRouteChange('register') : undefined}
+            />
+          </motion.div>
+        )}
+
+        {/* REGISTER ROUTE */}
+        {currentRoute === 'register' && (
+          <motion.div
+            key="register"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <RegisterPage
+              onSuccess={() => {
+                showToast('Analyst account created and signed in', 'success');
+                handleRouteChange('overview');
+                fetchOverview(true);
+              }}
+              onNavigateToLogin={() => handleRouteChange('login')}
+              onNavigateToDemo={() => handleRouteChange('overview')}
+            />
+          </motion.div>
+        )}
+
+        {/* PROFILE ROUTE */}
+        {currentRoute === 'profile' && (
+          <motion.div
+            key="profile"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <ProfilePage
+              onShowToast={showToast}
+              onLoggedOut={() => {
+                handleRouteChange('overview');
+                fetchOverview(true);
+              }}
+            />
+          </motion.div>
+        )}
+
+        {/* SETTINGS ROUTE */}
+        {currentRoute === 'settings' && (
+          <motion.div
+            key="settings"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <SettingsPage
+              onShowToast={showToast}
+              onNavigateToProfile={() => handleRouteChange('profile')}
+              onNavigateToLogin={() => handleRouteChange('login')}
+              onLoggedOut={() => {
+                handleRouteChange('overview');
+                fetchOverview(true);
+              }}
+            />
+          </motion.div>
+        )}
       </AnimatePresence>
     </AppShell>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 

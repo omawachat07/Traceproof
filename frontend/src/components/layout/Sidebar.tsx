@@ -10,7 +10,17 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-export type NavRoute = 'overview' | 'alerts' | 'cases' | 'detections' | 'sources' | 'playbooks';
+export type NavRoute =
+  | 'overview'
+  | 'alerts'
+  | 'cases'
+  | 'detections'
+  | 'sources'
+  | 'playbooks'
+  | 'login'
+  | 'register'
+  | 'profile'
+  | 'settings';
 
 interface SidebarProps {
   currentRoute: NavRoute;

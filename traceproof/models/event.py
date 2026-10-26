@@ -19,7 +19,7 @@ class SecurityEvent:
     action: str
     status: str
     user: str
-    source_ip: str
+    source_ip: Optional[str] = None
     destination_ip: Optional[str] = None
     source_port: Optional[int] = None
     destination_port: Optional[int] = None

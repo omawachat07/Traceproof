@@ -160,6 +160,76 @@ class EventRepository:
         return self._row_to_event(row)
 
     # =========================================================================
+    # COLLECTOR WATERMARK OPERATIONS
+    # =========================================================================
+
+    def get_collector_watermark(self, channel: str) -> Optional[int]:
+        """Retrieve the last processed record ID for a specific channel."""
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT last_record_id FROM collector_watermarks WHERE channel = ?;", (channel,))
+        row = cursor.fetchone()
+        return row["last_record_id"] if row else None
+
+    def update_collector_watermark(
+        self,
+        channel: str,
+        last_record_id: int,
+        last_event_time: Optional[str] = None,
+        events_collected_delta: int = 0,
+    ) -> None:
+        """Update watermark and collection progress for a channel."""
+        with self.conn:
+            cursor = self.conn.cursor()
+            cursor.execute(
+                """
+                INSERT INTO collector_watermarks (channel, last_record_id, last_event_time, events_collected, updated_at)
+                VALUES (?, ?, ?, ?, datetime('now', 'utc'))
+                ON CONFLICT(channel) DO UPDATE SET
+                    last_record_id = MAX(collector_watermarks.last_record_id, excluded.last_record_id),
+                    last_event_time = COALESCE(excluded.last_event_time, collector_watermarks.last_event_time),
+                    events_collected = collector_watermarks.events_collected + excluded.events_collected,
+                    updated_at = datetime('now', 'utc');
+                """,
+                (channel, last_record_id, last_event_time, events_collected_delta),
+            )
+
+    def get_all_collector_watermarks(self) -> Dict[str, Dict[str, Any]]:
+        """Retrieve all channel watermarks and collected metrics."""
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT * FROM collector_watermarks;")
+        rows = cursor.fetchall()
+        return {
+            row["channel"]: {
+                "last_record_id": row["last_record_id"],
+                "last_event_time": row["last_event_time"],
+                "events_collected": row["events_collected"],
+                "updated_at": row["updated_at"],
+            }
+            for row in rows
+        }
+
+    def log_security_audit(
+        self,
+        event_type: str,
+        actor: str,
+        user_id: Optional[str] = None,
+        ip_address: Optional[str] = None,
+        details: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """Append an entry to the append-only security audit log."""
+        cursor = self.conn.cursor()
+        now_str = datetime.now(timezone.utc).isoformat()
+        details_json = json.dumps(details or {})
+        with self.conn:
+            cursor.execute(
+                """
+                INSERT INTO security_audit_log (timestamp, event_type, user_id, actor, ip_address, details_json)
+                VALUES (?, ?, ?, ?, ?, ?);
+                """,
+                (now_str, event_type, user_id, actor, ip_address, details_json),
+            )
+
+    # =========================================================================
     # ALERT OPERATIONS
     # =========================================================================
 
@@ -742,14 +812,31 @@ class EventRepository:
         self,
         file_path: Union[str, Path],
         source_id: Optional[str] = None,
+        display_name: Optional[str] = None,
     ) -> IngestionRunRecord:
         """Parse and ingest a file while capturing health telemetry (accepted, duplicate, malformed counts)."""
         path = Path(file_path)
         if not path.exists():
             raise FileNotFoundError(f"Source file not found: {path}")
 
+        persisted_source_name = Path(display_name).name if display_name else path.name
+
         started_at = datetime.now(timezone.utc)
-        raw_text = path.read_text(encoding="utf-8").strip()
+        try:
+            raw_text = path.read_text(encoding="utf-8").strip()
+        except UnicodeDecodeError as err:
+            completed_at = datetime.now(timezone.utc)
+            return self.record_ingestion_run(
+                source_path=persisted_source_name,
+                status="failed",
+                accepted_count=0,
+                duplicate_count=0,
+                malformed_count=1,
+                source_id=source_id,
+                error_summary=f"Encoding error: File must be UTF-8 encoded text ({err})",
+                started_at=started_at,
+                completed_at=completed_at,
+            )
 
         valid_events: List[SecurityEvent] = []
         malformed_count = 0
@@ -768,7 +855,7 @@ class EventRepository:
             except Exception as err:
                 completed_at = datetime.now(timezone.utc)
                 return self.record_ingestion_run(
-                    source_path=str(path),
+                    source_path=persisted_source_name,
                     status="failed",
                     accepted_count=0,
                     duplicate_count=0,
@@ -803,7 +890,7 @@ class EventRepository:
         summary = "; ".join(error_messages) if error_messages else None
 
         return self.record_ingestion_run(
-            source_path=str(path),
+            source_path=persisted_source_name,
             status=status,
             accepted_count=ingest_res.inserted,
             duplicate_count=ingest_res.duplicates,
@@ -920,6 +1007,7 @@ class EventRepository:
         assigned_analyst: str = "analyst",
         alert_ids: Optional[Sequence[str]] = None,
         case_id: Optional[str] = None,
+        classification: str = "demo",
     ) -> Case:
         """Create a new incident investigation case."""
         if not title or not title.strip():
@@ -935,6 +1023,7 @@ class EventRepository:
         target_summary = summary.strip() if summary else ""
         clean_severity = severity.strip().lower() if severity else "medium"
         clean_analyst = assigned_analyst.strip() if assigned_analyst else "analyst"
+        clean_classification = classification.strip().lower() if classification else "demo"
 
         target_alert_ids = list(alert_ids) if alert_ids else []
         for aid in target_alert_ids:
@@ -947,8 +1036,8 @@ class EventRepository:
         insert_case_sql = """
         INSERT INTO cases (
             case_id, title, summary, description, severity, status,
-            assigned_analyst, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+            assigned_analyst, created_at, updated_at, classification
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """
 
         link_alert_sql = """
@@ -971,6 +1060,7 @@ class EventRepository:
                     clean_analyst,
                     now_str,
                     now_str,
+                    clean_classification,
                 ),
             )
             for aid in target_alert_ids:
@@ -986,6 +1076,7 @@ class EventRepository:
             created_at=now,
             updated_at=now,
             alert_ids=tuple(target_alert_ids),
+            classification=clean_classification,
         )
 
     def get_case(self, case_id: str) -> Optional[Case]:
@@ -1003,7 +1094,11 @@ class EventRepository:
         alert_ids = tuple(r["alert_id"] for r in cursor.fetchall())
         return self._row_to_case(row, alert_ids)
 
-    def list_cases(self, status: Optional[str] = None) -> List[Case]:
+    def list_cases(
+        self,
+        status: Optional[str] = None,
+        classification: Optional[str] = None,
+    ) -> List[Case]:
         """List cases ordered by creation timestamp descending."""
         clauses = []
         params: List[Any] = []
@@ -1013,6 +1108,10 @@ class EventRepository:
                 raise InvalidCaseStatusError(clean_status)
             clauses.append("status = ?")
             params.append(clean_status)
+
+        if classification is not None:
+            clauses.append("classification = ?")
+            params.append(classification.strip().lower())
 
         where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         query = f"SELECT * FROM cases {where_sql} ORDER BY created_at DESC, case_id ASC;"
@@ -1308,6 +1407,7 @@ class EventRepository:
             updated = updated.astimezone(timezone.utc)
 
         summary_val = row["summary"] if "summary" in row.keys() and row["summary"] else (row["description"] or "")
+        classification_val = row["classification"] if "classification" in row.keys() and row["classification"] else "demo"
 
         return Case(
             case_id=row["case_id"],
@@ -1319,6 +1419,7 @@ class EventRepository:
             created_at=created,
             updated_at=updated,
             alert_ids=alert_ids,
+            classification=classification_val,
         )
 
     def _row_to_note(self, row: sqlite3.Row) -> CaseNote:
