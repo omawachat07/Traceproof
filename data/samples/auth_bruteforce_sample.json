@@ -1,0 +1,116 @@
+[
+  {
+    "event_id": "evt-auth-20261026-001",
+    "timestamp": "2026-10-26T08:14:10Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "secops_admin",
+    "source_ip": "198.51.100.42",
+    "destination_ip": "10.0.1.15",
+    "source_port": 54101,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - T1110.001 Password Guessing (Attempt 1/5)",
+      "auth_protocol": "ssh",
+      "failure_reason": "invalid_password",
+      "user_agent": "libssh-0.9.5"
+    }
+  },
+  {
+    "event_id": "evt-auth-20261026-002",
+    "timestamp": "2026-10-26T08:14:14Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "secops_admin",
+    "source_ip": "198.51.100.42",
+    "destination_ip": "10.0.1.15",
+    "source_port": 54104,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - T1110.001 Password Guessing (Attempt 2/5)",
+      "auth_protocol": "ssh",
+      "failure_reason": "invalid_password",
+      "user_agent": "libssh-0.9.5"
+    }
+  },
+  {
+    "event_id": "evt-auth-20261026-003",
+    "timestamp": "2026-10-26T08:14:19Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "secops_admin",
+    "source_ip": "198.51.100.42",
+    "destination_ip": "10.0.1.15",
+    "source_port": 54108,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - T1110.001 Password Guessing (Attempt 3/5)",
+      "auth_protocol": "ssh",
+      "failure_reason": "invalid_password",
+      "user_agent": "libssh-0.9.5"
+    }
+  },
+  {
+    "event_id": "evt-auth-20261026-004",
+    "timestamp": "2026-10-26T08:14:23Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "secops_admin",
+    "source_ip": "198.51.100.42",
+    "destination_ip": "10.0.1.15",
+    "source_port": 54112,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - T1110.001 Password Guessing (Attempt 4/5)",
+      "auth_protocol": "ssh",
+      "failure_reason": "invalid_password",
+      "user_agent": "libssh-0.9.5"
+    }
+  },
+  {
+    "event_id": "evt-auth-20261026-005",
+    "timestamp": "2026-10-26T08:14:28Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "secops_admin",
+    "source_ip": "198.51.100.42",
+    "destination_ip": "10.0.1.15",
+    "source_port": 54115,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - T1110.001 Password Guessing (Attempt 5/5)",
+      "auth_protocol": "ssh",
+      "failure_reason": "invalid_password",
+      "user_agent": "libssh-0.9.5"
+    }
+  },
+  {
+    "event_id": "evt-auth-20261026-006",
+    "timestamp": "2026-10-26T08:14:35Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "success",
+    "user": "secops_admin",
+    "source_ip": "198.51.100.42",
+    "destination_ip": "10.0.1.15",
+    "source_port": 54120,
+    "destination_port": 22,
+    "severity": "medium",
+    "details": {
+      "simulation_label": "Synthetic - Compromise: Successful Login After Multiple Failures",
+      "auth_protocol": "ssh",
+      "session_id": "sess-9941a8e2",
+      "user_agent": "libssh-0.9.5"
+    }
+  }
+]

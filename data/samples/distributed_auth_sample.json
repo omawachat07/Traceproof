@@ -1,0 +1,110 @@
+[
+  {
+    "event_id": "evt-dist-001",
+    "timestamp": "2026-10-26T09:30:10Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "it_admin",
+    "source_ip": "198.51.100.10",
+    "destination_ip": "10.0.1.15",
+    "source_port": 51001,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Distributed Brute Force (Attempt 1: Source IP 198.51.100.10)",
+      "auth_protocol": "ssh",
+      "failure_reason": "bad_password"
+    }
+  },
+  {
+    "event_id": "evt-dist-002",
+    "timestamp": "2026-10-26T09:30:22Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "it_admin",
+    "source_ip": "198.51.100.20",
+    "destination_ip": "10.0.1.15",
+    "source_port": 51002,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Distributed Brute Force (Attempt 2: Source IP 198.51.100.20)",
+      "auth_protocol": "ssh",
+      "failure_reason": "bad_password"
+    }
+  },
+  {
+    "event_id": "evt-dist-003",
+    "timestamp": "2026-10-26T09:30:35Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "it_admin",
+    "source_ip": "198.51.100.30",
+    "destination_ip": "10.0.1.15",
+    "source_port": 51003,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Distributed Brute Force (Attempt 3: Source IP 198.51.100.30)",
+      "auth_protocol": "ssh",
+      "failure_reason": "bad_password"
+    }
+  },
+  {
+    "event_id": "evt-dist-004",
+    "timestamp": "2026-10-26T09:30:48Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "it_admin",
+    "source_ip": "198.51.100.40",
+    "destination_ip": "10.0.1.15",
+    "source_port": 51004,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Distributed Brute Force (Attempt 4: Source IP 198.51.100.40)",
+      "auth_protocol": "ssh",
+      "failure_reason": "bad_password"
+    }
+  },
+  {
+    "event_id": "evt-dist-005",
+    "timestamp": "2026-10-26T09:31:02Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "it_admin",
+    "source_ip": "198.51.100.10",
+    "destination_ip": "10.0.1.15",
+    "source_port": 51005,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Distributed Brute Force (Attempt 5: Source IP 198.51.100.10 retry)",
+      "auth_protocol": "ssh",
+      "failure_reason": "bad_password"
+    }
+  },
+  {
+    "event_id": "evt-dist-006",
+    "timestamp": "2026-10-26T09:31:15Z",
+    "event_type": "authentication",
+    "action": "login",
+    "status": "failure",
+    "user": "it_admin",
+    "source_ip": "198.51.100.20",
+    "destination_ip": "10.0.1.15",
+    "source_port": 51006,
+    "destination_port": 22,
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Distributed Brute Force (Attempt 6: Source IP 198.51.100.20 retry)",
+      "auth_protocol": "ssh",
+      "failure_reason": "bad_password"
+    }
+  }
+]

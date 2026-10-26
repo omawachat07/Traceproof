@@ -1,0 +1,3 @@
+# TraceProof Dependencies
+# Milestone 1: Core Normalized Schema, Parsing Engine, and Test Suite
+pytest>=8.0.0

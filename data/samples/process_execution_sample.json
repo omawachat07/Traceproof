@@ -1,0 +1,50 @@
+[
+  {
+    "event_id": "evt-proc-001",
+    "timestamp": "2026-10-26T10:00:10Z",
+    "event_type": "process",
+    "action": "process_creation",
+    "status": "success",
+    "user": "secops_admin",
+    "source_ip": "10.0.1.15",
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Benign Process Execution (notepad)",
+      "process_name": "notepad.exe",
+      "command_line": "notepad.exe C:\\notes\\todo.txt",
+      "parent_process": "explorer.exe"
+    }
+  },
+  {
+    "event_id": "evt-proc-002",
+    "timestamp": "2026-10-26T10:05:22Z",
+    "event_type": "process",
+    "action": "process_creation",
+    "status": "success",
+    "user": "secops_admin",
+    "source_ip": "10.0.1.15",
+    "severity": "low",
+    "details": {
+      "simulation_label": "Synthetic - Benign Command Execution (pytest)",
+      "process_name": "python.exe",
+      "command_line": "python.exe -m pytest -v",
+      "parent_process": "cmd.exe"
+    }
+  },
+  {
+    "event_id": "evt-proc-003",
+    "timestamp": "2026-10-26T10:12:45Z",
+    "event_type": "process",
+    "action": "process_creation",
+    "status": "success",
+    "user": "secops_admin",
+    "source_ip": "10.0.1.15",
+    "severity": "high",
+    "details": {
+      "simulation_label": "Synthetic - T1059.001 Obfuscated PowerShell Command",
+      "process_name": "powershell.exe",
+      "command_line": "powershell.exe -NonInteractive -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AZQB2AGkAbAAuAGUAeABhAG0AcABsAGUALwBzAC4AcABzADEAJwApAA==",
+      "parent_process": "cmd.exe"
+    }
+  }
+]
