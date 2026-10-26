@@ -25,10 +25,10 @@ export interface FluidSimulationProps {
 export const FluidSimulation: React.FC<FluidSimulationProps> = ({
   className = '',
   enabled = true,
-  densityDissipation = 0.976,
-  velocityDissipation = 0.982,
-  curlStrength = 28.0,
-  splatRadius = 0.0035,
+  densityDissipation = 0.968,
+  velocityDissipation = 0.975,
+  curlStrength = 22.0,
+  splatRadius = 0.0008,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [webglSupported, setWebglSupported] = useState<boolean>(true);
@@ -431,12 +431,12 @@ export const FluidSimulation: React.FC<FluidSimulationProps> = ({
 
       const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
 
-      // 1. Splat velocity
+      // 1. Splat velocity (compact, precise injection)
       gl!.useProgram(prgSplat!);
       gl!.uniform1i(gl!.getUniformLocation(prgSplat!, 'uTarget'), velocityFBO.read.attach(0));
       gl!.uniform1f(gl!.getUniformLocation(prgSplat!, 'uAspectRatio'), aspect);
       gl!.uniform2f(gl!.getUniformLocation(prgSplat!, 'uPoint'), x, y);
-      gl!.uniform3f(gl!.getUniformLocation(prgSplat!, 'uColor'), dx * 32.0, dy * 32.0, 0.0);
+      gl!.uniform3f(gl!.getUniformLocation(prgSplat!, 'uColor'), dx * 18.0, dy * 18.0, 0.0);
       gl!.uniform1f(gl!.getUniformLocation(prgSplat!, 'uRadius'), radius);
       gl!.bindFramebuffer(gl!.FRAMEBUFFER, velocityFBO.write.fbo);
       gl!.drawArrays(gl!.TRIANGLES, 0, 6);
@@ -473,13 +473,13 @@ export const FluidSimulation: React.FC<FluidSimulationProps> = ({
       const dy = y - lastY;
       const dist = Math.hypot(dx, dy);
 
-      if (dist > 0.0005) {
-        const speedMultiplier = Math.min(dist * 18.0, 3.0);
-        const radius = splatRadius * (1.0 + speedMultiplier * 0.5);
+      if (dist > 0.0003) {
+        const speedMultiplier = Math.min(dist * 12.0, 1.8);
+        const radius = splatRadius * (1.0 + speedMultiplier * 0.35);
         const currentColor = getInterpolatedColor();
 
-        // Line-segment sub-splatting to guarantee continuous smooth fluid ribbons
-        const steps = Math.min(Math.max(Math.ceil(dist / (splatRadius * 0.7)), 1), 6);
+        // Line-segment sub-splatting for fine, continuous liquid filament trails
+        const steps = Math.min(Math.max(Math.ceil(dist / (splatRadius * 1.2)), 1), 8);
         for (let i = 1; i <= steps; i++) {
           const t = i / steps;
           const px = lastX + dx * t;
@@ -510,9 +510,9 @@ export const FluidSimulation: React.FC<FluidSimulationProps> = ({
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Initial wake-up splats to demonstrate organic fluid dynamics on startup
-    splat(0.35, 0.55, 0.003, 0.002, colorCyan, splatRadius * 1.5);
-    splat(0.65, 0.45, -0.003, -0.002, colorEmerald, splatRadius * 1.5);
+    // Initial subtle wake-up ripples on startup
+    splat(0.35, 0.55, 0.0015, 0.001, colorCyan, splatRadius * 1.2);
+    splat(0.65, 0.45, -0.0015, -0.001, colorEmerald, splatRadius * 1.2);
 
     // Pause simulation loop when tab is hidden to save GPU cycles
     let isPaused = document.hidden;
