@@ -154,7 +154,7 @@ export const TelemetrySourcesPage: React.FC<{
   return (
     <div className="space-y-6">
       {/* 1. TOP HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#43D4F4]/10 text-[#43D4F4] border border-[#43D4F4]/20">
@@ -191,7 +191,7 @@ export const TelemetrySourcesPage: React.FC<{
       </div>
 
       {/* Scope Disclaimer */}
-      <div className="p-4 rounded-xl bg-[#101722] border border-[#243140] flex items-start gap-3">
+      <div className="p-4 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] flex items-start gap-3">
         <Database className="w-4 h-4 text-[#43D4F4] shrink-0 mt-0.5" />
         <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
           <p className="font-semibold text-[#E2E8F0]">Deterministic Ingestion & Idempotency Guarantees</p>
@@ -322,7 +322,7 @@ export const TelemetrySourcesPage: React.FC<{
             {sources.map((s) => (
               <div
                 key={s.source_id}
-                className="p-5 rounded-xl bg-[#101722] border border-[#243140] hover:border-[#324458] transition-all space-y-4 flex flex-col justify-between shadow-sm"
+                className="p-5 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all space-y-4 flex flex-col justify-between shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
@@ -392,7 +392,7 @@ export const TelemetrySourcesPage: React.FC<{
             No ingestion runs recorded yet. Use the "Ingest Telemetry" button above to ingest sample datasets.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722] shadow-lg">
+          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm shadow-lg">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
                 <tr className="border-b border-[#243140] bg-[#080B10] text-[#64748B] text-[10px] uppercase tracking-wider">

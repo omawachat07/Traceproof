@@ -74,12 +74,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`relative z-40 flex flex-col border-r border-[#243140] bg-[#080B10] transition-all duration-200 select-none ${
+      className={`relative z-40 flex flex-col border-r border-[#243140] bg-[#080B10]/90 backdrop-blur-md transition-all duration-200 select-none ${
         collapsed ? 'w-16' : 'w-64'
       }`}
     >
       {/* Precision Brand Header */}
-      <div className="flex h-16 items-center gap-3 border-b border-[#243140] px-4 bg-[#080B10]">
+      <div className="flex h-16 items-center gap-3 border-b border-[#243140] px-4 bg-[#080B10]/90 backdrop-blur-md">
         {/* Geometric Shield / Node Crest Symbol */}
         <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#101722] border border-[#243140] group">
           <svg

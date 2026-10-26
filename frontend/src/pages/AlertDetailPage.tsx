@@ -176,7 +176,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
       </div>
 
       {/* 2. FORENSIC IDENTIFIER & ENTITY BANNER */}
-      <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-4 shadow-lg">
+      <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4 shadow-lg">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -226,12 +226,12 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           {/* Explanation & Rationale Box */}
-          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#43D4F4]" />
               Rule Match Explanation & Forensic Rationale
             </h3>
-            <div className="p-4 rounded-lg bg-[#080B10] border border-[#243140] text-xs leading-relaxed text-[#F8FAFC] font-mono">
+            <div className="p-4 rounded-lg bg-[#080B10]/80 border border-[#243140] text-xs leading-relaxed text-[#F8FAFC] font-mono">
               {alert.explanation}
             </div>
 
@@ -244,7 +244,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           </div>
 
           {/* Configured Thresholds Comparison Table */}
-          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#71F0AB]" />
               Configured vs. Observed Threshold Comparison
@@ -293,7 +293,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           </div>
 
           {/* Supporting Evidence Events with Raw JSON Inspector */}
-          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
               <div>
                 <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
@@ -377,7 +377,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
         {/* Right Rail: SOP Playbook Trigger, Linked Cases & Audit History */}
         <div className="space-y-6">
           {/* Safe Playbook Advisory Box */}
-          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <div className="flex items-center justify-between border-b border-[#243140] pb-2">
               <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
                 Advisory SOP Playbook
@@ -387,13 +387,13 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
             <p className="text-xs text-[#94A3B8] leading-relaxed">
               Standardized incident procedure mapped to <strong>{alert.rule_id}</strong> triggers.
             </p>
-            <div className="p-3 rounded bg-[#080B10] border border-[#243140] text-xs font-mono text-[#E2E8F0]">
+            <div className="p-3 rounded bg-[#080B10]/80 border border-[#243140] text-xs font-mono text-[#E2E8F0]">
               <span className="text-[#43D4F4] font-bold block">{matchingPlaybookId}</span>
               <span className="text-[11px] text-[#64748B]">Human-approved simulated mitigation</span>
             </div>
             <button
               onClick={() => onNavigateToPlaybook(matchingPlaybookId)}
-              className="flex items-center justify-center gap-2 w-full py-2 text-xs font-mono font-medium text-[#F8FAFC] bg-[#151E2B] hover:bg-[#1C283A] border border-[#243140] rounded transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 w-full py-2 text-xs font-mono font-medium text-[#F8FAFC] bg-[#151E2B]/80 hover:bg-[#1C283A] border border-[#243140] rounded transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 text-[#71F0AB]" />
               <span>SIMULATE PLAYBOOK</span>
@@ -401,7 +401,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           </div>
 
           {/* Linked Incident Cases */}
-          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase border-b border-[#243140] pb-2">
               Associated Incident Cases
             </h3>
@@ -415,7 +415,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
                   <div
                     key={c.case_id}
                     onClick={() => onNavigateToCase(c.case_id)}
-                    className="p-3 rounded bg-[#080B10] border border-[#243140] hover:border-[#43D4F4] transition-colors cursor-pointer space-y-1 font-mono text-xs"
+                    className="p-3 rounded bg-[#080B10]/80 border border-[#243140] hover:border-[#43D4F4] transition-colors cursor-pointer space-y-1 font-mono text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-[#43D4F4]">{c.case_id}</span>
@@ -435,7 +435,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           </div>
 
           {/* Append-Only Audit History Trail */}
-          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+          <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <div className="flex items-center justify-between border-b border-[#243140] pb-2">
               <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
                 Audit History

@@ -95,7 +95,7 @@ export const DetectionCenterPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. TOP HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
@@ -135,7 +135,7 @@ export const DetectionCenterPage: React.FC = () => {
       </div>
 
       {/* 2. SYNTHETIC BENCHMARK DISCLAIMER BANNER */}
-      <div className="p-4 rounded-xl bg-[#101722] border border-[#243140] flex items-start gap-3">
+      <div className="p-4 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] flex items-start gap-3">
         <Info className="w-4 h-4 text-[#43D4F4] shrink-0 mt-0.5" />
         <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
           <p className="font-semibold text-[#E2E8F0]">
@@ -227,7 +227,7 @@ export const DetectionCenterPage: React.FC = () => {
             {rules.map((rule) => (
               <div
                 key={rule.rule_id}
-                className="p-5 rounded-xl bg-[#101722] border border-[#243140] hover:border-[#324458] transition-all space-y-4 shadow-sm"
+                className="p-5 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all space-y-4 shadow-sm"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3">
@@ -341,7 +341,7 @@ export const DetectionCenterPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722] shadow-lg">
+          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm shadow-lg">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
                 <tr className="border-b border-[#243140] bg-[#080B10] text-[#64748B] text-[10px] uppercase tracking-wider">
@@ -411,7 +411,7 @@ export const DetectionCenterPage: React.FC = () => {
           </div>
 
           {/* Filters Bar */}
-          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#101722] border border-[#243140] text-xs">
+          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] text-xs">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
               <input
@@ -470,7 +470,7 @@ export const DetectionCenterPage: React.FC = () => {
           </div>
 
           {/* Table */}
-          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722] shadow-lg max-h-[500px] overflow-y-auto">
+          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm shadow-lg max-h-[500px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-[#243140] bg-[#080B10] text-[#64748B] text-[10px] uppercase tracking-wider">

@@ -77,7 +77,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-[#243140] bg-[#101722]">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-[#43D4F4]" />
@@ -133,7 +133,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.15 }}
               onClick={() => onSelectCase(c.case_id)}
-              className="flex flex-col justify-between p-5 rounded-xl border border-[#243140] bg-[#101722] hover:border-[#324458] hover:bg-[#151E2B] transition-all cursor-pointer group shadow-sm space-y-4"
+              className="flex flex-col justify-between p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm hover:border-[#324458] hover:bg-[#151E2B]/85 transition-all cursor-pointer group shadow-sm space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">

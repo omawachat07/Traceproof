@@ -36,7 +36,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.15 }}
       onClick={onClick}
-      className={`relative p-5 rounded-lg border border-[#243140] bg-[#101722] shadow-sm transition-all duration-150 ${
+      className={`relative p-5 rounded-lg border border-[#243140] bg-[#101722]/85 backdrop-blur-sm shadow-sm transition-all duration-150 ${
         onClick ? 'cursor-pointer hover:border-[#324458] hover:bg-[#151E2B]' : ''
       }`}
     >

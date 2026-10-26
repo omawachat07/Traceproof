@@ -193,7 +193,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
       </div>
 
       {/* 2. CASE HEADER BANNER */}
-      <div className="p-6 rounded-xl border border-[#243140] bg-[#101722] space-y-4 shadow-lg">
+      <div className="p-6 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4 shadow-lg">
         <div>
           <span className="text-[10px] font-mono text-[#43D4F4] tracking-widest uppercase block mb-1">
             INCIDENT INVESTIGATION DOSSIER
@@ -300,7 +300,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
 
         {/* TAB 1: CHRONOLOGICAL TIMELINE */}
         {activeTab === 'timeline' && (
-          <div className="p-6 rounded-xl border border-[#243140] bg-[#101722] space-y-4">
+          <div className="p-6 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
             <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
               <div>
                 <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
@@ -376,7 +376,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
 
         {/* TAB 2: ANALYST INVESTIGATION NOTES */}
         {activeTab === 'notes' && (
-          <div className="p-6 rounded-xl border border-[#243140] bg-[#101722] space-y-5">
+          <div className="p-6 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-5">
             <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
               <div>
                 <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
@@ -450,7 +450,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
 
         {/* TAB 3: REPRODUCIBLE INCIDENT REPORT */}
         {activeTab === 'report' && (
-          <div className="p-6 rounded-xl border border-[#243140] bg-[#101722] space-y-4">
+          <div className="p-6 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#243140] pb-3">
               <div>
                 <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">

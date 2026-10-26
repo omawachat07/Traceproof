@@ -106,7 +106,7 @@ export const PlaybooksPage: React.FC<{
   return (
     <div className="space-y-6">
       {/* 1. TOP HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
@@ -126,7 +126,7 @@ export const PlaybooksPage: React.FC<{
       </div>
 
       {/* Strict Safety Disclaimer Banner */}
-      <div className="p-4 rounded-xl bg-[#101722] border border-[#243140] flex items-start gap-3">
+      <div className="p-4 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] flex items-start gap-3">
         <ShieldCheck className="w-5 h-5 text-[#43D4F4] shrink-0 mt-0.5" />
         <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
           <p className="font-semibold text-[#E2E8F0]">
@@ -264,7 +264,7 @@ export const PlaybooksPage: React.FC<{
             {playbooks.map((pb) => (
               <div
                 key={pb.playbook_id}
-                className="p-5 rounded-xl bg-[#101722] border border-[#243140] hover:border-[#324458] transition flex flex-col justify-between space-y-4 shadow-sm"
+                className="p-5 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition flex flex-col justify-between space-y-4 shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -350,7 +350,7 @@ export const PlaybooksPage: React.FC<{
             No playbook runs executed yet. Click "Simulate" on any playbook above to run a safe execution test.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722] shadow-lg">
+          <div className="overflow-x-auto rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm shadow-lg">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
                 <tr className="border-b border-[#243140] bg-[#080B10] text-[#64748B] text-[10px] uppercase tracking-wider">

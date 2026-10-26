@@ -130,7 +130,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
   return (
     <div className="space-y-4">
       {/* Header and Filter Control Bar */}
-      <div className="p-4 rounded-xl border border-[#243140] bg-[#101722] space-y-3">
+      <div className="p-4 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#243140] pb-3">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-[#43D4F4]" />
@@ -247,7 +247,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
       </div>
 
       {/* Main Alert Table */}
-      <div className="rounded-xl border border-[#243140] bg-[#101722] overflow-hidden shadow-lg">
+      <div className="rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm overflow-hidden shadow-lg">
         {loading ? (
           <div className="p-12 text-center text-xs font-mono text-[#94A3B8]">
             <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />

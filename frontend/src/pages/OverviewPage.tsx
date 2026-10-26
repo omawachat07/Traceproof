@@ -16,7 +16,6 @@ import type { OverviewSummaryResponse } from '../api/types';
 import { PriorityBadge } from '../components/common/PriorityBadge';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { EmptyState } from '../components/common/EmptyState';
-import { FluidSimulation } from '../components/visualization/FluidSimulation';
 
 interface OverviewPageProps {
   data: OverviewSummaryResponse | null;
@@ -69,14 +68,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       className="space-y-6"
     >
       {/* 1. SIGNATURE CYBER DATA FLOW CONSOLE HERO */}
-      <div className="relative overflow-hidden rounded-xl border border-[#243140] bg-[#080B10] shadow-xl">
-        {/* Genuine GPU WebGL2 Fluid Simulation Canvas */}
-        <div className="absolute inset-0 z-0 pointer-events-none opacity-45">
-          <FluidSimulation className="w-full h-full" interactive={true} />
-        </div>
-
-        {/* Ambient Overlay Grid */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#080B10]/95 via-[#080B10]/80 to-[#080B10]/95 pointer-events-none z-0" />
+      <div className="relative overflow-hidden rounded-xl border border-[#243140] bg-[#101722]/75 backdrop-blur-md shadow-xl">
+        {/* Subtle Ambient Radial Highlight */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#43D4F4]/5 via-transparent to-[#71F0AB]/5 pointer-events-none z-0" />
 
         {/* Console Content */}
         <div className="relative z-10 p-6 md:p-8 space-y-6">
@@ -123,7 +117,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {/* Primary High Priority Queue Focus */}
             <div
               onClick={() => onNavigate('alerts')}
-              className="p-4 rounded-lg bg-[#101722] border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
+              className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
               <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
                 <span>HIGH PRIORITY (P1/P2)</span>
@@ -140,7 +134,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {/* Total Stored Alerts */}
             <div
               onClick={() => onNavigate('alerts')}
-              className="p-4 rounded-lg bg-[#101722] border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
+              className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
               <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
                 <span>TOTAL ALERTS</span>
@@ -157,7 +151,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {/* Active Investigation Cases */}
             <div
               onClick={() => onNavigate('cases')}
-              className="p-4 rounded-lg bg-[#101722] border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
+              className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
               <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
                 <span>ACTIVE CASES</span>
@@ -174,7 +168,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             {/* Monitored Log Sources */}
             <div
               onClick={() => onNavigate('sources')}
-              className="p-4 rounded-lg bg-[#101722] border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
+              className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
               <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
                 <span>LOG SOURCES</span>
@@ -194,7 +188,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {/* 2. OPERATIONAL TELEMETRY & BREAKDOWN ROW */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Operational Priority Breakdown */}
-        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-4">
+        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#43D4F4]" />
@@ -215,7 +209,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                       <span className="text-[#F8FAFC] font-semibold">{count}</span> ({pct}%)
                     </span>
                   </div>
-                  <div className="h-1.5 w-full bg-[#080B10] rounded-full overflow-hidden border border-[#243140]">
+                  <div className="h-1.5 w-full bg-[#080B10]/80 rounded-full overflow-hidden border border-[#243140]">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
                         prio === 'P1'
@@ -236,7 +230,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         </div>
 
         {/* Lifecycle State Machine */}
-        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-4">
+        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#43E7E0]" />
@@ -250,7 +244,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               <div
                 key={statusKey}
                 onClick={() => onNavigate('alerts')}
-                className="flex items-center justify-between p-2.5 rounded bg-[#080B10] border border-[#243140] hover:border-[#324458] transition-colors cursor-pointer"
+                className="flex items-center justify-between p-2.5 rounded bg-[#080B10]/80 border border-[#243140] hover:border-[#324458] transition-colors cursor-pointer"
               >
                 <StatusBadge status={statusKey} />
                 <span className="text-[#F8FAFC] font-bold">{count}</span>
@@ -260,7 +254,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         </div>
 
         {/* Detection Engine Verification Status */}
-        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-4 flex flex-col justify-between">
+        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-[#243140] pb-2.5 mb-3">
               <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
@@ -277,11 +271,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             </p>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="p-2.5 rounded bg-[#080B10] border border-[#243140]">
+              <div className="p-2.5 rounded bg-[#080B10]/80 border border-[#243140]">
                 <p className="text-[10px] text-[#64748B] uppercase">Precision</p>
                 <p className="text-sm font-bold text-[#71F0AB]">100.0%</p>
               </div>
-              <div className="p-2.5 rounded bg-[#080B10] border border-[#243140]">
+              <div className="p-2.5 rounded bg-[#080B10]/80 border border-[#243140]">
                 <p className="text-[10px] text-[#64748B] uppercase">Recall</p>
                 <p className="text-sm font-bold text-[#71F0AB]">100.0%</p>
               </div>
@@ -290,7 +284,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
           <button
             onClick={() => onNavigate('detections')}
-            className="flex items-center justify-center gap-2 w-full py-2 text-xs font-mono font-medium text-[#F8FAFC] bg-[#151E2B] hover:bg-[#1C283A] border border-[#243140] rounded transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-2 w-full py-2 text-xs font-mono font-medium text-[#F8FAFC] bg-[#151E2B]/80 hover:bg-[#1C283A] border border-[#243140] rounded transition-colors cursor-pointer"
           >
             <span>VIEW DETECTION BENCHMARKS</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#43D4F4]" />
@@ -301,7 +295,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {/* 3. RECENT FORENSIC ALERT STREAM & TELEMETRY AUDIT */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Recent Alerts Stream (2 cols) */}
-        <div className="lg:col-span-2 p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-4">
+        <div className="lg:col-span-2 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <div>
               <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
@@ -368,7 +362,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         </div>
 
         {/* Ingestion Telemetry Runs (1 col) */}
-        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722] space-y-4">
+        <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <div>
               <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
@@ -392,7 +386,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               data.latest_ingestion_runs.map((run) => (
                 <div
                   key={run.run_id}
-                  className="p-3 rounded bg-[#080B10] border border-[#243140] space-y-1.5"
+                  className="p-3 rounded bg-[#080B10]/80 border border-[#243140] space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-[#E2E8F0]">{run.source_id || 'LOCAL-FILE'}</span>
