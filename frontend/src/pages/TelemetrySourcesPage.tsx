@@ -156,19 +156,11 @@ export const TelemetrySourcesPage: React.FC<{
       {/* 1. TOP HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#43D4F4]/10 text-[#43D4F4] border border-[#43D4F4]/20">
-              LOG PIPELINE
-            </span>
-            <span className="text-[10px] font-mono text-[#71F0AB]">
-              IDEMPOTENT PERSISTENCE
-            </span>
-          </div>
           <h1 className="text-xl font-bold font-mono tracking-tight text-[#F8FAFC]">
-            Telemetry Sources & Ingestion Pipeline
+            Telemetry Sources
           </h1>
           <p className="text-xs text-[#94A3B8] max-w-2xl mt-1 leading-relaxed">
-            Register telemetry endpoints, ingest synthetic datasets, and run in-memory detection evaluation runs.
+            Configure telemetry sources, import audit log files, and monitor ingestion health.
           </p>
         </div>
 
@@ -185,7 +177,7 @@ export const TelemetrySourcesPage: React.FC<{
             className="flex items-center gap-2 px-4 py-2 rounded bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] font-mono text-xs font-bold shadow-md transition cursor-pointer"
           >
             <UploadCloud className="w-3.5 h-3.5" />
-            <span>Ingest Telemetry</span>
+            <span>Import Log File</span>
           </button>
         </div>
       </div>
@@ -194,7 +186,7 @@ export const TelemetrySourcesPage: React.FC<{
       <div className="p-4 rounded-xl bg-[#101722]/85 backdrop-blur-sm border border-[#243140] flex items-start gap-3">
         <Database className="w-4 h-4 text-[#43D4F4] shrink-0 mt-0.5" />
         <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
-          <p className="font-semibold text-[#E2E8F0]">Deterministic Ingestion & Idempotency Guarantees</p>
+          <p className="font-semibold text-[#E2E8F0]">Ingestion Pipeline Details</p>
           <p>
             Ingested records are parsed, validated, and normalized to UTC timestamps. Duplicate event IDs are safely
             ignored via idempotent database inserts. Ingestion immediately invokes detection rules and updates alert queues.

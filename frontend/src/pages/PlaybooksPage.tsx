@@ -108,19 +108,11 @@ export const PlaybooksPage: React.FC<{
       {/* 1. TOP HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
-              SAFE RESPONSE ORCHESTRATION
-            </span>
-            <span className="text-[10px] font-mono text-[#43D4F4]">
-              ADVISORY SOC PLAYBOOKS
-            </span>
-          </div>
           <h1 className="text-xl font-bold font-mono tracking-tight text-[#F8FAFC]">
-            Standard Incident Response Playbooks
+            Response Playbooks
           </h1>
           <p className="text-xs text-[#94A3B8] max-w-2xl mt-1 leading-relaxed">
-            Sequential procedure pipelines with human-in-the-loop checkpoints and guaranteed zero live disruption.
+            Standardized incident procedures with human-in-the-loop checkpoints and simulation safeguards.
           </p>
         </div>
       </div>
@@ -130,7 +122,7 @@ export const PlaybooksPage: React.FC<{
         <ShieldCheck className="w-5 h-5 text-[#43D4F4] shrink-0 mt-0.5" />
         <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
           <p className="font-semibold text-[#E2E8F0]">
-            Strict Non-Execution Safety Guardrail (Zero Live Containment)
+            Simulation Safeguards & Non-Execution Policy
           </p>
           <p>
             TraceProof strictly enforces lab-first incident response. All playbook steps are advisory and evaluated
@@ -150,31 +142,31 @@ export const PlaybooksPage: React.FC<{
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Registered Playbooks"
+          title="Available Playbooks"
           value={playbooks.length}
           icon={ShieldCheck}
-          subtitle="Validated advisory workflows"
-          badge={{ text: 'Standard SOPs', variant: 'success' }}
+          subtitle="Validated advisory procedures"
+          badge={{ text: 'Active SOPs', variant: 'success' }}
         />
         <MetricCard
-          title="Simulated Executions"
+          title="Recorded Simulations"
           value={runs.length}
           icon={Terminal}
-          subtitle="Total recorded safe runs"
-          badge={{ text: 'Audit History', variant: 'neutral' }}
+          subtitle="Total verified test runs"
+          badge={{ text: 'Audit Log', variant: 'neutral' }}
         />
         <MetricCard
           title="Live Disruption Prevented"
           value="100%"
           icon={Lock}
           subtitle="Zero unverified live changes"
-          badge={{ text: 'Air-Gapped', variant: 'success' }}
+          badge={{ text: 'Protected', variant: 'success' }}
         />
         <MetricCard
-          title="Human Oversight"
+          title="Analyst Sign-off"
           value="Required"
           icon={UserCheck}
-          subtitle="Mandatory analyst sign-off"
+          subtitle="Mandatory verification"
           badge={{ text: 'Enforced', variant: 'info' }}
         />
       </div>
@@ -246,7 +238,7 @@ export const PlaybooksPage: React.FC<{
           <div>
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-[#71F0AB]" />
-              Standard Operating Playbooks
+              Response Playbooks
             </h2>
             <p className="text-[11px] text-[#64748B]">
               Standardized procedure pipelines mapped to specific detection triggers
@@ -257,7 +249,7 @@ export const PlaybooksPage: React.FC<{
 
         {isLoading ? (
           <div className="p-8 text-center text-[#94A3B8] text-xs font-mono animate-pulse">
-            LOADING PLAYBOOKS CATALOGUE...
+            Loading playbooks...
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -336,7 +328,7 @@ export const PlaybooksPage: React.FC<{
           <div>
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#64748B]" />
-              Playbook Simulation Audit Log
+              Simulation History
             </h2>
             <p className="text-[11px] text-[#64748B]">
               Tamper-evident audit trail of simulated playbook executions, operators, and checkpoints

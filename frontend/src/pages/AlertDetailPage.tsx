@@ -112,7 +112,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
     return (
       <div className="flex h-64 items-center justify-center font-mono text-xs text-[#94A3B8]">
         <span className="h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
-        RECONSTRUCTING FORENSIC ALERT EVIDENCE...
+        Loading alert details...
       </div>
     );
   }
@@ -148,7 +148,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded border border-[#243140] bg-[#101722] text-[#F8FAFC] hover:border-[#43D4F4] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#43D4F4]" />
-            <span>ALERT QUEUE</span>
+            <span>Back to Queue</span>
           </button>
           <div className="flex items-center gap-2">
             <PriorityBadge priority={alert.priority} reason={alert.priority_reason} />
@@ -187,9 +187,6 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
             </div>
             <h2 className="text-lg font-bold text-[#F8FAFC] tracking-tight">{alert.title}</h2>
           </div>
-          <span className="text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/10 px-2 py-0.5 rounded border border-[#71F0AB]/30 self-start">
-            FINGERPRINT VERIFIED
-          </span>
         </div>
 
         <div className="p-2.5 rounded bg-[#080B10] border border-[#243140] text-xs font-mono text-[#64748B] flex items-center gap-2">
@@ -229,7 +226,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#43D4F4]" />
-              Rule Match Explanation & Forensic Rationale
+              Detection Explanation
             </h3>
             <div className="p-4 rounded-lg bg-[#080B10]/80 border border-[#243140] text-xs leading-relaxed text-[#F8FAFC] font-mono">
               {alert.explanation}
@@ -247,7 +244,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#71F0AB]" />
-              Configured vs. Observed Threshold Comparison
+              Observed vs. Configured Thresholds
             </h3>
 
             <div className="overflow-x-auto rounded-lg border border-[#243140]">
@@ -301,9 +298,6 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
                 </h3>
                 <p className="text-[11px] text-[#64748B]">Chronological sequence correlated into this alert</p>
               </div>
-              <span className="text-[10px] font-mono text-[#43D4F4] bg-[#43D4F4]/10 px-2 py-0.5 rounded border border-[#43D4F4]/30">
-                NORMALIZED OCSF/ECS
-              </span>
             </div>
 
             <div className="space-y-2">
@@ -358,9 +352,9 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
                         <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B]">
                           <span className="flex items-center gap-1 text-[#43D4F4]">
                             <FileCode className="w-3 h-3" />
-                            RAW NORMALIZED JSON PAYLOAD
+                            Normalized Event JSON
                           </span>
-                          <span>EVENT_ID: {ev.event_id}</span>
+                          <span>Event ID: {ev.event_id}</span>
                         </div>
                         <pre className="text-[11px] font-mono text-[#A7F3D0] bg-[#080B10] p-3 rounded border border-[#243140] overflow-x-auto leading-relaxed">
                           {JSON.stringify(ev, null, 2)}
@@ -380,9 +374,8 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
           <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <div className="flex items-center justify-between border-b border-[#243140] pb-2">
               <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
-                Advisory SOP Playbook
+                Recommended Playbook
               </h3>
-              <span className="text-[10px] font-mono text-[#71F0AB]">PB MATCH</span>
             </div>
             <p className="text-xs text-[#94A3B8] leading-relaxed">
               Standardized incident procedure mapped to <strong>{alert.rule_id}</strong> triggers.
@@ -396,14 +389,14 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
               className="flex items-center justify-center gap-2 w-full py-2 text-xs font-mono font-medium text-[#F8FAFC] bg-[#151E2B]/80 hover:bg-[#1C283A] border border-[#243140] rounded transition-colors cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 text-[#71F0AB]" />
-              <span>SIMULATE PLAYBOOK</span>
+              <span>Simulate Playbook</span>
             </button>
           </div>
 
           {/* Linked Incident Cases */}
           <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-3">
             <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase border-b border-[#243140] pb-2">
-              Associated Incident Cases
+              Linked Cases
             </h3>
             {alert.linked_cases.length === 0 ? (
               <p className="text-xs text-[#64748B] font-mono">
@@ -477,7 +470,7 @@ export const AlertDetailPage: React.FC<AlertDetailPageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg p-6 rounded-xl border border-[#243140] bg-[#101722] shadow-2xl space-y-4 font-mono text-xs">
             <h3 className="text-sm font-semibold text-[#F8FAFC] uppercase tracking-wide">
-              Escalate Alert to Incident Case
+              Create Incident Case
             </h3>
             <p className="text-[#94A3B8] text-[11px]">
               Target Alert: <span className="text-[#43D4F4] font-bold">{alert.alert_id}</span> ({alert.rule_id})

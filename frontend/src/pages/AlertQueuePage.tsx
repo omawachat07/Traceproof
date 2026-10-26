@@ -135,15 +135,12 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-[#43D4F4]" />
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
-              SOC Alert Triage Queue
+              Alert Queue
             </h2>
             <span className="text-[11px] font-mono text-[#64748B]">
-              ({totalCount} records indexed)
+              ({totalCount} alerts indexed)
             </span>
           </div>
-          <span className="text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/10 px-2 py-0.5 rounded border border-[#71F0AB]/30">
-            VERIFIED DETECTION RULES
-          </span>
         </div>
 
         <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-center gap-2">
@@ -152,7 +149,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
             <input
               type="text"
-              placeholder="Filter by title, username, IP, alert ID..."
+              placeholder="Search by title, user, IP, or alert ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 rounded border border-[#243140] bg-[#080B10] text-xs text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-[#43D4F4] font-mono"
@@ -241,7 +238,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
             title="Reset filters"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>RESET</span>
+            <span>Reset</span>
           </button>
         </form>
       </div>
@@ -251,15 +248,15 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         {loading ? (
           <div className="p-12 text-center text-xs font-mono text-[#94A3B8]">
             <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
-            QUERYING SECURITY EVENT REPOSITORY...
+            Loading alerts...
           </div>
         ) : alerts.length === 0 ? (
           <div className="p-8">
             <EmptyState
               icon={Filter}
-              title="No Security Alerts Match Filters"
-              description="No alerts match the current filter parameters. Modify your criteria or reset filters."
-              actionLabel="Clear Filter Parameters"
+              title="No alerts match these filters"
+              description="Try adjusting your filter criteria or search query to find matching alerts."
+              actionLabel="Reset filters"
               onAction={handleResetFilters}
             />
           </div>
@@ -331,6 +328,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
                             e.stopPropagation();
                             setAssignAlertId(alert.alert_id);
                           }}
+                          aria-label={`Assign alert ${alert.alert_id}`}
                           title="Assign Analyst"
                           className="p-1 rounded bg-[#080B10] border border-[#243140] hover:border-[#43D4F4] hover:text-[#43D4F4] text-[#94A3B8] transition-colors cursor-pointer"
                         >
@@ -343,6 +341,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
                             setStatusAlertId(alert.alert_id);
                             setNewStatus(alert.status === 'new' ? 'triaged' : 'investigating');
                           }}
+                          aria-label={`Update status for alert ${alert.alert_id}`}
                           title="Update Status"
                           className="p-1 rounded bg-[#080B10] border border-[#243140] hover:border-[#F59E0B] hover:text-[#F59E0B] text-[#94A3B8] transition-colors cursor-pointer"
                         >
@@ -363,7 +362,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
           <div className="w-full max-w-md p-5 rounded-xl border border-[#243140] bg-[#101722] shadow-2xl space-y-4 font-mono text-xs">
             <h3 className="text-sm font-semibold text-[#F8FAFC] uppercase tracking-wide">
-              Assign Alert to Analyst
+              Assign Alert
             </h3>
             <p className="text-[#94A3B8] text-[11px]">
               Target Alert: <span className="text-[#43D4F4] font-bold">{assignAlertId}</span>
@@ -406,7 +405,7 @@ export const AlertQueuePage: React.FC<AlertQueuePageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
           <div className="w-full max-w-md p-5 rounded-xl border border-[#243140] bg-[#101722] shadow-2xl space-y-4 font-mono text-xs">
             <h3 className="text-sm font-semibold text-[#F8FAFC] uppercase tracking-wide">
-              Update Alert Lifecycle Status
+              Update Alert Status
             </h3>
             <p className="text-[#94A3B8] text-[11px]">
               Target Alert: <span className="text-[#43D4F4] font-bold">{statusAlertId}</span>

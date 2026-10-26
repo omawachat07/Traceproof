@@ -65,15 +65,16 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="text-[#64748B] text-[10px]">(READ-ONLY)</span>
         </div>
 
-        {/* Sync Trigger */}
+        {/* Manual Refresh Action */}
         <button
           onClick={handleManualRefresh}
           disabled={isRefreshing}
-          title={`Last synchronized: ${lastRefreshed}`}
+          aria-label="Refresh data"
+          title={`Last refreshed: ${lastRefreshed}`}
           className="flex items-center gap-1.5 px-3 py-1 text-xs font-mono text-[#E2E8F0] rounded bg-[#101722]/85 border border-[#243140] hover:border-[#324458] hover:bg-[#151E2B] transition-all cursor-pointer disabled:opacity-50 backdrop-blur-sm"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#43D4F4]' : 'text-[#64748B]'}`} />
-          <span className="text-[11px] font-semibold">SYNC</span>
+          <span className="text-[11px] font-semibold">Refresh</span>
           <span className="hidden sm:inline text-[10px] text-[#64748B] ml-1">({lastRefreshed})</span>
         </button>
       </div>

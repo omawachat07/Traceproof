@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import {
   AlertTriangle,
   Radio,
-  CheckCircle2,
   ArrowRight,
   User,
   Shield,
@@ -67,7 +66,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       transition={{ duration: 0.15 }}
       className="space-y-6"
     >
-      {/* 1. SIGNATURE CYBER DATA FLOW CONSOLE HERO */}
+      {/* 1. OPERATIONS OVERVIEW HERO */}
       <div className="relative overflow-hidden rounded-xl border border-[#243140] bg-[#101722]/75 backdrop-blur-md shadow-xl">
         {/* Subtle Ambient Radial Highlight */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#43D4F4]/5 via-transparent to-[#71F0AB]/5 pointer-events-none z-0" />
@@ -76,20 +75,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         <div className="relative z-10 p-6 md:p-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#243140]/80 pb-5">
             <div>
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#43D4F4]/10 text-[#43D4F4] border border-[#43D4F4]/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#43D4F4] animate-pulse" />
-                  FORENSIC TELEMETRY STREAM
-                </span>
-                <span className="text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/10 px-2 py-0.5 rounded border border-[#71F0AB]/30">
-                  CONTINUOUS DETECTION
-                </span>
-              </div>
               <h1 className="text-xl md:text-2xl font-bold font-mono tracking-tight text-[#F8FAFC]">
-                Security Operations & Forensic Stream
+                Security Overview
               </h1>
               <p className="text-xs text-[#94A3B8] max-w-2xl mt-1 leading-relaxed">
-                Deterministic detection validation, chronological event timeline reconstruction, and safe advisory SOC playbooks evaluated across verified synthetic security telemetry.
+                Operational summary of active security alerts, ongoing investigations, and telemetry ingestion health.
               </p>
             </div>
 
@@ -98,7 +88,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                 onClick={() => onNavigate('alerts')}
                 className="flex items-center gap-2 px-4 py-2 rounded bg-[#101722] hover:bg-[#151E2B] text-[#F8FAFC] border border-[#243140] hover:border-[#43D4F4]/50 transition-all font-mono text-xs cursor-pointer"
               >
-                <span>OPEN TRIAGE QUEUE</span>
+                <span>View Alert Queue</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#43D4F4]" />
               </button>
             </div>
@@ -108,7 +98,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           <div className="flex items-center gap-2.5 p-3 rounded-lg bg-[#101722]/80 border border-[#243140] text-xs">
             <Info className="w-4 h-4 text-[#43D4F4] shrink-0" />
             <div className="text-[11px] text-[#94A3B8] leading-normal font-sans">
-              <span className="font-semibold text-[#E2E8F0]">Synthetic Lab Environment:</span> Telemetry is ingested from labeled authentication and process execution datasets with deterministic ground-truth. Zero live containment or production endpoint changes are executed.
+              <span className="font-semibold text-[#E2E8F0]">Evaluation Environment:</span> Telemetry is ingested from labeled authentication and process execution datasets with deterministic ground-truth. Advisory playbooks operate in simulated mode.
             </div>
           </div>
 
@@ -119,8 +109,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               onClick={() => onNavigate('alerts')}
               className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
-              <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
-                <span>HIGH PRIORITY (P1/P2)</span>
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
+                <span>High Priority (P1/P2)</span>
                 <AlertTriangle className={`w-3.5 h-3.5 ${highPriorityAlerts > 0 ? 'text-[#EF4444]' : 'text-[#71F0AB]'}`} />
               </div>
               <div className="text-2xl font-bold font-mono text-[#F8FAFC]">
@@ -136,8 +126,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               onClick={() => onNavigate('alerts')}
               className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
-              <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
-                <span>TOTAL ALERTS</span>
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
+                <span>Total Alerts</span>
                 <Shield className="w-3.5 h-3.5 text-[#43D4F4]" />
               </div>
               <div className="text-2xl font-bold font-mono text-[#F8FAFC]">
@@ -153,8 +143,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               onClick={() => onNavigate('cases')}
               className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
-              <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
-                <span>ACTIVE CASES</span>
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
+                <span>Active Investigations</span>
                 <Layers className="w-3.5 h-3.5 text-[#F59E0B]" />
               </div>
               <div className="text-2xl font-bold font-mono text-[#F8FAFC]">
@@ -170,8 +160,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               onClick={() => onNavigate('sources')}
               className="p-4 rounded-lg bg-[#101722]/85 backdrop-blur-sm border border-[#243140] hover:border-[#324458] transition-all cursor-pointer space-y-1"
             >
-              <div className="flex items-center justify-between text-[11px] font-mono uppercase text-[#94A3B8]">
-                <span>LOG SOURCES</span>
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
+                <span>Log Sources</span>
                 <Radio className="w-3.5 h-3.5 text-[#71F0AB]" />
               </div>
               <div className="text-2xl font-bold font-mono text-[#F8FAFC]">
@@ -187,14 +177,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
 
       {/* 2. OPERATIONAL TELEMETRY & BREAKDOWN ROW */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Operational Priority Breakdown */}
+        {/* Priority Breakdown */}
         <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#43D4F4]" />
               Priority Distribution
             </h2>
-            <span className="text-[10px] font-mono text-[#64748B]">OPERATIONAL P1-P4</span>
+            <span className="text-[10px] font-mono text-[#64748B]">P1 - P4</span>
           </div>
 
           <div className="space-y-3">
@@ -229,14 +219,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           </div>
         </div>
 
-        {/* Lifecycle State Machine */}
+        {/* Alert Status Breakdown */}
         <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#43E7E0]" />
-              Lifecycle State Machine
+              Alert Status
             </h2>
-            <span className="text-[10px] font-mono text-[#64748B]">AUDITED STATES</span>
+            <span className="text-[10px] font-mono text-[#64748B]">TRIAGE STATES</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -253,21 +243,21 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           </div>
         </div>
 
-        {/* Detection Engine Verification Status */}
+        {/* Detection Benchmarks */}
         <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-[#243140] pb-2.5 mb-3">
               <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-[#71F0AB]" />
-                Detection Quality
+                Detection Benchmarks
               </h2>
-              <span className="flex items-center gap-1 text-[10px] font-mono text-[#71F0AB] bg-[#71F0AB]/10 border border-[#71F0AB]/30 px-2 py-0.5 rounded">
-                <CheckCircle2 className="w-3 h-3" /> VERIFIED
+              <span className="text-[10px] font-mono text-[#71F0AB]">
+                32 SCENARIOS
               </span>
             </div>
 
             <p className="text-xs text-[#94A3B8] leading-relaxed mb-4">
-              All 4 registered rules (AUTH-001, AUTH-002, AUTH-003, PROC-001) evaluated against 32 labeled ground-truth scenarios.
+              All 4 active detection rules evaluated against the 32-scenario synthetic verification corpus.
             </p>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -286,22 +276,22 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             onClick={() => onNavigate('detections')}
             className="flex items-center justify-center gap-2 w-full py-2 text-xs font-mono font-medium text-[#F8FAFC] bg-[#151E2B]/80 hover:bg-[#1C283A] border border-[#243140] rounded transition-colors cursor-pointer"
           >
-            <span>VIEW DETECTION BENCHMARKS</span>
+            <span>View Detection Rules</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#43D4F4]" />
           </button>
         </div>
       </div>
 
-      {/* 3. RECENT FORENSIC ALERT STREAM & TELEMETRY AUDIT */}
+      {/* 3. RECENT ALERTS & INGESTION ACTIVITY */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Recent Alerts Stream (2 cols) */}
+        {/* Recent Alerts (2 cols) */}
         <div className="lg:col-span-2 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <div>
               <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
-                Active Security Alert Stream
+                Recent Alerts
               </h2>
-              <p className="text-[11px] text-[#64748B]">Chronological threat alerts generated by deterministic rules</p>
+              <p className="text-[11px] text-[#64748B]">Latest threat alerts identified by active detection rules</p>
             </div>
             <button
               onClick={() => onNavigate('alerts')}
@@ -361,21 +351,21 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           </div>
         </div>
 
-        {/* Ingestion Telemetry Runs (1 col) */}
+        {/* Recent Ingestions (1 col) */}
         <div className="p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
             <div>
               <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
-                Ingestion Health
+                Recent Ingestions
               </h2>
-              <p className="text-[11px] text-[#64748B]">Telemetry feed run records</p>
+              <p className="text-[11px] text-[#64748B]">Latest telemetry runs and ingestion status</p>
             </div>
             <button
               onClick={() => onNavigate('sources')}
               className="text-xs text-[#43D4F4] hover:underline font-mono flex items-center gap-1 cursor-pointer"
             >
               <span>Sources</span>
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 

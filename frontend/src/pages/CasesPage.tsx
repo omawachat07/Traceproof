@@ -82,7 +82,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
           <div className="flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-[#43D4F4]" />
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
-              Incident Investigation Cases
+              Incident Cases
             </h2>
           </div>
           <select
@@ -97,7 +97,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
             <option value="closed">closed</option>
           </select>
           <span className="text-xs font-mono text-[#64748B]">
-            ({cases.length} records)
+            ({cases.length} cases)
           </span>
         </div>
 
@@ -106,7 +106,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono font-bold bg-[#43D4F4] hover:bg-[#43E7E0] text-[#080B10] transition-colors cursor-pointer shadow-sm"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>NEW INCIDENT CASE</span>
+          <span>New Case</span>
         </button>
       </div>
 
@@ -114,14 +114,14 @@ export const CasesPage: React.FC<CasesPageProps> = ({
       {loading ? (
         <div className="p-12 text-center text-xs font-mono text-[#94A3B8]">
           <span className="inline-block h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
-          LOADING INVESTIGATION CASES...
+          Loading cases...
         </div>
       ) : cases.length === 0 ? (
         <EmptyState
           icon={AlertTriangle}
-          title="No Incident Cases Found"
-          description="There are currently no investigation cases matching your status filter. Create a new case or escalate an existing alert."
-          actionLabel="Create New Case"
+          title="No cases match these filters"
+          description="There are currently no investigation cases matching the selected status filter."
+          actionLabel="Create Case"
           onAction={() => setShowCreateModal(true)}
         />
       ) : (
@@ -176,7 +176,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
                 <div className="flex items-center justify-between text-[10px] text-[#64748B] pt-1 border-t border-[#243140]/60">
                   <span>Updated: {new Date(c.updated_at).toLocaleDateString()}</span>
                   <span className="flex items-center gap-1 text-[#43D4F4] group-hover:underline">
-                    Inspect Timeline <ArrowRight className="w-3 h-3" />
+                    View Case <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
               </div>
@@ -192,7 +192,7 @@ export const CasesPage: React.FC<CasesPageProps> = ({
             <div className="flex items-center justify-between border-b border-[#243140] pb-3">
               <h3 className="text-sm font-semibold text-[#F8FAFC] uppercase tracking-wide flex items-center gap-2">
                 <Plus className="w-4 h-4 text-[#43D4F4]" />
-                Initialize New Incident Investigation Case
+                New Incident Case
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}

@@ -26,12 +26,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
 
   const routeTitles: Record<NavRoute, string> = {
-    overview: 'Security Operations Overview',
-    alerts: 'SOC Alert Triage Queue',
-    cases: 'Incident Cases & Timeline',
-    detections: 'Detection Center & Spec Validation',
-    sources: 'Telemetry Sources & Ingestion Health',
-    playbooks: 'Safe Response Playbooks',
+    overview: 'Security Overview',
+    alerts: 'Alert Queue',
+    cases: 'Incident Cases',
+    detections: 'Detection Center',
+    sources: 'Telemetry Sources',
+    playbooks: 'Response Playbooks',
   };
 
   return (

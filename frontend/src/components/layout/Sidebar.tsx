@@ -33,13 +33,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'overview' as NavRoute,
       label: 'Security Overview',
-      code: 'SYS.01',
       icon: LayoutDashboard,
     },
     {
       id: 'alerts' as NavRoute,
       label: 'Alert Queue',
-      code: 'SEC.02',
       icon: AlertTriangle,
       badge: unassignedAlertsCount && unassignedAlertsCount > 0 ? unassignedAlertsCount : undefined,
       badgeColor: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
@@ -47,7 +45,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'cases' as NavRoute,
       label: 'Incident Cases',
-      code: 'CAS.03',
       icon: FolderOpen,
       badge: openCasesCount && openCasesCount > 0 ? openCasesCount : undefined,
       badgeColor: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
@@ -55,19 +52,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'detections' as NavRoute,
       label: 'Detection Center',
-      code: 'DET.04',
       icon: Cpu,
     },
     {
       id: 'sources' as NavRoute,
       label: 'Telemetry Sources',
-      code: 'TEL.05',
       icon: Radio,
     },
     {
       id: 'playbooks' as NavRoute,
       label: 'Response Playbooks',
-      code: 'SOP.06',
       icon: BookOpen,
     },
   ];
@@ -118,7 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="p-3">
         {!collapsed && (
           <div className="px-2 py-1.5 text-[10px] font-mono uppercase tracking-widest text-[#64748B]">
-            OPERATIONS CONSOLE
+            Navigation
           </div>
         )}
         <nav className="space-y-1 mt-1">
@@ -129,7 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 key={item.id}
                 onClick={() => onRouteChange(item.id)}
-                title={collapsed ? `${item.label} (${item.code})` : undefined}
+                title={collapsed ? item.label : undefined}
                 className={`group relative flex w-full items-center gap-3 rounded px-3 py-2.5 text-xs font-medium transition-all duration-150 cursor-pointer ${
                   isActive
                     ? 'bg-[#101722] text-[#F8FAFC] border border-[#243140] shadow-sm'
@@ -150,19 +144,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {!collapsed && (
                   <div className="flex flex-1 items-center justify-between min-w-0">
                     <span className="truncate tracking-wide">{item.label}</span>
-                    <div className="flex items-center gap-1.5 ml-auto">
-                      {item.badge !== undefined ? (
-                        <span
-                          className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${item.badgeColor}`}
-                        >
-                          {item.badge}
-                        </span>
-                      ) : (
-                        <span className="text-[9px] font-mono text-[#64748B] opacity-0 group-hover:opacity-100 transition-opacity">
-                          {item.code}
-                        </span>
-                      )}
-                    </div>
+                    {item.badge !== undefined && (
+                      <span
+                        className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ml-auto ${item.badgeColor}`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
                   </div>
                 )}
               </button>
@@ -171,25 +159,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Forensic Engine Status Strip */}
+      {/* Footer Navigation Toggle */}
       <div className="mt-auto border-t border-[#243140] p-3 bg-[#080B10]">
         {!collapsed && (
-          <div className="p-2.5 rounded bg-[#101722] border border-[#243140] mb-2 space-y-1">
-            <div className="flex items-center justify-between text-[10px] font-mono">
-              <span className="text-[#64748B]">ENGINE:</span>
-              <span className="text-[#71F0AB] font-semibold">DETECTION V1.0</span>
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-mono">
-              <span className="text-[#64748B]">CORPUS:</span>
-              <span className="text-[#43D4F4]">32 SCENARIOS</span>
-            </div>
+          <div className="px-2 py-1.5 mb-1 flex items-center justify-between text-[11px] font-mono text-[#64748B]">
+            <span>TraceProof</span>
+            <span className="text-[#43D4F4]">v1.0</span>
           </div>
         )}
 
         <button
           onClick={onToggleCollapse}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className="flex w-full items-center justify-center rounded p-1.5 text-[#64748B] hover:bg-[#101722] hover:text-[#E2E8F0] border border-transparent hover:border-[#243140] transition-colors cursor-pointer"
-          title={collapsed ? 'Expand Operations Rail' : 'Collapse Operations Rail'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>

@@ -130,7 +130,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
     return (
       <div className="flex h-64 items-center justify-center font-mono text-xs text-[#94A3B8]">
         <span className="h-2 w-2 rounded-full bg-[#43D4F4] animate-ping mr-2" />
-        RECONSTRUCTING INCIDENT CASE TIMELINE...
+        Loading case details...
       </div>
     );
   }
@@ -166,7 +166,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded border border-[#243140] bg-[#101722] text-[#F8FAFC] hover:border-[#43D4F4] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#43D4F4]" />
-            <span>CASES</span>
+            <span>Back to Cases</span>
           </button>
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono font-bold text-[#43D4F4] bg-[#43D4F4]/10 px-2.5 py-0.5 rounded border border-[#43D4F4]/20">
@@ -195,9 +195,6 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
       {/* 2. CASE HEADER BANNER */}
       <div className="p-6 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm space-y-4 shadow-lg">
         <div>
-          <span className="text-[10px] font-mono text-[#43D4F4] tracking-widest uppercase block mb-1">
-            INCIDENT INVESTIGATION DOSSIER
-          </span>
           <h2 className="text-lg font-bold text-[#F8FAFC] tracking-tight">{c.title}</h2>
           {c.summary && (
             <p className="text-xs text-[#E2E8F0] font-sans leading-relaxed mt-2 p-3.5 rounded bg-[#080B10] border border-[#243140]">
@@ -232,7 +229,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
       {alerts.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-mono text-[#94A3B8]">
-            <span className="uppercase font-bold tracking-wider">Associated Threat Alerts ({alerts.length})</span>
+            <span className="uppercase font-bold tracking-wider">Associated Alerts ({alerts.length})</span>
             <span className="text-[10px] text-[#64748B]">Click alert to view raw event lineage</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -271,7 +268,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
                 : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
-            Chronological Timeline ({timeline?.events.length || 0})
+            Timeline ({timeline?.events.length || 0})
           </button>
           <button
             onClick={() => setActiveTab('notes')}
@@ -281,7 +278,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
                 : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
-            Analyst Notes ({notes.length})
+            Notes ({notes.length})
           </button>
           <button
             onClick={() => {
@@ -294,7 +291,7 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
                 : 'border-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
             }`}
           >
-            Incident Report
+            Report
           </button>
         </div>
 
@@ -304,13 +301,12 @@ export const CaseDetailPage: React.FC<CaseDetailPageProps> = ({
             <div className="flex items-center justify-between border-b border-[#243140] pb-2.5">
               <div>
                 <h3 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase">
-                  Multi-Alert Evidence Timeline
+                  Evidence Timeline
                 </h3>
                 <p className="text-[11px] text-[#64748B]">
-                  Correlated chronological stream with microsecond tie-breaking and linked rule tags
+                  Correlated events for attached alerts in chronological order
                 </p>
               </div>
-              <span className="text-[10px] font-mono text-[#71F0AB]">TIE-BROKEN CHRONOLOGY</span>
             </div>
 
             {!timeline || timeline.events.length === 0 ? (

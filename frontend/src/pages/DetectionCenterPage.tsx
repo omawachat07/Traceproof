@@ -97,19 +97,13 @@ export const DetectionCenterPage: React.FC = () => {
       {/* 1. TOP HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-[#243140] bg-[#101722]/85 backdrop-blur-sm">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#71F0AB]/10 text-[#71F0AB] border border-[#71F0AB]/20">
-              DETECTION ENGINE V1.0
-            </span>
-            <span className="text-[10px] font-mono text-[#43D4F4]">
-              MITRE ATT&CK&reg; MAPPED
-            </span>
-          </div>
           <h1 className="text-xl font-bold font-mono tracking-tight text-[#F8FAFC]">
-            Detection Engineering & Validation Center
+            Detection Center
           </h1>
           <p className="text-xs text-[#94A3B8] max-w-2xl mt-1 leading-relaxed">
-            Standardized detection rulepack with configurable boundaries, verified against a 32-scenario labeled benchmark.
+            {validationData
+              ? `Validation completed: ${validationData.passed_scenarios} of ${validationData.total_scenarios} scenarios passed.`
+              : 'Standardized detection rulepack with configurable boundaries and deterministic verification.'}
           </p>
         </div>
 
@@ -122,7 +116,7 @@ export const DetectionCenterPage: React.FC = () => {
             {isValidating ? (
               <>
                 <RotateCcw className="w-3.5 h-3.5 animate-spin text-[#080B10]" />
-                <span>Executing Benchmark...</span>
+                <span>Running Benchmark...</span>
               </>
             ) : (
               <>
@@ -139,7 +133,7 @@ export const DetectionCenterPage: React.FC = () => {
         <Info className="w-4 h-4 text-[#43D4F4] shrink-0 mt-0.5" />
         <div className="text-xs text-[#94A3B8] leading-relaxed space-y-1 font-sans">
           <p className="font-semibold text-[#E2E8F0]">
-            Portfolio & Lab Detection Scope: Deterministic Synthetic Benchmark
+            Benchmark Scope & Verification Environment
           </p>
           <p>
             {validationData?.disclaimer ||
@@ -158,21 +152,21 @@ export const DetectionCenterPage: React.FC = () => {
       {/* 3. METRICS ROW */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Active Detection Rules"
+          title="Detection Rules"
           value={rules.length}
           icon={Layers}
-          subtitle="Explainable rule implementations"
-          badge={{ text: 'Production Rules', variant: 'info' }}
+          subtitle="Active rule implementations"
+          badge={{ text: 'Active Rules', variant: 'info' }}
         />
         <MetricCard
-          title="Corpus Scenarios"
+          title="Validation Scenarios"
           value={validationData?.total_scenarios ?? 32}
           icon={FileCode2}
-          subtitle="Deterministic test vectors"
+          subtitle="Deterministic test corpus"
           badge={{ text: 'Ground-Truth', variant: 'neutral' }}
         />
         <MetricCard
-          title="Benchmark Pass Rate"
+          title="Pass Rate"
           value={
             validationData
               ? `${Math.round((validationData.passed_scenarios / validationData.total_scenarios) * 100)}%`
@@ -187,7 +181,7 @@ export const DetectionCenterPage: React.FC = () => {
           badge={{ text: 'Verified', variant: 'success' }}
         />
         <MetricCard
-          title="Throughput Speed"
+          title="Evaluation Latency"
           value={
             validationData?.benchmark_duration_ms
               ? `${validationData.benchmark_duration_ms.toFixed(1)} ms`
@@ -197,7 +191,7 @@ export const DetectionCenterPage: React.FC = () => {
           subtitle={
             validationData?.events_per_second
               ? `${Math.round(validationData.events_per_second).toLocaleString()} ev/s`
-              : 'Fast in-memory eval'
+              : 'In-memory eval'
           }
           badge={{ text: 'In-Memory', variant: 'info' }}
         />
@@ -209,10 +203,10 @@ export const DetectionCenterPage: React.FC = () => {
           <div>
             <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 text-[#71F0AB]" />
-              Registered Detection Rulepack
+              Detection Rules
             </h2>
             <p className="text-[11px] text-[#64748B]">
-              Each rule enforces explicit field contracts, thresholds, and evidence-backed explanations
+              Deterministic thresholds, evidence correlations, and forensic rationale
             </p>
           </div>
           <span className="text-xs font-mono text-[#64748B]">{rules.length} Rules Registered</span>
@@ -220,7 +214,7 @@ export const DetectionCenterPage: React.FC = () => {
 
         {isLoadingRules ? (
           <div className="p-8 text-center text-[#94A3B8] text-xs font-mono animate-pulse">
-            LOADING DETECTION RULES CATALOGUE...
+            Loading detection rules...
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -399,7 +393,7 @@ export const DetectionCenterPage: React.FC = () => {
             <div>
               <h2 className="text-xs font-mono font-bold tracking-wider text-[#F8FAFC] uppercase flex items-center gap-2">
                 <FileCode2 className="w-4 h-4 text-[#43D4F4]" />
-                Scenario Validation Corpus Breakdown
+                Scenario Validation Results
               </h2>
               <p className="text-[11px] text-[#64748B]">
                 Boundary conditions, near-misses, outside-window cases, and composite test vectors
