@@ -43,6 +43,12 @@ class Alert:
     recommended_action: str
     fingerprint: str
     created_at: Optional[datetime] = None
+    status: str = "new"
+    assigned_to: Optional[str] = None
+    disposition_reason: Optional[str] = None
+    updated_at: Optional[datetime] = None
+    priority: Optional[str] = None
+    priority_reason: Optional[str] = None
 
     @classmethod
     def create(
@@ -116,4 +122,11 @@ class Alert:
             "supporting_event_ids": list(self.supporting_event_ids),
             "recommended_action": self.recommended_action,
             "fingerprint": self.fingerprint,
+            "created_at": self.created_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if self.created_at else None,
+            "status": self.status,
+            "assigned_to": self.assigned_to,
+            "disposition_reason": self.disposition_reason,
+            "updated_at": self.updated_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if self.updated_at else None,
+            "priority": self.priority,
+            "priority_reason": self.priority_reason,
         }

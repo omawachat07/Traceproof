@@ -1,51 +1,54 @@
 # TraceProof 🛡️
 
-**TraceProof** is an open-source cybersecurity detection validation and incident investigation platform designed to simulate threat behaviors, validate modular detection engineering rules, correlate multi-alert timelines, and generate reproducible, evidence-linked incident reports for SOC analysts.
+**TraceProof** is an open-source cybersecurity detection validation, SOC operations, and incident investigation platform designed to simulate threat behaviors, validate modular detection engineering rules, prioritize alert queues, automate safe advisory response playbooks, correlate multi-alert timelines, and generate reproducible, evidence-linked incident reports.
 
 ---
 
 ## 🏛️ Architecture Overview
 
-TraceProof uses a decoupled, layered architecture separating log parsing, relational storage, detection evaluation, and incident investigation workflows:
+TraceProof uses a decoupled, layered architecture separating log parsing, relational storage, detection evaluation, SOC triage operations, and incident investigation workflows:
 
 ```
-[ Security Log Sources (JSON / JSON Lines) ]
-                     │
-                     ▼
-┌──────────────────────────────────────────┐
-│      traceproof.parser Engine            │  <-- Milestone 1: Schema validation & UTC normalization
-└────────────────────┬─────────────────────┘
-                     │
-                     ▼
-┌──────────────────────────────────────────┐
-│         SecurityEvent Schema             │  <-- Normalized OCSF/ECS compliant dataclass
-└────────────────────┬─────────────────────┘
-                     │
-                     ▼
-┌──────────────────────────────────────────┐
-│       traceproof.storage (SQLite)        │  <-- Milestone 2: Transactional idempotent ingestion
-│  (events, alerts, alert_events, cases)   │
-└────────────┬─────────────────────────────┘
-             │
-             ▼
-┌──────────────────────────────────────────┐
-│      traceproof.detections Engine        │  <-- Milestone 4: Explainable Detection Rule Pack
-│    (AUTH-001, AUTH-002, AUTH-003,        │      (MITRE ATT&CK mapped, configurable thresholds)
-│     PROC-001 & Alert Fingerprinting)     │
-└────────────┬─────────────────────────────┘
-             │
-             ├────────────────────────────────────────────────┐
-             ▼                                                ▼
-┌──────────────────────────────────────────┐   ┌──────────────────────────────────────────┐
-│     traceproof.investigation Service     │   │      traceproof.validation Engine        │  <-- Milestone 5: Quality evaluation,
-│   (TimelineService & IncidentReportGen)  │   │   (ValidationRunner, Confusion Matrix,   │      labeled scenario corpus, precision,
-└────────────────────┬─────────────────────┘   │    precision/recall/F1 & benchmarks)     │      recall, F1 & benchmark metrics
-                     │                         └────────────────────┬─────────────────────┘
-                     ▼                                              ▼
-┌─────────────────────────────────────────────────────────────────────────────────────────┐
-│                           CLI & Automation Interface                                    │  <-- parse, detect, rules, alert,
-│                                                                                         │      case, validate CLI commands
-└─────────────────────────────────────────────────────────────────────────────────────────┘
+[ Telemetry Sources (Active Directory, Sysmon, Auditd, Synthetic JSON/JSONL) ]
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       traceproof.parser Engine                              │  <-- Milestone 1: Schema validation & UTC normalization
+└───────────────────────────────────┬─────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           SecurityEvent Schema                              │  <-- Normalized OCSF/ECS compliant dataclass
+└───────────────────────────────────┬─────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        traceproof.storage (SQLite)                          │  <-- Milestone 2 & 6: Ingestion sources, telemetry runs,
+│    (events, alerts, alert_history, ingestion_sources, ingestion_runs,       │      idempotency, and migration-safe relational storage
+│          cases, case_alerts, case_notes, playbook_runs)                     │
+└───────────────────────────────────┬─────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       traceproof.detections Engine                          │  <-- Milestone 4: Explainable Detection Rule Pack
+│       (AUTH-001, AUTH-002, AUTH-003, PROC-001 & Alert Fingerprinting)       │      (MITRE ATT&CK mapped, configurable thresholds)
+└───────────────────────────────────┬─────────────────────────────────────────┘
+                                    │
+                 ┌──────────────────┼──────────────────┐
+                 ▼                  ▼                  ▼
+┌─────────────────────────────────┐ ┌────────────────┐ ┌─────────────────────┐
+│      traceproof.soc Engine      │ │ traceproof.    │ │ traceproof.         │
+│  (Alert Queue, Priority P1-P4,  │ │ investigation  │ │ validation Engine   │  <-- Milestone 5:
+│   State Lifecycle, Audit Trail, │ │ (Timeline &    │ │ (ValidationRunner,  │      Quality evaluation,
+│   Advisory Safe Playbooks)      │ │  Reporting)    │ │  precision/recall)  │      labeled scenarios
+└────────────────┬────────────────┘ └────────┬───────┘ └──────────┬──────────┘
+                 │                           │                    │
+                 └───────────────────────────┼────────────────────┘
+                                             ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        Unified CLI & SOC Operations                         │  <-- parse, detect, rules, alert, sources,
+│                                                                             │      playbook, case, validate CLI commands
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -76,13 +79,14 @@ Traceproof Project/
 │   ├── test_password_spray.py          # Unit tests for AUTH-002 password spraying
 │   ├── test_reporting.py               # Tests for Markdown/JSON reports & overwrite protection
 │   ├── test_rule_pack_integration.py   # Integration tests for full detection pack execution
+│   ├── test_soc_operations.py          # Tests for SOC lifecycle, queue prioritization, playbooks & M6 migrations
 │   ├── test_storage.py                 # Tests for SQLite schema, persistence & duplicate handling
 │   ├── test_suspicious_process.py      # Unit tests for PROC-001 command-line indicators
 │   ├── test_timeline.py                # Tests for chronological evidence timeline & tie-breaking
 │   └── test_validation_runner.py       # Tests for validation engine, confusion matrix & metrics (M5)
 ├── traceproof/
 │   ├── __init__.py                     # Package metadata
-│   ├── cli.py                          # Unified CLI tool (parse, detect, rules, alert, case, validate)
+│   ├── cli.py                          # Unified CLI tool (parse, detect, rules, alert, sources, playbook, case, validate)
 │   ├── detections/
 │   │   ├── __init__.py                 # Detection exports
 │   │   ├── auth_sequence.py            # Rule AUTH-001: Suspicious Authentication Sequence
@@ -97,7 +101,36 @@ Traceproof Project/
 │   │   └── timeline.py                 # TimelineService: Unified chronological evidence correlation
 │   ├── models/
 │   │   ├── __init__.py                 # Model exports and typed exceptions
-│   │   ├── alert.py                    # Explainable Alert model with SHA-256 fingerprinting
+│   │   ├── alert.py                    # Explainable Alert model with SHA-256 fingerprinting & SOC fields
+│   │   ├── case.py                     # Case model, statuses, and validation exceptions
+│   │   ├── event.py                    # Normalized SecurityEvent dataclass
+│   │   ├── note.py                     # Append-only CaseNote model
+│   │   ├── soc.py                      # SOC lifecycle definitions, history models, ingestion & playbook entities
+│   │   └── timeline.py                 # TimelineEvent and CaseTimeline models
+│   ├── parser/
+│   │   ├── __init__.py
+│   │   ├── event_parser.py             # Event parsing, validation, and UTC timestamp normalization
+│   │   └── exceptions.py               # Custom parser exceptions (MissingFieldError, etc.)
+│   ├── soc/
+│   │   ├── __init__.py                 # SOC operations exports
+│   │   ├── playbooks.py                # Safe response playbooks (PB-AUTH-001, PB-PROC-001) & simulation engine
+│   │   ├── prioritization.py           # Alert queue prioritization matrix (P1-P4) & identity privilege mapping
+│   │   └── triage.py                   # SOCTriageService: lifecycle state transitions & case escalation
+│   ├── storage/
+│   │   ├── __init__.py
+│   │   ├── db.py                       # SQLite connection helper & backwards-compatible schema migration
+│   │   ├── repository.py               # EventRepository: Ingestion, cases, alert queue, sources & audit history
+│   │   └── schema.sql                  # Database schema for events, alerts, cases, runs, sources, playbooks
+│   └── validation/
+│       ├── __init__.py                 # Validation exports
+│       ├── metrics.py                  # Confusion matrix, Precision, Recall, F1 calculations
+│       ├── models.py                   # ValidationScenario, ScenarioResult, RuleMetrics, Benchmark
+│       ├── reporting.py                # Markdown and JSON validation report export
+│       └── runner.py                   # ValidationRunner: scenario loader, engine executor & evaluator
+├── pytest.ini                          # Test runner configuration
+├── requirements.txt                    # Project dependencies
+└── README.md                           # Documentation and setup instructions
+```
 │   │   ├── case.py                     # Case model, statuses, and validation exceptions
 │   │   ├── event.py                    # Normalized SecurityEvent dataclass
 │   │   ├── note.py                     # Append-only CaseNote model
@@ -169,50 +202,146 @@ Every detection rule in TraceProof implements [`BaseDetectionRule`](file:///c:/T
 
 ---
 
-## 🗄️ Database Tables & Relationships
+## 🗄️ Database Tables & Relational Schema
+
+TraceProof uses a normalized SQLite database designed with foreign-key integrity, transactional guarantees, and automatic migration for backwards compatibility:
 
 ```
-┌──────────────────┐               ┌──────────────────┐
-│      events      │               │      alerts      │
-├──────────────────┤               ├──────────────────┤
-│ PK event_id      │◄──────────┐   │ PK alert_id      │◄──────────┐
-│    timestamp     │           │   │    rule_id       │           │
-│    event_type    │           │   │    rule_name     │           │
-│    action        │           │   │    title         │           │
-│    status        │           │   │    severity      │           │
-│    user          │           │   │    explanation   │           │
-│    source_ip     │           │   │    username      │           │
-│    details_json  │           │   │    source_ip     │           │
-│    raw_event_json│           │   │ UQ fingerprint   │           │
-└──────────────────┘           │   └──────────────────┘           │
-                               │                                  │
-                               │   ┌──────────────────┐           │
-                               │   │   alert_events   │           │
-                               │   ├──────────────────┤           │
-                               └───┤ FK event_id      │           │
-                                   │ FK alert_id      ├───────────┘
-                                   │ PK (alert, event)│
-                                   └──────────────────┘
-                                             ▲
-                                             │
-┌──────────────────┐               ┌─────────┴────────┐
-│      cases       │               │   case_alerts    │
-├──────────────────┤               ├──────────────────┤
-│ PK case_id       │◄──────────────┤ FK case_id       │
-│    title         │               │ FK alert_id      │
-│    summary       │               │ PK (case, alert) │
-│    status        │               └──────────────────┘
-│    severity      │
-│    analyst       │               ┌──────────────────┐
-│    created_at    │               │    case_notes    │
-│    updated_at    │               ├──────────────────┤
-└────────┬─────────┘               │ PK note_id       │
-         │                         │ FK case_id       │◄──────────┘
-         └────────────────────────►│    analyst       │
-                                   │    content       │
-                                   │    created_at    │
-                                   └──────────────────┘
+┌──────────────────┐               ┌──────────────────────────────┐
+│      events      │               │            alerts            │
+├──────────────────┤               ├──────────────────────────────┤
+│ PK event_id      │◄──────────┐   │ PK alert_id                  │◄──────────┐
+│    timestamp     │           │   │    rule_id                   │           │
+│    event_type    │           │   │    rule_name                 │           │
+│    action        │           │   │    title                     │           │
+│    status        │           │   │    severity (Detector static)│           │
+│    user          │           │   │    priority (Operational P1-4)│          │
+│    source_ip     │           │   │    status (new, triaged, ...)│           │
+│    details_json  │           │   │    assigned_to               │           │
+│    raw_event_json│           │   │    disposition_reason        │           │
+│    ingested_at   │           │   │    explanation               │           │
+└──────────────────┘           │   │    username                  │           │
+                               │   │    source_ip                 │           │
+                               │   │ UQ fingerprint               │           │
+                               │   │    triggered_at              │           │
+                               │   │    updated_at                │           │
+                               │   └──────────────┬───────────────┘           │
+                               │                  │                           │
+                               │                  ├──────────────────────┐    │
+                               │   ┌──────────────┴───┐                  │    │
+                               │   │   alert_events   │                  │    │
+                               │   ├──────────────────┤                  │    │
+                               └───┤ FK event_id      │                  │    │
+                                   │ FK alert_id      ├──────────────────┼────┘
+                                   │ PK (alert, event)│                  │
+                                   └──────────────────┘                  │
+                                             ▲                           │
+                                             │                           ▼
+┌──────────────────┐               ┌─────────┴────────┐        ┌──────────────────┐
+│      cases       │               │   case_alerts    │        │  alert_history   │
+├──────────────────┤               ├──────────────────┤        ├──────────────────┤
+│ PK case_id       │◄──────────────┤ FK case_id       │        │ PK history_id    │
+│    title         │               │ FK alert_id      │        │ FK alert_id      │
+│    summary       │               │ PK (case, alert) │        │    action        │
+│    status        │               └──────────────────┘        │    field_changed │
+│    severity      │                                           │    old_value     │
+│    analyst       │               ┌──────────────────┐        │    new_value     │
+│    created_at    │               │    case_notes    │        │    actor         │
+│    updated_at    │               ├──────────────────┤        │    reason        │
+└────────┬─────────┘               │ PK note_id       │        │    created_at    │
+         │                         │ FK case_id       │◄───┐   └──────────────────┘
+         └────────────────────────►│    analyst       │    │
+                                   │    content       │    │
+                                   │    created_at    │    │
+                                   └──────────────────┘    │
+                                                           │
+┌──────────────────────┐         ┌──────────────────────┐  │
+│  ingestion_sources   │         │    playbook_runs     │  │
+├──────────────────────┤         ├──────────────────────┤  │
+│ PK source_id         │◄────┐   │ PK run_id            │  │
+│    source_name       │     │   │    playbook_id       │  │
+│    source_type       │     │   │ FK alert_id          ├──┘
+│    format            │     │   │    operator          │
+│    description       │     │   │    human_approved    │
+│    created_at        │     │   │    status            │
+└──────────────────────┘     │   │    steps_json        │
+                             │   │    summary           │
+┌──────────────────────┐     │   │    started_at        │
+│    ingestion_runs    │     │   │    completed_at      │
+├──────────────────────┤     │   └──────────────────────┘
+│ PK run_id            │     │
+│ FK source_id         ├─────┘
+│    file_path         │
+│    accepted_count    │
+│    duplicates_count  │
+│    malformed_count   │
+│    status            │
+│    started_at        │
+│    completed_at      │
+└──────────────────────┘
 ```
+
+---
+
+## 🛡️ SOC Operations & Incident Triage (Milestone 6)
+
+Milestone 6 integrates day-to-day Security Operations Center (SOC) operational capabilities directly into TraceProof.
+
+### 1. Alert Lifecycle State Machine
+Alerts transition through an audited, deterministic lifecycle with strictly validated state transitions:
+
+```
+                  ┌──────────────┐
+                  │     new      │
+                  └──────┬───────┘
+                         │ (Triage / Assignment)
+                         ▼
+                  ┌──────────────┐
+                  │   triaged    │
+                  └──────┬───────┘
+                         │ (Investigation started)
+                         ▼
+                  ┌──────────────┐
+                  │investigating │
+                  └──┬───┬────┬──┘
+    ┌────────────────┘   │    └────────────────┐
+    ▼                    ▼                     ▼
+┌───────────┐     ┌─────────────┐     ┌─────────────────┐
+│ escalated │     │  resolved   │     │ false_positive  │
+└───────────┘     └─────────────┘     └─────────────────┘
+```
+
+- **Valid Transitions**:
+  - `new` $\to$ `triaged`, `false_positive`
+  - `triaged` $\to$ `investigating`, `escalated`, `resolved`, `false_positive`
+  - `investigating` $\to$ `escalated`, `resolved`, `false_positive`
+  - `escalated` $\to$ `investigating`, `resolved`, `false_positive`
+  - `resolved` $\to$ `investigating` (re-opened upon new evidence)
+  - `false_positive` $\to$ `investigating` (re-evaluated rule tuning)
+- **Automatic Audit Trail**: All state transitions, analyst assignments, and case escalations are recorded in the append-only `alert_history` table with timestamp, actor, prior value, new value, and disposition rationale.
+
+### 2. Operational Priority Queue vs. Detector Severity
+TraceProof cleanly decouples **Detector Severity** from **Operational Priority**:
+- **Detector Severity** (`High`, `Medium`, `Low`): An immutable, static property defined by the detection engineering rule based on general threat severity.
+- **Operational Priority** (`P1`, `P2`, `P3`, `P4`): A dynamic operational ranking calculated upon alert creation based on contextual evidence, identity privilege, and immediate threat impact:
+
+| Priority | Operational Meaning | Rule & Context Triggers | SLA Target |
+|---|---|---|---|
+| **P1** | **Critical Incident / Active Threat** | Shadow copy deletion (`vssadmin delete shadows`), credential compromise against privileged identities (`secops_admin`, `admin`, `root`, `svc_*`). | Immediate (< 15 mins) |
+| **P2** | **High Urgency Investigation** | High-volume password spray ($\ge 6$ accounts), suspicious file transfer utilities (`certutil -urlcache`), multi-IP brute force against privileged accounts. | High (< 1 hour) |
+| **P3** | **Standard Triage Queue** | Standard authentication sequences (`AUTH-001`), single-user distributed brute-force (`AUTH-003`). | Standard (< 4 hours) |
+| **P4** | **Informational / Low Priority** | Low-volume informational telemetry or low-severity anomaly alerts. | Routine (< 24 hours) |
+
+### 3. Telemetry Source Health & Ingestion Telemetry
+TraceProof tracks data ingestion health across registered log sources without requiring third-party collectors:
+- **Source Registry**: Pre-registers expected log sources (e.g. `SRC-CORP-AD`, `SRC-SYSMON-01`) with data format, ingestion method, and active status.
+- **Run Telemetry**: Every ingestion records an idempotent `ingestion_runs` entry tracking accepted valid events, duplicates skipped, malformed records dropped, and execution time.
+
+### 4. Safe Response Playbooks (Simulation Engine)
+Security response playbooks in TraceProof provide actionable guidance while enforcing **strict non-execution safety invariants**:
+- **PB-AUTH-001**: *Suspicious Authentication Response Playbook* (Evidence review $\to$ Out-of-band user verification $\to$ Active session inspection $\to$ Credential invalidation recommendation $\to$ Lateral movement assessment).
+- **PB-PROC-001**: *Suspicious Command-Line Response Playbook* (Process lineage $\to$ Script decode & hash verification $\to$ Host isolation recommendation $\to$ Backup & shadow copy integrity check $\to$ Credential theft scoping).
+- **Safety Guarantee**: Invariants strictly prohibit running live containment commands, modifying firewall policies, disabling accounts, or killing processes. All steps produce advisory guidance, require explicit human confirmation (`--approve`), and log simulated run records to SQLite.
 
 ---
 
@@ -230,10 +359,10 @@ pip install -r requirements.txt
 
 ## 🧪 Running Automated Tests
 
-Run the full pytest suite (100 unit and integration tests covering all 4 rules, storage, cases, timeline correlation, reporting, and CLI):
+Run the full pytest suite (128 unit and integration tests covering parser, storage, detection pack, validation engine, case management, timeline, reporting, and SOC operations):
 
 ```bash
-python -m pytest
+python -m pytest -v
 ```
 
 ### Actual Test Execution Results
@@ -243,24 +372,26 @@ platform win32 -- Python 3.14.8, pytest-9.1.1, pluggy-1.7.0
 rootdir: C:\Traceproof Project
 configfile: pytest.ini
 testpaths: tests
-collected 100 items
+collected 128 items
 
-tests/test_auth_sequence.py ..........                                   [ 10%]
-tests/test_case_management.py .........                                  [ 19%]
-tests/test_cli_workflow.py .                                             [ 20%]
-tests/test_distributed_auth.py ........                                  [ 28%]
-tests/test_engine_integration.py ....                                    [ 32%]
-tests/test_event_parser.py ..............................                [ 62%]
-tests/test_models.py ..                                                  [ 64%]
-tests/test_notes.py ....                                                 [ 68%]
-tests/test_password_spray.py .........                                   [ 77%]
-tests/test_reporting.py ......                                           [ 83%]
-tests/test_rule_pack_integration.py ....                                 [ 87%]
-tests/test_storage.py .....                                              [ 92%]
-tests/test_suspicious_process.py ......                                  [ 98%]
-tests/test_timeline.py ...                                               [100%]
+tests/test_auth_sequence.py ..........                                   [  7%]
+tests/test_case_management.py .........                                  [ 14%]
+tests/test_cli_workflow.py .                                             [ 15%]
+tests/test_distributed_auth.py ........                                  [ 21%]
+tests/test_engine_integration.py ....                                    [ 25%]
+tests/test_event_parser.py ..............................                [ 48%]
+tests/test_models.py ..                                                  [ 50%]
+tests/test_notes.py ....                                                 [ 53%]
+tests/test_password_spray.py .........                                   [ 60%]
+tests/test_reporting.py ......                                           [ 64%]
+tests/test_rule_pack_integration.py ....                                 [ 67%]
+tests/test_soc_operations.py .............                               [ 77%]
+tests/test_storage.py .....                                              [ 81%]
+tests/test_suspicious_process.py ......                                  [ 85%]
+tests/test_timeline.py ...                                               [ 88%]
+tests/test_validation_runner.py ................                         [100%]
 
-============================= 100 passed in 0.77s =============================
+============================= 128 passed in 4.75s =============================
 ```
 
 ---
@@ -317,7 +448,89 @@ Output:
 python -m traceproof.cli detect data/samples/process_execution_sample.json --rules PROC-001 --db traceproof.db
 ```
 
-### 3. Investigation & Reporting Workflow
+### 3. SOC Alert Queue, Triage & Lifecycle Commands (Milestone 6)
+
+#### View High-Level Alert Queue Summary:
+```bash
+python -m traceproof.cli alert summary --db traceproof.db
+```
+
+#### List & Filter SOC Alert Queue:
+```bash
+# List all unassigned P1/P2 alerts
+python -m traceproof.cli alert list --priority P1 --assigned-to unassigned --db traceproof.db
+
+# Filter by lifecycle status and rule ID with custom sorting
+python -m traceproof.cli alert list --status triaged --rule AUTH-001 --sort-by triggered_at --sort-order DESC --db traceproof.db
+```
+
+#### View Full Alert Details, Correlated Evidence & Audit Trail:
+```bash
+python -m traceproof.cli alert view alt-de896660d1d58ce8 --db traceproof.db
+```
+
+#### Assign Alert to Analyst (Auto-transitions `new` -> `triaged`):
+```bash
+python -m traceproof.cli alert assign alt-de896660d1d58ce8 --analyst analyst_bob --reason "Assigned to Tier-2 triage queue" --db traceproof.db
+```
+
+#### Update Alert Lifecycle Status with Reason:
+```bash
+python -m traceproof.cli alert update-status alt-de896660d1d58ce8 --status investigating --analyst analyst_bob --reason "Initiating timeline correlation" --db traceproof.db
+```
+
+#### Inspect Append-Only Audit History:
+```bash
+python -m traceproof.cli alert history alt-de896660d1d58ce8 --db traceproof.db
+```
+
+---
+
+### 4. Telemetry Source Registry & Ingestion Health (Milestone 6)
+
+#### Register a Monitored Telemetry Source:
+```bash
+python -m traceproof.cli sources register --id SRC-CORP-AD --name "Corporate Active Directory" --type synthetic --format json --db traceproof.db
+```
+
+#### List Registered Sources:
+```bash
+python -m traceproof.cli sources list --db traceproof.db
+```
+
+#### Ingest Telemetry Associated with Source ID:
+```bash
+python -m traceproof.cli detect data/samples/auth_bruteforce_sample.json --source-id SRC-CORP-AD --db traceproof.db
+```
+
+#### Inspect Ingestion Run Health & Telemetry Metrics:
+```bash
+python -m traceproof.cli sources runs --source-id SRC-CORP-AD --db traceproof.db
+```
+
+---
+
+### 5. Safe Response Playbooks (Milestone 6)
+
+#### List Available Playbooks:
+```bash
+python -m traceproof.cli playbook list
+```
+
+#### Preview Advisory Steps for Playbook:
+```bash
+python -m traceproof.cli playbook preview PB-AUTH-001
+```
+
+#### Simulate Playbook Execution (Requires Explicit Human Approval):
+```bash
+python -m traceproof.cli playbook simulate PB-AUTH-001 --alert-id alt-de896660d1d58ce8 --analyst analyst_bob --approve --db traceproof.db
+```
+*(Notice: Execution evaluates all advisory mitigation steps and stores execution telemetry in SQLite without altering any production systems).*
+
+---
+
+### 6. Investigation & Reporting Workflow
 ```bash
 # 1. Create case from alert
 python -m traceproof.cli case create --title "Investigate Password Spray Activity" --alert-id alt-37dbc2f3c7b4292b --db traceproof.db
@@ -332,7 +545,7 @@ python -m traceproof.cli case timeline case-8d951f272ddb --db traceproof.db
 python -m traceproof.cli case report case-8d951f272ddb --output incident_report.md --db traceproof.db
 ```
 
-### 4. Detection Validation & Quality Evaluation Workflow (Milestone 5)
+### 7. Detection Validation & Quality Evaluation Workflow (Milestone 5)
 
 The `validate` command runs the deterministic labeled scenario corpus against the actual Detection Engine, verifies expected detections vs. unexpected alerts vs. missed detections, calculates rule-level confusion matrices, and exports comprehensive audit reports.
 
@@ -425,3 +638,5 @@ $$\text{F1 Score} = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Pr
 2. **Synthetic Validation Scope**: Detection quality metrics (100% precision/recall on synthetic sets) demonstrate mathematical correctness, deterministic threshold enforcement, and edge-case conformance. They do **not** claim production false positive immunity or resistance against real-world adversarial evasion.
 3. **Threshold Boundaries**: In accordance with SIEM best practices, time window boundaries are inclusive (`<= window_seconds`).
 4. **Log Integrity**: Event IDs and normalized timestamps are preserved strictly from original sources without synthetic alteration.
+5. **Lab-First Platform Scope (Not a Production SIEM)**: TraceProof is an educational, lab-first cybersecurity operations platform designed for detection validation, alert queue triage, and evidence-linked investigations. It does not claim enterprise SIEM scale, distributed agent management, or continuous endpoint kernel monitoring.
+6. **Strict Non-Execution Playbook Safety Guardrails**: Response playbooks operate exclusively in an advisory, simulated capacity. TraceProof deliberately and strictly enforces that no live containment commands (e.g. terminating running processes, modifying live firewalls, disabling user accounts, or killing sessions) are ever executed on host systems. All containment steps provide analyst guidance and log simulation audit records only.

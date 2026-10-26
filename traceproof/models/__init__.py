@@ -12,6 +12,17 @@ from traceproof.models.case import (
 )
 from traceproof.models.event import SecurityEvent
 from traceproof.models.note import CaseNote
+from traceproof.models.soc import (
+    ALLOWED_ALERT_TRANSITIONS,
+    VALID_ALERT_STATUSES,
+    AlertHistoryEntry,
+    IngestionRunRecord,
+    IngestionSource,
+    InvalidAlertStatusTransitionError,
+    Playbook,
+    PlaybookExecutionResult,
+    PlaybookStep,
+)
 from traceproof.models.timeline import CaseTimeline, TimelineEvent
 
 __all__ = [
@@ -28,4 +39,13 @@ __all__ = [
     "AlertNotFoundError",
     "InvalidCaseStatusError",
     "EmptyNoteError",
+    "VALID_ALERT_STATUSES",
+    "ALLOWED_ALERT_TRANSITIONS",
+    "InvalidAlertStatusTransitionError",
+    "AlertHistoryEntry",
+    "IngestionSource",
+    "IngestionRunRecord",
+    "Playbook",
+    "PlaybookStep",
+    "PlaybookExecutionResult",
 ]
