@@ -13,8 +13,8 @@ export const Header: React.FC<HeaderProps> = ({
   onRefresh,
   isRefreshing = false,
 }) => {
-  // Starts as null to avoid displaying fake online status prior to initial ping
-  const [isOnline, setIsOnline] = useState<boolean | null>(null);
+  // Internal health monitoring state (not exposed in the public header)
+  const [, setIsOnline] = useState<boolean | null>(null);
   const [lastRefreshed, setLastRefreshed] = useState<string>(
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   );
@@ -58,29 +58,6 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Operations Telemetry Bar */}
       <div className="flex items-center gap-3">
-        {/* Real API Connection Status Indicator */}
-        <div className="flex items-center gap-2 px-2.5 py-1 rounded bg-[#101722]/85 border border-[#243140] text-xs font-mono backdrop-blur-sm">
-          {isOnline === true ? (
-            <>
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#71F0AB] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#71F0AB]" />
-              </span>
-              <span className="text-[#71F0AB] font-semibold text-[11px]">API ONLINE</span>
-            </>
-          ) : isOnline === false ? (
-            <>
-              <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
-              <span className="text-[#EF4444] font-semibold text-[11px]">API OFFLINE</span>
-            </>
-          ) : (
-            <>
-              <span className="h-2 w-2 rounded-full bg-[#64748B] animate-pulse" />
-              <span className="text-[#64748B] text-[11px]">CONNECTING...</span>
-            </>
-          )}
-        </div>
-
         {/* Public Demo Least-Privilege Badge */}
         <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#101722]/85 border border-[#243140] text-[11px] font-mono text-[#94A3B8] backdrop-blur-sm">
           <Shield className="w-3.5 h-3.5 text-[#43D4F4]" />
