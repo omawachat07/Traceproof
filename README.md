@@ -57,103 +57,82 @@ TraceProof uses a decoupled, layered architecture separating log parsing, relati
 
 ```
 Traceproof Project/
-├── data/
-│   ├── samples/
-│   │   ├── auth_bruteforce_sample.json # Synthetic brute-force leading to login (AUTH-001)
-│   │   ├── password_spray_sample.json  # Synthetic horizontal password spray (AUTH-002)
-│   │   ├── distributed_auth_sample.json# Synthetic distributed credential attack (AUTH-003)
-│   │   └── process_execution_sample.json# Synthetic process execution & telemetry (PROC-001)
-│   └── validation/
-│       ├── generate_scenarios.py       # Deterministic generator for 32 validation scenarios
-│       └── scenarios.json              # Labeled validation corpus (ground-truth expected rule IDs)
-├── tests/
-│   ├── __init__.py
-│   ├── test_auth_sequence.py           # Unit tests for AUTH-001 detection rule & boundaries
-│   ├── test_case_management.py         # Tests for case lifecycle, statuses & alert attachment
-│   ├── test_cli_workflow.py            # End-to-end tests for CLI commands and workflows
-│   ├── test_distributed_auth.py        # Unit tests for AUTH-003 distributed authentication
-│   ├── test_engine_integration.py      # Integration tests for engine, deduplication & relationships
-│   ├── test_event_parser.py            # Comprehensive tests for valid, missing & invalid fields
-│   ├── test_models.py                  # Tests for SecurityEvent schema & serialization
-│   ├── test_notes.py                   # Tests for append-only investigation notes
-│   ├── test_password_spray.py          # Unit tests for AUTH-002 password spraying
-│   ├── test_reporting.py               # Tests for Markdown/JSON reports & overwrite protection
-│   ├── test_rule_pack_integration.py   # Integration tests for full detection pack execution
-│   ├── test_soc_operations.py          # Tests for SOC lifecycle, queue prioritization, playbooks & M6 migrations
-│   ├── test_storage.py                 # Tests for SQLite schema, persistence & duplicate handling
-│   ├── test_suspicious_process.py      # Unit tests for PROC-001 command-line indicators
-│   ├── test_timeline.py                # Tests for chronological evidence timeline & tie-breaking
-│   └── test_validation_runner.py       # Tests for validation engine, confusion matrix & metrics (M5)
-├── traceproof/
-│   ├── __init__.py                     # Package metadata
-│   ├── cli.py                          # Unified CLI tool (parse, detect, rules, alert, sources, playbook, case, validate)
-│   ├── detections/
-│   │   ├── __init__.py                 # Detection exports
+├── frontend/                           # React 19 + TypeScript + Vite + Tailwind CSS v4 SPA
+│   ├── src/
+│   │   ├── api/
+│   │   │   ├── client.ts               # Typed REST API client & error handling
+│   │   │   └── types.ts                # TypeScript interfaces matching FastAPI schemas
+│   │   ├── components/
+│   │   │   ├── common/                 # PriorityBadge, SeverityBadge, StatusBadge, MetricCard, EmptyState
+│   │   │   └── layout/                 # AppShell, Header, Sidebar
+│   │   ├── pages/
+│   │   │   ├── OverviewPage.tsx        # Security Operations Dashboard (KPIs, active telemetry, charts)
+│   │   │   ├── AlertQueuePage.tsx      # Triage queue with multi-filtering, sorting & quick actions
+│   │   │   ├── AlertDetailPage.tsx     # Deep-dive forensic view, thresholds, correlated raw JSON & audit log
+│   │   │   ├── CasesPage.tsx           # Incident case management & modal creation
+│   │   │   ├── CaseDetailPage.tsx      # Chronological timeline, analyst notes & report export
+│   │   │   ├── DetectionCenterPage.tsx # MITRE ATT&CK rule catalogue, confusion matrix & validation benchmark
+│   │   │   ├── TelemetrySourcesPage.tsx# Ingestion feeds, preset samples, file uploads & run history
+│   │   │   └── PlaybooksPage.tsx       # Advisory incident playbooks with safety guardrails & simulation
+│   │   ├── App.tsx                     # Top-level state, routing, and toast notification container
+│   │   └── main.tsx                    # Entry point & React DOM mount
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── traceproof/                         # Python Backend Engine & API
+│   ├── api/                            # FastAPI REST API Layer (Milestone 7)
+│   │   ├── __init__.py
+│   │   ├── app.py                      # FastAPI application factory & CORS configuration
+│   │   ├── config.py                   # Server settings & environment configuration
+│   │   ├── deps.py                     # Dependency injection providers for repos & services
+│   │   ├── schemas.py                  # Pydantic v2 request/response schemas
+│   │   └── routes/
+│   │       ├── alerts.py               # Alert listing, detail, status updates, assignment & history
+│   │       ├── cases.py                # Case CRUD, alert linking, timelines, notes & reports
+│   │       ├── detections.py           # Rule catalogue listing & benchmark validation runner
+│   │       ├── health.py               # Service health check & database target
+│   │       ├── overview.py             # Global SOC summary & telemetry metrics
+│   │       ├── playbooks.py            # Playbook catalogue listing & safe execution simulator
+│   │       └── sources.py              # Log source registry & sample/file ingestion
+│   ├── detections/                     # Explainable Detection Engine & Rulepack
 │   │   ├── auth_sequence.py            # Rule AUTH-001: Suspicious Authentication Sequence
 │   │   ├── base.py                     # BaseDetectionRule abstract interface & metadata
 │   │   ├── distributed_auth.py         # Rule AUTH-003: Distributed Authentication Attempts
-│   │   ├── engine.py                   # DetectionEngine orchestrator and execution result
+│   │   ├── engine.py                   # DetectionEngine orchestrator
 │   │   ├── password_spray.py           # Rule AUTH-002: Password Spraying Indicator
 │   │   └── suspicious_process.py       # Rule PROC-001: Suspicious Command-Line Indicator
-│   ├── investigation/
-│   │   ├── __init__.py                 # Investigation exports
-│   │   ├── reporting.py                # IncidentReportGenerator: Markdown & JSON report export
-│   │   └── timeline.py                 # TimelineService: Unified chronological evidence correlation
-│   ├── models/
-│   │   ├── __init__.py                 # Model exports and typed exceptions
-│   │   ├── alert.py                    # Explainable Alert model with SHA-256 fingerprinting & SOC fields
-│   │   ├── case.py                     # Case model, statuses, and validation exceptions
-│   │   ├── event.py                    # Normalized SecurityEvent dataclass
-│   │   ├── note.py                     # Append-only CaseNote model
-│   │   ├── soc.py                      # SOC lifecycle definitions, history models, ingestion & playbook entities
-│   │   └── timeline.py                 # TimelineEvent and CaseTimeline models
-│   ├── parser/
-│   │   ├── __init__.py
-│   │   ├── event_parser.py             # Event parsing, validation, and UTC timestamp normalization
-│   │   └── exceptions.py               # Custom parser exceptions (MissingFieldError, etc.)
-│   ├── soc/
-│   │   ├── __init__.py                 # SOC operations exports
-│   │   ├── playbooks.py                # Safe response playbooks (PB-AUTH-001, PB-PROC-001) & simulation engine
-│   │   ├── prioritization.py           # Alert queue prioritization matrix (P1-P4) & identity privilege mapping
-│   │   └── triage.py                   # SOCTriageService: lifecycle state transitions & case escalation
-│   ├── storage/
-│   │   ├── __init__.py
-│   │   ├── db.py                       # SQLite connection helper & backwards-compatible schema migration
-│   │   ├── repository.py               # EventRepository: Ingestion, cases, alert queue, sources & audit history
-│   │   └── schema.sql                  # Database schema for events, alerts, cases, runs, sources, playbooks
-│   └── validation/
-│       ├── __init__.py                 # Validation exports
-│       ├── metrics.py                  # Confusion matrix, Precision, Recall, F1 calculations
-│       ├── models.py                   # ValidationScenario, ScenarioResult, RuleMetrics, Benchmark
-│       ├── reporting.py                # Markdown and JSON validation report export
-│       └── runner.py                   # ValidationRunner: scenario loader, engine executor & evaluator
-├── pytest.ini                          # Test runner configuration
-├── requirements.txt                    # Project dependencies
-└── README.md                           # Documentation and setup instructions
-```
-│   │   ├── case.py                     # Case model, statuses, and validation exceptions
-│   │   ├── event.py                    # Normalized SecurityEvent dataclass
-│   │   ├── note.py                     # Append-only CaseNote model
-│   │   └── timeline.py                 # TimelineEvent and CaseTimeline models
-│   ├── parser/
-│   │   ├── __init__.py
-│   │   ├── event_parser.py             # Event parsing, validation, and UTC timestamp normalization
-│   │   └── exceptions.py               # Custom parser exceptions (MissingFieldError, etc.)
-│   ├── storage/
-│   │   ├── __init__.py
-│   │   ├── db.py                       # SQLite connection helper (in-memory & file-backed)
-│   │   ├── repository.py               # EventRepository: Ingestion, cases, notes & relations
-│   │   └── schema.sql                  # Database schema for events, alerts, cases, notes
-│   └── validation/
-│       ├── __init__.py                 # Validation exports
-│       ├── metrics.py                  # Confusion matrix, Precision, Recall, F1 calculations
-│       ├── models.py                   # ValidationScenario, ScenarioResult, RuleMetrics, Benchmark
-│       ├── reporting.py                # Markdown and JSON validation report export
-│       └── runner.py                   # ValidationRunner: scenario loader, engine executor & evaluator
-├── pytest.ini                          # Test runner configuration
-├── requirements.txt                    # Project dependencies
-└── README.md                           # Documentation and setup instructions
-```
+│   ├── investigation/                  # Case timelines & Markdown/JSON reporting
+│   │   ├── reporting.py                # IncidentReportGenerator
+│   │   └── timeline.py                 # TimelineService
+│   ├── models/                         # Normalized SecurityEvent, Alert, Case, and SOC entities
+│   ├── parser/                         # Event parser & UTC timestamp normalization
+│   ├── soc/                            # SOC lifecycle, priority scoring & safe playbooks
+│   ├── storage/                        # SQLite repository, schema & migrations
+│   └── validation/                     # Detection validation suite & confusion matrix calculator
+├── data/
+│   ├── samples/                        # Synthetic labeled datasets for AUTH-001, 002, 003, PROC-001
+│   └── validation/                     # Deterministic labeled validation corpus (32 scenarios)
+├── tests/
+│   ├── test_api.py                     # Automated TestClient tests for all REST API endpoints
+│   ├── test_auth_sequence.py           # Unit tests for AUTH-001
+│   ├── test_case_management.py         # Tests for case lifecycle & alert association
+│   ├── test_cli_workflow.py            # CLI integration tests
+│   ├── test_distributed_auth.py        # Unit tests for AUTH-003
+│   ├── test_engine_integration.py      # Detection engine integration tests
+│   ├── test_event_parser.py            # Event parser tests
+│   ├── test_models.py                  # Dataclass serialization tests
+│   ├── test_notes.py                   # Analyst note persistence tests
+│   ├── test_password_spray.py          # Unit tests for AUTH-002
+│   ├── test_reporting.py               # Incident report export tests
+│   ├── test_rule_pack_integration.py   # Rule pack integration tests
+│   ├── test_soc_operations.py          # SOC triage & playbook tests
+│   ├── test_storage.py                 # SQLite storage & idempotency tests
+│   ├── test_suspicious_process.py      # Unit tests for PROC-001
+│   ├── test_timeline.py                # Chronological timeline tests
+│   └── test_validation_runner.py       # Quality metrics & benchmark tests
+├── pytest.ini                          # Test configuration (136 tests passing)
+├── requirements.txt                    # Python dependencies
+└── README.md                           # Documentation
 
 ---
 
@@ -629,6 +608,120 @@ $$\text{F1 Score} = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Pr
 - **Execution Time**: ~3.0 ms total run duration.
 - **Observed Throughput**: ~40,000 events/sec in-memory evaluation.
 - **Host Environment**: Windows 11 AMD64, Python 3.14.8.
+
+---
+
+## 🌐 SOC Web Interface & REST API (Milestone 7)
+
+Milestone 7 brings a full interactive Web Interface and FastAPI REST API to TraceProof. The platform retains 100% deterministic, evidence-backed security operations without any generative AI, LLMs, or black-box agents. All findings, metrics, and incident reports originate deterministically from the Python detection engine, SQLite database, and validation runner.
+
+### 💻 Tech Stack
+- **Frontend**: React 19, TypeScript with strict typing, Vite, Tailwind CSS v4, Motion for React (`motion/react`), Lucide React icons.
+- **Backend**: Python FastAPI with Pydantic v2 validation, CORS middleware, and dependency injection providers.
+- **Storage**: SQLite with WAL mode, parameterized queries, and threadpool concurrency support.
+
+---
+
+### 🚀 Getting Started
+
+#### 1. Backend Setup & API Server
+```bash
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Start FastAPI server on port 8000
+uvicorn traceproof.api.app:app --reload --port 8000
+```
+- API Health Check: `http://127.0.0.1:8000/api/v1/health`
+- Interactive Swagger UI: `http://127.0.0.1:8000/docs`
+- Alternative ReDoc UI: `http://127.0.0.1:8000/redoc`
+
+#### 2. Frontend Setup & Web UI
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Install Node dependencies
+npm install
+
+# Start Vite development server (proxies /api to 127.0.0.1:8000)
+npm run dev
+```
+Open your browser at `http://localhost:5173`.
+
+#### 3. Building Frontend for Production
+```bash
+cd frontend
+npm run build
+```
+Generates a strictly typechecked, optimized SPA bundle in `frontend/dist/`.
+
+---
+
+### 🖥️ Interactive Web Views
+
+#### 1. Security Operations Overview (`/`)
+- Real-time KPI metric cards (Active Alerts, Unassigned Triage Queue, Open Incident Cases, Active Telemetry Feeds).
+- Global priority distribution bar (`P1 Critical` to `P4 Low`).
+- SOC Alert lifecycle state breakdown (`new`, `triaged`, `investigating`, `escalated`, `resolved`, `false_positive`).
+- One-click synthetic sample ingestion from empty queue state.
+- Recent alerts table and telemetry run history.
+
+#### 2. SOC Alert Triage Queue (`/alerts`)
+- Multi-filter search bar supporting query filtering by Username, Source IP, Rule ID, Severity, Priority, and Assignee.
+- Quick Assign modal to assign lead analysts and log disposition reasons to append-only audit history.
+- Quick Triage modal to transition lifecycle statuses (`investigating`, `escalated`, `resolved`, `false_positive`).
+- Sorting by Triggered Timestamp, Severity, or Priority.
+
+#### 3. Forensic Alert Detail (`/alerts/:id`)
+- Deep forensic inspection view with breadcrumbs and direct links to generated cases and playbooks.
+- Configured vs. observed threshold diff comparison card.
+- Correlated security event timeline with interactive raw JSON syntax inspector.
+- Evidence-backed explanation and recommended SOC next steps.
+- Append-only audit history displaying previous vs. new values, actors, and reasons.
+- Direct "Escalate to Incident Case" modal pre-populating title, summary, and linked alert IDs.
+
+#### 4. Incident Cases & Evidence Timeline (`/cases`)
+- Case management cards displaying status, severity, associated alert count, and notes count.
+- Modal to create new investigation cases with initial alerts.
+- Dedicated Case Detail view with 3 interactive tabs:
+  - **Timeline Tab**: Chronological multi-alert event correlation with microsecond tie-breaking and linked rule badges.
+  - **Analyst Notes Tab**: Real-time collaborative note feed with analyst attribution.
+  - **Report Tab**: Instant on-screen Markdown and JSON report viewer with download buttons for offline delivery.
+
+#### 5. Detection Engineering & Quality Center (`/detections`)
+- Catalogue of registered detection rules (`AUTH-001`, `AUTH-002`, `AUTH-003`, `PROC-001`) with MITRE ATT&CK techniques, threshold configurations, required fields, and explanation templates.
+- One-click "Run Validation Suite" button executing the in-memory benchmark runner.
+- Live confusion matrix displaying True Positives (TP), True Negatives (TN), False Positives (FP), False Negatives (FN), Precision (100%), Recall (100%), and F1 Score (1.000).
+- Scenario-by-scenario results table across 32 deterministic scenarios with rule and status filters.
+
+#### 6. Telemetry Sources & Ingestion Pipeline (`/sources`)
+- Registry of monitored log sources (Authentication collectors, Endpoint Sysmon, CloudTrail).
+- "Register Source" modal configuring format (JSON / JSONL) and source types.
+- "Ingest Telemetry" modal supporting built-in synthetic presets (`auth_bruteforce`, `password_spray`, `distributed_auth`, `process_execution`) or custom file upload (up to 5MB).
+- Real-time ingestion result banner showing accepted count, deduplicated count, and generated alerts.
+- Tamper-evident ingestion run history audit log.
+
+#### 7. Safe Incident Playbooks (`/playbooks`)
+- Standard Operating Playbooks (`PB-AUTH-001`, `PB-PROC-001`) with ordered response pipelines.
+- Guaranteed safety guardrail: all containment actions are simulated (`live_action_prevented: true`).
+- Simulation execution modal requiring target alert selection, operator sign-off, and explicit human approval checkbox (`--approve`).
+- Step execution breakdown displaying advisory guidance and simulation confirmation.
+
+---
+
+## 🧪 Automated Test Suite (136 Tests Passing)
+
+TraceProof maintains a comprehensive test suite across the entire Python engine, SQLite storage layer, detection rulepack, validation runner, and FastAPI REST endpoints.
+
+Run the test suite:
+```bash
+python -m pytest -v
+```
+Actual output:
+```text
+======================= 136 passed, 1 warning in 8.65s ========================
+```
 
 ---
 

@@ -48,7 +48,7 @@ def init_db(db_path: Optional[Union[str, Path]] = ":memory:") -> sqlite3.Connect
         parent = Path(target_path).resolve().parent
         parent.mkdir(parents=True, exist_ok=True)
 
-    conn = sqlite3.connect(target_path)
+    conn = sqlite3.connect(target_path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
 
