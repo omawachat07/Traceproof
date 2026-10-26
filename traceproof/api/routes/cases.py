@@ -4,7 +4,13 @@ import json
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
-from traceproof.api.deps import get_repo, get_report_generator, get_timeline_service
+from traceproof.api.deps import (
+    get_repo,
+    get_report_generator,
+    get_timeline_service,
+    require_analyst_permission,
+    UserRole,
+)
 from traceproof.api.schemas import (
     AlertListItem,
     CaseAttachAlertsRequest,
@@ -63,6 +69,7 @@ def list_cases(
 @router.post("", response_model=CaseItem, status_code=status.HTTP_201_CREATED)
 def create_case(
     payload: CaseCreateRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> CaseItem:
     """Create a new incident investigation case and optionally attach initial alerts."""
@@ -142,6 +149,7 @@ def get_case(
 def update_case_status(
     case_id: str,
     payload: CaseStatusUpdateRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> CaseItem:
     """Update case status: open, investigating, resolved, closed."""
@@ -159,6 +167,7 @@ def update_case_status(
 def update_case_summary(
     case_id: str,
     payload: CaseSummaryUpdateRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> CaseItem:
     """Update investigation case summary."""
@@ -174,6 +183,7 @@ def update_case_summary(
 def attach_alerts_to_case(
     case_id: str,
     payload: CaseAttachAlertsRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> CaseDetailResponse:
     """Attach one or more alerts to a case."""
@@ -255,6 +265,7 @@ def get_case_notes(
 def add_case_note(
     case_id: str,
     payload: CaseNoteCreateRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> CaseNoteItem:
     """Append an analyst note to an investigation case."""

@@ -5,6 +5,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from traceproof.api.app import create_app
+from traceproof.api.config import APIConfig, config
 from traceproof.api.deps import get_db_path, get_repo
 from traceproof.storage.repository import EventRepository
 
@@ -319,3 +320,93 @@ def test_playbooks_api(client: TestClient, repo: EventRepository):
     resp_runs = client.get("/api/v1/playbooks/runs")
     assert resp_runs.status_code == 200
     assert len(resp_runs.json()) >= 1
+
+
+def test_least_privilege_rbac_and_demo_mode_guardrails(client: TestClient, repo: EventRepository, monkeypatch):
+    """Verify least-privilege access model and public demo read-only guardrails."""
+    from traceproof.api.config import config
+
+    # Force demo mode with anonymous writes disabled
+    monkeypatch.setattr(APIConfig, "ALLOW_ANONYMOUS_WRITES", False)
+
+    # Ingest baseline telemetry
+    repo.register_source("SRC-DEMO-LOCK", "Demo Source", "synthetic", "json")
+    repo.ingest_file_with_telemetry("data/samples/auth_bruteforce_sample.json", "SRC-DEMO-LOCK")
+    from traceproof.detections.engine import DetectionEngine
+    events = repo.get_events()
+    for a in DetectionEngine().evaluate(events):
+        repo.save_alert(a)
+    alert = repo.get_alerts()[0]
+
+    # 1. Public Visitor: GET requests must succeed without credentials
+    resp_get_alerts = client.get("/api/v1/alerts")
+    assert resp_get_alerts.status_code == 200
+
+    resp_get_cases = client.get("/api/v1/cases")
+    assert resp_get_cases.status_code == 200
+
+    resp_get_sources = client.get("/api/v1/sources")
+    assert resp_get_sources.status_code == 200
+
+    # 2. Public Visitor: Mutation write attempts must be blocked with 403 Forbidden
+    resp_anon_assign = client.patch(
+        f"/api/v1/alerts/{alert.alert_id}/assign",
+        json={"assigned_to": "analyst_anon"},
+    )
+    assert resp_anon_assign.status_code == 403
+    assert "public demo mode" in resp_anon_assign.json()["detail"].lower()
+
+    resp_anon_case = client.post(
+        "/api/v1/cases",
+        json={"title": "Unauthorized Public Case", "alert_ids": [alert.alert_id]},
+    )
+    assert resp_anon_case.status_code == 403
+
+    resp_anon_source = client.post(
+        "/api/v1/sources",
+        json={
+            "source_id": "SRC-ANON",
+            "source_name": "Unauthorized Source",
+            "source_type": "synthetic",
+            "format": "json",
+        },
+    )
+    assert resp_anon_source.status_code == 403
+
+    # 3. Authorized Analyst: Can perform operational mutations
+    analyst_headers = {"X-TraceProof-Role": "analyst"}
+    resp_analyst_assign = client.patch(
+        f"/api/v1/alerts/{alert.alert_id}/assign",
+        json={"assigned_to": "analyst_alice", "actor": "shift_lead"},
+        headers=analyst_headers,
+    )
+    assert resp_analyst_assign.status_code == 200
+    assert resp_analyst_assign.json()["assigned_to"] == "analyst_alice"
+
+    # Analyst cannot register new sources (requires admin)
+    resp_analyst_source = client.post(
+        "/api/v1/sources",
+        json={
+            "source_id": "SRC-ANALYST-FAIL",
+            "source_name": "Analyst Source",
+            "source_type": "synthetic",
+            "format": "json",
+        },
+        headers=analyst_headers,
+    )
+    assert resp_analyst_source.status_code == 403
+
+    # 4. Administrator: Can register sources
+    admin_headers = {"X-TraceProof-Role": "admin"}
+    resp_admin_source = client.post(
+        "/api/v1/sources",
+        json={
+            "source_id": "SRC-ADMIN-SUCCESS",
+            "source_name": "Admin Registered Source",
+            "source_type": "synthetic",
+            "format": "json",
+        },
+        headers=admin_headers,
+    )
+    assert resp_admin_source.status_code == 201
+

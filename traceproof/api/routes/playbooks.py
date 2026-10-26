@@ -3,7 +3,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from traceproof.api.deps import get_repo
+from traceproof.api.deps import get_repo, require_analyst_permission, UserRole
 from traceproof.api.schemas import (
     PlaybookExecutionStepResultItem,
     PlaybookItem,
@@ -103,6 +103,7 @@ def get_playbook(playbook_id: str) -> PlaybookItem:
 def simulate_playbook(
     playbook_id: str,
     payload: PlaybookSimulateRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> PlaybookSimulateResponse:
     """Simulate execution of an advisory playbook for an alert.

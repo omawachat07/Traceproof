@@ -17,6 +17,6 @@ def get_health(db_path: Path = Depends(get_db_path)) -> HealthResponse:
     return HealthResponse(
         status="healthy",
         version=config.API_VERSION,
-        database_target=str(db_path),
+        database_target=db_path.name,
         timestamp=datetime.now(timezone.utc).isoformat(),
     )

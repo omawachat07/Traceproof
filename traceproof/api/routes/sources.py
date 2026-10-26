@@ -6,7 +6,12 @@ import tempfile
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 
-from traceproof.api.deps import get_repo
+from traceproof.api.deps import (
+    get_repo,
+    require_admin_permission,
+    require_analyst_permission,
+    UserRole,
+)
 from traceproof.api.schemas import (
     IngestFileResponse,
     IngestionRunItem,
@@ -51,6 +56,7 @@ def list_sources(repo: EventRepository = Depends(get_repo)) -> List[SourceItem]:
 @router.post("", response_model=SourceItem, status_code=status.HTTP_201_CREATED)
 def register_source(
     payload: SourceRegisterRequest,
+    _role: UserRole = Depends(require_admin_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> SourceItem:
     """Register a new telemetry log source."""
@@ -127,6 +133,7 @@ def ingest_source_telemetry(
     source_id: str,
     sample_preset: Optional[str] = Form(None),
     file: Optional[UploadFile] = File(None),
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> IngestFileResponse:
     """Ingest telemetry for a source (either via uploaded file or documented synthetic preset).

@@ -31,13 +31,6 @@ export function App() {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  // Persistent user preference for global GPU fluid simulation
-  const [fluidEnabled, setFluidEnabled] = useState<boolean>(() => {
-    const saved = localStorage.getItem('traceproof_fluid_active');
-    if (saved !== null) return saved === 'true';
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
   // Show Toast helper
   const showToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
     const id = Math.random().toString(36).substring(2, 9);
@@ -49,15 +42,6 @@ export function App() {
 
   const removeToast = (id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
-
-  const handleToggleFluid = () => {
-    setFluidEnabled((prev) => {
-      const next = !prev;
-      localStorage.setItem('traceproof_fluid_active', String(next));
-      showToast(next ? 'Global Cyber Fluid Simulation: ACTIVE' : 'Global Cyber Fluid Simulation: PAUSED', 'info');
-      return next;
-    });
   };
 
   // Fetch overview summary for badges & header
@@ -138,8 +122,6 @@ export function App() {
       isRefreshing={isRefreshing}
       unassignedAlertsCount={overviewData?.unassigned_alerts}
       openCasesCount={overviewData?.open_cases}
-      fluidEnabled={fluidEnabled}
-      onToggleFluid={handleToggleFluid}
     >
       {/* Toast Notification Container */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">

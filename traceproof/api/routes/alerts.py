@@ -3,7 +3,12 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from traceproof.api.deps import get_repo, get_triage_service
+from traceproof.api.deps import (
+    get_repo,
+    get_triage_service,
+    require_analyst_permission,
+    UserRole,
+)
 from traceproof.api.schemas import (
     AlertAssignRequest,
     AlertDetailResponse,
@@ -208,6 +213,7 @@ def get_alert_detail(
 def update_alert_status(
     alert_id: str,
     payload: AlertStatusUpdateRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     triage: SOCTriageService = Depends(get_triage_service),
     repo: EventRepository = Depends(get_repo),
 ) -> AlertDetailResponse:
@@ -242,6 +248,7 @@ def update_alert_status(
 def assign_alert(
     alert_id: str,
     payload: AlertAssignRequest,
+    _role: UserRole = Depends(require_analyst_permission),
     repo: EventRepository = Depends(get_repo),
 ) -> AlertDetailResponse:
     """Assign alert to analyst (auto-transitions 'new' status to 'triaged')."""
