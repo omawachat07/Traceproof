@@ -34,16 +34,18 @@ TraceProof uses a decoupled, layered architecture separating log parsing, relati
 │     PROC-001 & Alert Fingerprinting)     │
 └────────────┬─────────────────────────────┘
              │
-             ▼
-┌──────────────────────────────────────────┐
-│     traceproof.investigation Service     │  <-- Milestone 3: Cases, append-only notes, unified
-│   (TimelineService & IncidentReportGen)  │      evidence timelines & reproducible reporting
-└────────────┬─────────────────────────────┘
-             │
-             ▼
-┌──────────────────────────────────────────┐
-│         CLI & Presentation Layer         │  <-- parse, detect, rules, alert, case CLI commands
-└──────────────────────────────────────────┘
+             ├────────────────────────────────────────────────┐
+             ▼                                                ▼
+┌──────────────────────────────────────────┐   ┌──────────────────────────────────────────┐
+│     traceproof.investigation Service     │   │      traceproof.validation Engine        │  <-- Milestone 5: Quality evaluation,
+│   (TimelineService & IncidentReportGen)  │   │   (ValidationRunner, Confusion Matrix,   │      labeled scenario corpus, precision,
+└────────────────────┬─────────────────────┘   │    precision/recall/F1 & benchmarks)     │      recall, F1 & benchmark metrics
+                     │                         └────────────────────┬─────────────────────┘
+                     ▼                                              ▼
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│                           CLI & Automation Interface                                    │  <-- parse, detect, rules, alert,
+│                                                                                         │      case, validate CLI commands
+└─────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -53,11 +55,14 @@ TraceProof uses a decoupled, layered architecture separating log parsing, relati
 ```
 Traceproof Project/
 ├── data/
-│   └── samples/
-│       ├── auth_bruteforce_sample.json # Synthetic brute-force leading to login (AUTH-001)
-│       ├── password_spray_sample.json  # Synthetic horizontal password spray (AUTH-002)
-│       ├── distributed_auth_sample.json# Synthetic distributed credential attack (AUTH-003)
-│       └── process_execution_sample.json# Synthetic process execution & telemetry (PROC-001)
+│   ├── samples/
+│   │   ├── auth_bruteforce_sample.json # Synthetic brute-force leading to login (AUTH-001)
+│   │   ├── password_spray_sample.json  # Synthetic horizontal password spray (AUTH-002)
+│   │   ├── distributed_auth_sample.json# Synthetic distributed credential attack (AUTH-003)
+│   │   └── process_execution_sample.json# Synthetic process execution & telemetry (PROC-001)
+│   └── validation/
+│       ├── generate_scenarios.py       # Deterministic generator for 32 validation scenarios
+│       └── scenarios.json              # Labeled validation corpus (ground-truth expected rule IDs)
 ├── tests/
 │   ├── __init__.py
 │   ├── test_auth_sequence.py           # Unit tests for AUTH-001 detection rule & boundaries
@@ -73,10 +78,11 @@ Traceproof Project/
 │   ├── test_rule_pack_integration.py   # Integration tests for full detection pack execution
 │   ├── test_storage.py                 # Tests for SQLite schema, persistence & duplicate handling
 │   ├── test_suspicious_process.py      # Unit tests for PROC-001 command-line indicators
-│   └── test_timeline.py                # Tests for chronological evidence timeline & tie-breaking
+│   ├── test_timeline.py                # Tests for chronological evidence timeline & tie-breaking
+│   └── test_validation_runner.py       # Tests for validation engine, confusion matrix & metrics (M5)
 ├── traceproof/
 │   ├── __init__.py                     # Package metadata
-│   ├── cli.py                          # Unified CLI tool (parse, detect, rules, alert, case)
+│   ├── cli.py                          # Unified CLI tool (parse, detect, rules, alert, case, validate)
 │   ├── detections/
 │   │   ├── __init__.py                 # Detection exports
 │   │   ├── auth_sequence.py            # Rule AUTH-001: Suspicious Authentication Sequence
@@ -100,11 +106,17 @@ Traceproof Project/
 │   │   ├── __init__.py
 │   │   ├── event_parser.py             # Event parsing, validation, and UTC timestamp normalization
 │   │   └── exceptions.py               # Custom parser exceptions (MissingFieldError, etc.)
-│   └── storage/
-│       ├── __init__.py
-│       ├── db.py                       # SQLite connection helper (in-memory & file-backed)
-│       ├── repository.py               # EventRepository: Ingestion, cases, notes & relations
-│       └── schema.sql                  # Database schema for events, alerts, cases, notes
+│   ├── storage/
+│   │   ├── __init__.py
+│   │   ├── db.py                       # SQLite connection helper (in-memory & file-backed)
+│   │   ├── repository.py               # EventRepository: Ingestion, cases, notes & relations
+│   │   └── schema.sql                  # Database schema for events, alerts, cases, notes
+│   └── validation/
+│       ├── __init__.py                 # Validation exports
+│       ├── metrics.py                  # Confusion matrix, Precision, Recall, F1 calculations
+│       ├── models.py                   # ValidationScenario, ScenarioResult, RuleMetrics, Benchmark
+│       ├── reporting.py                # Markdown and JSON validation report export
+│       └── runner.py                   # ValidationRunner: scenario loader, engine executor & evaluator
 ├── pytest.ini                          # Test runner configuration
 ├── requirements.txt                    # Project dependencies
 └── README.md                           # Documentation and setup instructions
@@ -320,10 +332,96 @@ python -m traceproof.cli case timeline case-8d951f272ddb --db traceproof.db
 python -m traceproof.cli case report case-8d951f272ddb --output incident_report.md --db traceproof.db
 ```
 
+### 4. Detection Validation & Quality Evaluation Workflow (Milestone 5)
+
+The `validate` command runs the deterministic labeled scenario corpus against the actual Detection Engine, verifies expected detections vs. unexpected alerts vs. missed detections, calculates rule-level confusion matrices, and exports comprehensive audit reports.
+
+#### Run Full Validation Suite:
+```bash
+python -m traceproof.cli validate
+```
+
+Actual output:
+```text
+================================================================================
+TraceProof Detection Validation & Quality Evaluation Suite
+================================================================================
+  Report ID            : VAL-B62ADD75DE
+  Evaluation Timestamp : 2026-10-26T08:24:16Z
+  Overall Status       : [PASS] (32/32 scenarios passed)
+  Scenarios Evaluated  : 32
+  Events Evaluated     : 123 (117 valid, 6 dropped malformed)
+  Benchmark Runtime    : 3.15 ms (39,103 events/sec)
+  Host Environment     : Windows 11 (AMD64), Python 3.14.8
+
+[+] Rule Quality & Specification Adherence Metrics:
+RULE ID    RULE NAME                          TP   FP   FN   TN   PRECISION   RECALL     F1      
+-------------------------------------------------------------------------------------------------
+AUTH-001   Suspicious Authentication Sequen   2    0    0    30   100.0%      100.0%     1.000   
+AUTH-002   Password Spraying Indicator        3    0    0    29   100.0%      100.0%     1.000   
+AUTH-003   Distributed Authentication Attem   2    0    0    30   100.0%      100.0%     1.000   
+PROC-001   Suspicious Command-Line Indicato   5    0    0    27   100.0%      100.0%     1.000   
+
+[!] Note: Synthetic scenario metrics validate specification adherence and boundary conditions.
+    They do NOT establish real-world production accuracy or noise immunity.
+```
+
+#### Run Validation with Detailed Breakdown (`-v` / `--verbose`):
+```bash
+python -m traceproof.cli validate -v
+```
+
+#### Filter Validation to Specific Rule:
+```bash
+python -m traceproof.cli validate --rule AUTH-001
+```
+
+#### Export Validation Reports (JSON & Markdown):
+```bash
+python -m traceproof.cli validate --export-json validation_report.json --export-markdown validation_report.md
+```
+
+---
+
+## 🔬 Detection Validation Architecture & Quality Metrics (Milestone 5)
+
+### 1. Independent Ground-Truth Evaluation
+Expected rule IDs are stored strictly separate from raw event logs in [`data/validation/scenarios.json`](file:///c:/Traceproof%20Project/data/validation/scenarios.json). The [`ValidationRunner`](file:///c:/Traceproof%20Project/traceproof/validation/runner.py) executes the real [`DetectionEngine`](file:///c:/Traceproof%20Project/traceproof/detections/engine.py) against parsed events and never infers expected outcomes from detection results.
+
+### 2. Scenario Taxonomy (32 Labeled Scenarios)
+For every registered detection rule (`AUTH-001`, `AUTH-002`, `AUTH-003`, `PROC-001`), the validation suite includes 7 exhaustive boundary categories:
+1. **Positive**: Explicit attacks meeting threshold counts and timing parameters.
+2. **Negative**: Benign or incomplete patterns that must not trigger the rule.
+3. **Near-Miss**: Sub-threshold patterns (e.g. 4 failures instead of 5, or 2 IPs instead of 3).
+4. **Exact Boundary**: Boundary conditions matching the exact inclusive edge (e.g. failures spanning exactly $60.0\text{ s}$ or $300.0\text{ s}$).
+5. **Outside Window**: Patterns exceeding window limits (e.g. $61.0\text{ s}$ or $305.0\text{ s}$).
+6. **Malformed**: Corrupted records (invalid IPs, missing timestamps/users) safely ignored by the parser.
+7. **Benign-Lookalike**: Normal human operations that resemble attacks (mistyped password, multi-workstation logins).
+8. **Composite & Clean Baseline**: Cross-rule attacks (`AUTH-002` spray followed by `PROC-001` download) and clean enterprise traffic.
+
+### 3. Confusion Matrix & Mathematical Metrics
+For each evaluated rule $R$ across $N$ validation scenarios:
+- **True Positive ($TP$)**: Scenario ground-truth expects $R$, and rule $R$ fired.
+- **False Positive ($FP$)**: Scenario ground-truth does *not* expect $R$, but rule $R$ fired.
+- **False Negative ($FN$)**: Scenario ground-truth expects $R$, but rule $R$ failed to fire.
+- **True Negative ($TN$)**: Scenario ground-truth does *not* expect $R$, and rule $R$ remained silent.
+
+Mathematical formulations:
+$$\text{Precision} = \frac{TP}{TP + FP} \quad (\text{Undefined if } TP + FP = 0)$$
+$$\text{Recall} = \frac{TP}{TP + FN} \quad (\text{Undefined if } TP + FN = 0)$$
+$$\text{F1 Score} = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
+
+### 4. Local Execution Benchmark
+- **Test Corpus**: 32 distinct scenarios, 123 total events (117 valid, 6 dropped malformed).
+- **Execution Time**: ~3.0 ms total run duration.
+- **Observed Throughput**: ~40,000 events/sec in-memory evaluation.
+- **Host Environment**: Windows 11 AMD64, Python 3.14.8.
+
 ---
 
 ## ⚠️ Limitations & Evidence-Handling Assumptions
 
 1. **Indicator vs. Proof**: A detection rule flags an anomalous pattern meeting threshold requirements. It does not definitively prove malicious intent or successful compromise.
-2. **Threshold Boundaries**: In accordance with SIEM best practices, time window boundaries are inclusive (`<= window_seconds`).
-3. **Log Integrity**: Event IDs and normalized timestamps are preserved strictly from original sources without synthetic alteration.
+2. **Synthetic Validation Scope**: Detection quality metrics (100% precision/recall on synthetic sets) demonstrate mathematical correctness, deterministic threshold enforcement, and edge-case conformance. They do **not** claim production false positive immunity or resistance against real-world adversarial evasion.
+3. **Threshold Boundaries**: In accordance with SIEM best practices, time window boundaries are inclusive (`<= window_seconds`).
+4. **Log Integrity**: Event IDs and normalized timestamps are preserved strictly from original sources without synthetic alteration.

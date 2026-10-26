@@ -20,6 +20,12 @@ from traceproof.models.case import (
 from traceproof.parser.event_parser import parse_events_file
 from traceproof.parser.exceptions import EventParsingError
 from traceproof.storage.repository import EventRepository
+from traceproof.validation.reporting import (
+    export_report_file,
+    generate_json_report,
+    generate_markdown_report,
+)
+from traceproof.validation.runner import ValidationRunner
 
 
 def format_alert_text(alert: Alert) -> str:
@@ -207,6 +213,42 @@ def build_parser() -> argparse.ArgumentParser:
     )
     case_report.add_argument("--db", default="traceproof.db", help="Path to SQLite database file")
 
+    # Command: validate
+    validate_cmd = subparsers.add_parser("validate", help="Run detection validation and quality evaluation suite")
+    validate_cmd.add_argument(
+        "--corpus",
+        default="data/validation/scenarios.json",
+        help="Path to JSON scenario file or directory containing scenario files (default: data/validation/scenarios.json)",
+    )
+    validate_cmd.add_argument(
+        "--rule",
+        help="Filter validation to a specific rule ID (e.g. AUTH-001)",
+    )
+    validate_cmd.add_argument(
+        "--export-json",
+        help="File path to save the validation report in JSON format",
+    )
+    validate_cmd.add_argument(
+        "--export-markdown",
+        help="File path to save the validation report in Markdown format",
+    )
+    validate_cmd.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Overwrite export files if they already exist",
+    )
+    validate_cmd.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Display detailed per-scenario breakdown",
+    )
+    validate_cmd.add_argument(
+        "--json",
+        action="store_true",
+        help="Output validation results as raw JSON to stdout",
+    )
+
     return parser
 
 
@@ -247,6 +289,76 @@ def handle_rules(args: argparse.Namespace) -> None:
             if len(attack_str) > 23:
                 attack_str = attack_str[:20] + "..."
             print(f"{r.rule_id:<12} {r.severity.upper():<10} {attack_str:<24} {r.rule_name:<35}")
+
+
+def handle_validate(args: argparse.Namespace) -> None:
+    """Handle validate command."""
+    runner = ValidationRunner()
+    scenarios = runner.load_scenarios(args.corpus)
+    report = runner.run_suite(scenarios, rule_filter=args.rule)
+
+    if args.export_json:
+        json_content = generate_json_report(report)
+        path = export_report_file(json_content, args.export_json, overwrite=args.overwrite)
+        print(f"[+] Exported JSON validation report to: '{path}'")
+
+    if args.export_markdown:
+        md_content = generate_markdown_report(report)
+        path = export_report_file(md_content, args.export_markdown, overwrite=args.overwrite)
+        print(f"[+] Exported Markdown validation report to: '{path}'")
+
+    if args.json:
+        print(generate_json_report(report))
+    else:
+        bench = report.benchmark
+        status_label = "[PASS]" if report.overall_passed else "[FAIL]"
+        print(f"{'='*80}")
+        print("TraceProof Detection Validation & Quality Evaluation Suite")
+        print(f"{'='*80}")
+        print(f"  Report ID            : {report.report_id}")
+        print(f"  Evaluation Timestamp : {report.generated_at}")
+        print(f"  Overall Status       : {status_label} ({report.passed_scenarios}/{report.total_scenarios} scenarios passed)")
+        print(f"  Scenarios Evaluated  : {bench.total_scenarios}")
+        print(f"  Events Evaluated     : {bench.total_events} ({bench.valid_events} valid, {bench.total_events - bench.valid_events} dropped malformed)")
+        print(f"  Benchmark Runtime    : {bench.duration_seconds * 1000.0:.2f} ms ({bench.throughput_events_per_sec:,.0f} events/sec)")
+        env = bench.environment
+        print(f"  Host Environment     : {env.get('os')} {env.get('os_release')} ({env.get('architecture')}), Python {env.get('python_version')}")
+        print()
+        print("[+] Rule Quality & Specification Adherence Metrics:")
+        header = f"{'RULE ID':<10} {'RULE NAME':<34} {'TP':<4} {'FP':<4} {'FN':<4} {'TN':<4} {'PRECISION':<11} {'RECALL':<10} {'F1':<8}"
+        print(header)
+        print("-" * len(header))
+        for r_id, m in sorted(report.rule_metrics.items()):
+            prec = f"{m.precision:.1%}" if m.precision is not None else "N/A"
+            rec = f"{m.recall:.1%}" if m.recall is not None else "N/A"
+            f1 = f"{m.f1_score:.3f}" if m.f1_score is not None else "N/A"
+            print(f"{m.rule_id:<10} {m.rule_name[:32]:<34} {m.true_positives:<4} {m.false_positives:<4} {m.false_negatives:<4} {m.true_negatives:<4} {prec:<11} {rec:<10} {f1:<8}")
+        print()
+
+        if getattr(args, "verbose", False):
+            print("[+] Detailed Scenario Breakdown:")
+            sc_header = f"{'SCENARIO ID':<25} {'TARGET':<10} {'TYPE':<16} {'EVENTS':<7} {'RESULT':<8} {'EXPECTED':<12} {'ACTUAL':<12}"
+            print(sc_header)
+            print("-" * len(sc_header))
+            for sc in report.scenario_results:
+                res_str = "PASS" if sc.passed else "FAIL"
+                exp_str = ",".join(sc.expected_rule_ids) if sc.expected_rule_ids else "None"
+                act_str = ",".join(sc.actual_rule_ids) if sc.actual_rule_ids else "None"
+                print(f"{sc.scenario_id:<25} {sc.target_rule:<10} {sc.scenario_type:<16} {sc.events_count:<7} {res_str:<8} {exp_str:<12} {act_str:<12}")
+            print()
+
+        if not report.overall_passed:
+            print("[-] Validation Mismatches Detected:")
+            for sc in report.scenario_results:
+                if not sc.passed:
+                    print(f"  * {sc.scenario_id} ({sc.name}): {sc.explanation}")
+            print()
+
+        print("[!] Note: Synthetic scenario metrics validate specification adherence and boundary conditions.")
+        print("    They do NOT establish real-world production accuracy or noise immunity.")
+
+    if not report.overall_passed:
+        sys.exit(1)
 
 
 def handle_detect(args: argparse.Namespace) -> None:
@@ -519,6 +631,8 @@ def main() -> None:
             handle_detect(args)
         elif args.command == "rules":
             handle_rules(args)
+        elif args.command == "validate":
+            handle_validate(args)
         elif args.command == "alert":
             if not getattr(args, "alert_action", None):
                 print("Please specify an alert action: list")
