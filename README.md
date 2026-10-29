@@ -1,6 +1,8 @@
 # TraceProof
 
-TraceProof: 12 Windows detection rules mapped to MITRE ATT&CK, with 281 automated tests and a self-authored regression dataset. Atomic Red Team validation is in progress; results will be published when complete.
+[![TraceProof CI](https://github.com/omawachat07/Traceproof/actions/workflows/ci.yml/badge.svg)](https://github.com/omawachat07/Traceproof/actions/workflows/ci.yml)
+
+TraceProof: 12 Windows detection rules mapped to MITRE ATT&CK, with 283 automated tests and a self-authored regression dataset. Atomic Red Team validation is in progress; results will be published when complete.
 
 TraceProof is a local-first cybersecurity detection engineering and host monitoring platform that ingests Windows Event Log telemetry, normalizes raw event streams into standardized schemas, evaluates modular MITRE ATT&CK-mapped detection rules, and provides an operational triage interface for alert triage, case management, and incident investigation backed by SQLite and FastAPI.
 
@@ -58,27 +60,50 @@ flowchart TD
 
 ---
 
-## 2. Detection Engineering & Verification
+## 2. Screenshots
+
+> [!NOTE]
+> Screenshots to be added from the running app.
+
+- **Triage Dashboard**:
+  ![Triage Dashboard](docs/images/dashboard.png)
+- **Alert and Timeline View**:
+  ![Alert and Timeline View](docs/images/alert-timeline.png)
+- **Alert-to-Report Flow**:
+  ![Alert-to-Report Flow](docs/images/report.png)
+
+---
+
+## 3. Demo
+
+![TraceProof End-to-End Walkthrough](docs/images/demo.gif)
+
+The walkthrough GIF illustrates the end-to-end analyst workflow: authenticating into the web console, triaging MITRE ATT&CK alerts on the timeline, and exporting an investigation report.
+
+---
+
+## 4. Detection Engineering & Verification
 
 TraceProof maintains a detection rule catalog mapped to the MITRE ATT&CK Enterprise Matrix, with unit tests covering threshold boundaries, self-authored regression datasets, and Sigma cross-compilation:
 
 - **[Coverage Matrix](docs/COVERAGE_MATRIX.md)**: Full mapping of all 12 detection rules (status: `unit-tested`, Atomic Red Team validation `PENDING`), ATT&CK techniques, unit test files, and known telemetry limitations.
 - **[Evaluation Report](docs/EVALUATION.md)**: Empirical evaluation against regression scenarios (`tests/datasets/scenarios.json contains 24 self-authored scenarios (12 malicious, 12 benign) written alongside the rules. It is a regression dataset, not a measure of real-world accuracy.`). Raw counts: 12/12 TP, 0 FP, 0 FN, 12/12 TN across 24 scenarios tested.
 - **[Held-Out Evaluation](docs/EVALUATION_HELDOUT.md)**: Evaluation on 12 held-out scenarios (`tests/datasets/heldout_scenarios.json`) written from ATT&CK technique descriptions without reading detection code. Raw counts: 6/6 TP, 0 FP, 0 FN, 6/6 TN across 12 scenarios tested.
+- **[Limitations & Trade-Offs](docs/LIMITATIONS.md)**: Architectural boundaries, evaluation constraints, and in-process detection trade-offs.
 - **[Atomic Red Team Runbook](docs/ATOMIC_RUNBOOK.md)**: Laboratory test procedures and cleanup commands for reproducing detections in isolated virtual machines (validation execution is PENDING for every rule).
 - **[Baseline Verification Report](docs/VERIFICATION.md)**: Codebase audit, exact test execution commands, and Windows Security channel permission probe results.
 - **[Sigma Rule Specifications](rules/sigma/)**: Vendor-neutral Sigma YAML rules and their converted Splunk SPL, Microsoft Sentinel KQL, and Elastic Query syntax in `rules/converted/`.
 
 ---
 
-## 3. Local Installation & Execution
+## 5. Local Installation & Execution
 
-### 3.1 Prerequisites
+### 5.1 Prerequisites
 - **Operating System**: Windows 10/11 or Windows Server 2019+ (for live event log collection); Linux supported for synthetic detection evaluation.
 - **Python**: Version 3.11, 3.12, or 3.14.
 - **Node.js**: Version 20+ and npm.
 
-### 3.2 Backend Setup
+### 5.2 Backend Setup
 1. Clone the repository and navigate to the project directory:
    ```powershell
    git clone https://github.com/omawachat07/traceproof.git
@@ -97,7 +122,7 @@ TraceProof maintains a detection rule catalog mapped to the MITRE ATT&CK Enterpr
    python -m uvicorn traceproof.api.app:create_app --factory --host 127.0.0.1 --port 8000
    ```
 
-### 3.3 Frontend Setup
+### 5.3 Frontend Setup
 In a separate terminal, install dependencies and launch the development server:
 ```powershell
 cd frontend
@@ -106,7 +131,7 @@ npm run dev
 ```
 Open `http://localhost:5173` in a web browser to access the dashboard.
 
-### 3.4 Configured Credentials
+### 5.4 Configured Credentials
 - **Standard Analyst User**:
   - Username: `user`
   - Password: `user1234`
@@ -123,9 +148,9 @@ Open `http://localhost:5173` in a web browser to access the dashboard.
 
 ---
 
-## 4. Automated Testing & Quality Gates
+## 6. Automated Testing & Quality Gates
 
-The complete automated test suite contains 281 tests verifying account security, database persistence, collector channel permissions, detection evaluation, and Sigma export:
+The complete automated test suite contains 283 tests verifying account security, database persistence, collector channel permissions, detection evaluation, and Sigma export:
 
 ```powershell
 # Run full pytest suite
@@ -144,7 +169,7 @@ npm run build
 
 ---
 
-## 5. Limitations and Honest Assessment
+## 7. Limitations and Honest Assessment
 
 1. **Windows Security Channel Permissions**:
    The native Windows `Security` event log (`EventID` 4624, 4625, 4688, etc.) is protected by the operating system and requires membership in the local `Event Log Readers` group or elevated administrative rights. TraceProof deliberately runs un-elevated as a standard local process. When read access is restricted, the collector reports channel status as `PERMISSION_DENIED`, does not crash, does not fabricate synthetic events, and continues normal monitoring for accessible channels (`System`, `Windows PowerShell`, `Microsoft-Windows-PowerShell/Operational`).
