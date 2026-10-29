@@ -222,3 +222,22 @@ When running under a standard Windows operator token without membership in `Even
 3. **Automated Verification**: `tests/test_collector_permissions.py::test_collection_continues_when_security_channel_denied` confirms that when the `Security` channel is denied:
    - Collection succeeds for accessible channels without throwing exceptions.
    - An explicit database query confirms 0 records are written for the denied channel (`SELECT COUNT(*) FROM events WHERE details_json LIKE '%"channel": "Security"%'; == 0`).
+
+---
+
+## 4. Manual check: Windows Security channel (un-elevated account)
+
+GitHub Actions CI runs on an elevated `windows-latest` runner and tests the permission denial path using a simulated/mocked channel condition (`tests/test_collector_permissions.py`). As a result, CI execution does not prove live denial on a physical or virtual host. Live access denial must be verified manually using an un-elevated standard Windows account.
+
+### 4.1 Verification Record Template
+
+The following record captures live host verification of the un-elevated Security channel denial path:
+
+- **Date**: `[PLACEHOLDER: YYYY-MM-DD]`
+- **Commit Hash**: `[PLACEHOLDER: Git commit hash under test]`
+- **Windows Version**: `[PLACEHOLDER: e.g. Windows 11 Enterprise / Pro Version 23H2 (OS Build 22631.xxxx)]`
+- **Account Type**: Standard User (un-elevated, non-administrator, not a member of the local `Event Log Readers` group)
+- **Command or UI Path Used**: `[PLACEHOLDER: e.g. python -m traceproof collector probe OR Web UI Settings -> Collector Channel Status]`
+- **Exact Error Text**: `[PLACEHOLDER: Paste exact error text returned by Windows API or wevtutil here]`
+- **What TraceProof Reported**: `[PLACEHOLDER: e.g. Channel status PERMISSION_DENIED; collection proceeded on System and PowerShell; 0 security events written]`
+
