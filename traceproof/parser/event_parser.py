@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import ipaddress
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional, Union
 
 from traceproof.models.event import SecurityEvent
 from traceproof.parser.exceptions import (
