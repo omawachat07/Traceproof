@@ -40,75 +40,136 @@ An inspection was conducted across all files in `traceproof/detections/`, `trace
 
 ---
 
-## 2. Test Suite Execution Results
+## 2. Test Suite & Evaluation Execution Results
 
-### 2.1 Backend Pytest Execution
+**Execution Date**: 2026-10-29  
+**Git Commit**: `7ee79a3`
+
+### 2.1 Pytest Execution (`pytest -q`)
 
 ```powershell
-python -m pytest
+python -m pytest -q
 ```
 
-**Execution Summary**:
-- **Date**: 2026-10-29
-- **Total Tests Executed**: 228
-- **Passed**: 228
-- **Failed**: 0
-- **Errors**: 0
-- **Warnings**: 3 (Pydantic / FastAPI deprecation notices)
-- **Duration**: 34.38 seconds
+**Real Command Output**:
+```text
+============================== warnings summary ===============================
+tests\test_account_system.py:15
+  C:\Traceproof Project\tests\test_account_system.py:15: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
 
-**Test Module Breakdown**:
-| Test Module | Tests Passed | Status |
-| :--- | :--- | :--- |
-| `tests/test_account_service.py` | 13 | PASS |
-| `tests/test_admin_auth.py` | 9 | PASS |
-| `tests/test_admin_cli.py` | 6 | PASS |
-| `tests/test_agent_workflow.py` | 8 | PASS |
-| `tests/test_api_auth.py` | 13 | PASS |
-| `tests/test_auth_audit.py` | 8 | PASS |
-| `tests/test_cases.py` | 10 | PASS |
-| `tests/test_collector.py` | 12 | PASS |
-| `tests/test_collector_live.py` | 7 | PASS |
-| `tests/test_collector_manager.py` | 11 | PASS |
-| `tests/test_collector_permissions.py` | 12 | PASS |
-| `tests/test_database.py` | 9 | PASS |
-| `tests/test_detection_engine.py` | 14 | PASS |
-| `tests/test_diagnostic_runner.py` | 6 | PASS |
-| `tests/test_evidence.py` | 9 | PASS |
-| `tests/test_export.py` | 5 | PASS |
-| `tests/test_live_monitoring.py` | 9 | PASS |
-| `tests/test_logs_route.py` | 6 | PASS |
-| `tests/test_normalizer.py` | 10 | PASS |
-| `tests/test_password_hashing.py` | 7 | PASS |
-| `tests/test_permission_probe.py` | 8 | PASS |
-| `tests/test_rate_limiter.py` | 6 | PASS |
-| `tests/test_realtime.py` | 8 | PASS |
-| `tests/test_rules.py` | 10 | PASS |
-| `tests/test_security_audit.py` | 6 | PASS |
-| `tests/test_websocket.py` | 6 | PASS |
-| **Total** | **228** | **100% PASS** |
+tests/test_collector_permissions.py::test_unauthenticated_and_remote_requests_blocked
+  C:\Users\omawa\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\starlette\testclient.py:518: DeprecationWarning: Setting per-request cookies=<...> is being deprecated, because the expected behaviour on cookie persistence is ambiguous. Set cookies directly on the client instance instead.
+    return super().request(
 
-### 2.2 Frontend Production Build
+tests/test_security_baseline.py::test_upload_streaming_size_limit_enforced
+  C:\Users\omawa\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\telemetry\_api.py:244: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    return function(**arguments)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 276 passed, 3 warnings in 37.76s =======================
+```
+
+**Summary**: 276 tests collected, 276 passed, 0 failures, 0 errors, 3 warnings.
+
+---
+
+### 2.2 Regression Dataset Evaluation (`python scripts/evaluate_rules.py`)
+
+```powershell
+python scripts/evaluate_rules.py
+```
+
+**Real Command Output**:
+```text
+[+] Evaluation finished: 24/24 scenarios passed.
+[+] Markdown report written to: docs\EVALUATION.md
+```
+
+**Evaluation Summary Table (Raw Counts)**:
+
+| Rule ID | Rule Name | TP | FP | FN | TN | Total Tested | Rule Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `AUTH-001` | Suspicious Authentication Sequence | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `AUTH-002` | Password Spraying Indicator | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `AUTH-003` | Distributed Authentication Attempts | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `PROC-001` | Suspicious Command-Line Indicator | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `USER-001` | Local User Account Created | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `GRP-001` | User Added to Privileged Group | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `TASK-001` | Scheduled Task Persistence Indicator | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `SVC-001` | Suspicious Windows Service Installed | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `LOG-001` | Windows Event Log Cleared | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `POL-001` | Windows Audit Policy Tampered | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `PRIV-001` | High-Risk Privileges Assigned to Account | 1 | 0 | 0 | 23 | 24 | unit-tested |
+| `PROC-002` | Suspicious Process Lineage Spawned from Office/Script Host | 1 | 0 | 0 | 23 | 24 | unit-tested |
+
+*Dataset notice: `tests/datasets/scenarios.json` contains 24 self-authored scenarios (12 malicious, 12 benign) written alongside the rules. It is a regression dataset, not a measure of real-world accuracy.*
+
+---
+
+### 2.3 Held-Out Dataset Evaluation (`python scripts/evaluate_rules.py --heldout`)
+
+```powershell
+python scripts/evaluate_rules.py --heldout
+```
+
+**Real Command Output**:
+```text
+[+] Evaluation finished: 12/12 scenarios passed.
+[+] Markdown report written to: docs\EVALUATION_HELDOUT.md
+```
+
+**Held-Out Summary Table (Raw Counts)**:
+
+| Rule ID | Rule Name | TP | FP | FN | TN | Total Tested | Rule Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `AUTH-001` | Suspicious Authentication Sequence | 0 | 0 | 0 | 12 | 12 | unit-tested |
+| `AUTH-002` | Password Spraying Indicator | 0 | 0 | 0 | 12 | 12 | unit-tested |
+| `AUTH-003` | Distributed Authentication Attempts | 0 | 0 | 0 | 12 | 12 | unit-tested |
+| `PROC-001` | Suspicious Command-Line Indicator | 0 | 0 | 0 | 12 | 12 | unit-tested |
+| `USER-001` | Local User Account Created | 1 | 0 | 0 | 11 | 12 | unit-tested |
+| `GRP-001` | User Added to Privileged Group | 1 | 0 | 0 | 11 | 12 | unit-tested |
+| `TASK-001` | Scheduled Task Persistence Indicator | 1 | 0 | 0 | 11 | 12 | unit-tested |
+| `SVC-001` | Suspicious Windows Service Installed | 1 | 0 | 0 | 11 | 12 | unit-tested |
+| `LOG-001` | Windows Event Log Cleared | 1 | 0 | 0 | 11 | 12 | unit-tested |
+| `POL-001` | Windows Audit Policy Tampered | 0 | 0 | 0 | 12 | 12 | unit-tested |
+| `PRIV-001` | High-Risk Privileges Assigned to Account | 0 | 0 | 0 | 12 | 12 | unit-tested |
+| `PROC-002` | Suspicious Process Lineage Spawned from Office/Script Host | 1 | 0 | 0 | 11 | 12 | unit-tested |
+
+*Dataset notice: `tests/datasets/heldout_scenarios.json` contains 12 new scenarios (6 malicious, 6 benign lookalikes) authored independently from ATT&CK technique descriptions and event-ID lists in `docs/COVERAGE_MATRIX.md` without reading existing detection rule code. Results recorded as-is without rule tuning.*
+
+---
+
+### 2.4 Frontend Production Build (`cd frontend ; npm run build`)
 
 ```powershell
 cd frontend
 npm run build
 ```
 
-**Build Output**:
+**Real Command Output**:
 ```text
-vite v5.4.14 building for production...
+> traceproof-frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.3.5 building client environment for production...
 transforming...
-✓ 184 modules transformed.
+✓ 2374 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                   1.42 kB │ gzip:   0.68 kB
-dist/assets/index-D_n1l2wQ.css   34.18 kB │ gzip:   6.94 kB
-dist/assets/index-BbQ1J_Gg.js   362.45 kB │ gzip: 104.28 kB
-✓ built in 1.88s
+dist/index.html                   0.79 kB │ gzip:   0.43 kB
+dist/assets/index-VOrQmy7O.css   50.06 kB │ gzip:   9.18 kB
+dist/assets/index-7chFPUQY.js   624.18 kB │ gzip: 164.37 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 950ms
 ```
 
-**Result**: 0 TypeScript compilation errors, 0 asset generation errors.
+**Summary**: 0 TypeScript compilation errors, 0 asset generation errors. Output bundle generated successfully in `dist/`.
 
 ---
 

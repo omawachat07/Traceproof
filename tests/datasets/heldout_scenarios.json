@@ -1,0 +1,286 @@
+[
+  {
+    "scenario_id": "HELD-USER-01",
+    "name": "Held-out: Adversary provisions interactive local user account",
+    "label": "malicious",
+    "target_rule": "USER-001",
+    "expected_rule_ids": ["USER-001"],
+    "events": [
+      {
+        "event_id": "held-u-1",
+        "timestamp": "2026-10-29T18:00:00Z",
+        "event_type": "account",
+        "action": "created",
+        "status": "success",
+        "user": "operator_lead",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4720,
+          "target_user_name": "contractor_backdoor",
+          "subject_user_name": "operator_lead"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-GRP-01",
+    "name": "Held-out: Local account elevated to Administrators security group",
+    "label": "malicious",
+    "target_rule": "GRP-001",
+    "expected_rule_ids": ["GRP-001"],
+    "events": [
+      {
+        "event_id": "held-g-1",
+        "timestamp": "2026-10-29T18:05:00Z",
+        "event_type": "group",
+        "action": "member_added",
+        "status": "success",
+        "user": "operator_lead",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4732,
+          "target_group_name": "Administrators",
+          "member_name": "backup_agent",
+          "subject_user_name": "operator_lead"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-TASK-01",
+    "name": "Held-out: Persistence scheduled task invoking encoded PowerShell script",
+    "label": "malicious",
+    "target_rule": "TASK-001",
+    "expected_rule_ids": ["TASK-001"],
+    "events": [
+      {
+        "event_id": "held-t-1",
+        "timestamp": "2026-10-29T18:10:00Z",
+        "event_type": "task",
+        "action": "created",
+        "status": "success",
+        "user": "threat_actor",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4698,
+          "task_name": "\\SystemHealthAudit",
+          "task_content": "<Exec><Command>powershell.exe</Command><Arguments>-enc aQB3AHIA...</Arguments></Exec>",
+          "subject_user_name": "threat_actor"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-SVC-01",
+    "name": "Held-out: Service installation executing payload from temp directory",
+    "label": "malicious",
+    "target_rule": "SVC-001",
+    "expected_rule_ids": ["SVC-001"],
+    "events": [
+      {
+        "event_id": "held-s-1",
+        "timestamp": "2026-10-29T18:15:00Z",
+        "event_type": "process",
+        "action": "service_installed",
+        "status": "success",
+        "user": "SYSTEM",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 7045,
+          "service_name": "WinServiceUpdate",
+          "command_line": "C:\\Windows\\Temp\\updater_svc.exe",
+          "service_type": "user_mode",
+          "start_type": "auto"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-LOG-01",
+    "name": "Held-out: Security event audit log channel cleared",
+    "label": "malicious",
+    "target_rule": "LOG-001",
+    "expected_rule_ids": ["LOG-001"],
+    "events": [
+      {
+        "event_id": "held-l-1",
+        "timestamp": "2026-10-29T18:20:00Z",
+        "event_type": "audit_log",
+        "action": "cleared",
+        "status": "success",
+        "user": "compromised_admin",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 1102,
+          "channel": "Security",
+          "subject_user_name": "compromised_admin"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-PROC-01",
+    "name": "Held-out: Excel document macro spawning interactive command interpreter",
+    "label": "malicious",
+    "target_rule": "PROC-002",
+    "expected_rule_ids": ["PROC-002"],
+    "events": [
+      {
+        "event_id": "held-p-1",
+        "timestamp": "2026-10-29T18:25:00Z",
+        "event_type": "process",
+        "action": "spawn",
+        "status": "success",
+        "user": "accounting_user",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4688,
+          "parent_process_name": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE",
+          "process_name": "C:\\Windows\\System32\\cmd.exe",
+          "command_line": "cmd.exe /c whoami"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-USER-02-BEN",
+    "name": "Held-out: Domain controller machine account registration",
+    "label": "benign",
+    "target_rule": "USER-001",
+    "expected_rule_ids": [],
+    "events": [
+      {
+        "event_id": "held-uben-1",
+        "timestamp": "2026-10-29T18:30:00Z",
+        "event_type": "account",
+        "action": "created",
+        "status": "success",
+        "user": "SYSTEM",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4720,
+          "target_user_name": "DC-BACKUP02$",
+          "subject_user_name": "SYSTEM"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-GRP-02-BEN",
+    "name": "Held-out: User added to non-privileged departmental security group",
+    "label": "benign",
+    "target_rule": "GRP-001",
+    "expected_rule_ids": [],
+    "events": [
+      {
+        "event_id": "held-gben-1",
+        "timestamp": "2026-10-29T18:35:00Z",
+        "event_type": "group",
+        "action": "member_added",
+        "status": "success",
+        "user": "helpdesk_auditor",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4732,
+          "target_group_name": "Marketing-Design-Staff",
+          "member_name": "jdoe",
+          "subject_user_name": "helpdesk_auditor"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-TASK-02-BEN",
+    "name": "Held-out: Legitimate Windows disk defragmenter scheduled task",
+    "label": "benign",
+    "target_rule": "TASK-001",
+    "expected_rule_ids": [],
+    "events": [
+      {
+        "event_id": "held-tben-1",
+        "timestamp": "2026-10-29T18:40:00Z",
+        "event_type": "task",
+        "action": "created",
+        "status": "success",
+        "user": "SYSTEM",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4698,
+          "task_name": "\\Microsoft\\Windows\\Defrag\\ScheduledDefrag",
+          "task_content": "<Exec><Command>C:\\Windows\\system32\\defrag.exe</Command><Arguments>-c</Arguments></Exec>",
+          "subject_user_name": "SYSTEM"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-SVC-02-BEN",
+    "name": "Held-out: Standard Windows kernel driver service registration",
+    "label": "benign",
+    "target_rule": "SVC-001",
+    "expected_rule_ids": [],
+    "events": [
+      {
+        "event_id": "held-sben-1",
+        "timestamp": "2026-10-29T18:45:00Z",
+        "event_type": "process",
+        "action": "service_installed",
+        "status": "success",
+        "user": "SYSTEM",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 7045,
+          "service_name": "partmgr",
+          "command_line": "System32\\drivers\\partmgr.sys",
+          "service_type": "kernel_driver",
+          "start_type": "boot"
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-LOG-02-BEN",
+    "name": "Held-out: Routine authentication logon event without log clearing",
+    "label": "benign",
+    "target_rule": "LOG-001",
+    "expected_rule_ids": [],
+    "events": [
+      {
+        "event_id": "held-lben-1",
+        "timestamp": "2026-10-29T18:50:00Z",
+        "event_type": "authentication",
+        "action": "logon",
+        "status": "success",
+        "user": "sysadmin_carol",
+        "source_ip": "10.0.1.20",
+        "details": {
+          "event_id": 4624
+        }
+      }
+    ]
+  },
+  {
+    "scenario_id": "HELD-PROC-02-BEN",
+    "name": "Held-out: User initiates text editor from Windows Explorer shell",
+    "label": "benign",
+    "target_rule": "PROC-002",
+    "expected_rule_ids": [],
+    "events": [
+      {
+        "event_id": "held-pben-1",
+        "timestamp": "2026-10-29T18:55:00Z",
+        "event_type": "process",
+        "action": "spawn",
+        "status": "success",
+        "user": "analyst_dave",
+        "source_ip": "127.0.0.1",
+        "details": {
+          "event_id": 4688,
+          "parent_process_name": "C:\\Windows\\explorer.exe",
+          "process_name": "C:\\Windows\\System32\\notepad.exe",
+          "command_line": "notepad.exe"
+        }
+      }
+    ]
+  }
+]
