@@ -1,6 +1,6 @@
 # TraceProof
 
-TraceProof: 12 Windows detection rules mapped to MITRE ATT&CK, with 276 automated tests and a self-authored regression dataset. Atomic Red Team validation is in progress; results will be published when complete.
+TraceProof: 12 Windows detection rules mapped to MITRE ATT&CK, with 281 automated tests and a self-authored regression dataset. Atomic Red Team validation is in progress; results will be published when complete.
 
 TraceProof is a local-first cybersecurity detection engineering and host monitoring platform that ingests Windows Event Log telemetry, normalizes raw event streams into standardized schemas, evaluates modular MITRE ATT&CK-mapped detection rules, and provides an operational triage interface for alert triage, case management, and incident investigation backed by SQLite and FastAPI.
 
@@ -125,7 +125,7 @@ Open `http://localhost:5173` in a web browser to access the dashboard.
 
 ## 4. Automated Testing & Quality Gates
 
-The complete automated test suite contains 276 tests verifying account security, database persistence, collector channel permissions, detection evaluation, and Sigma export:
+The complete automated test suite contains 281 tests verifying account security, database persistence, collector channel permissions, detection evaluation, and Sigma export:
 
 ```powershell
 # Run full pytest suite

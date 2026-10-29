@@ -43,7 +43,7 @@ An inspection was conducted across all files in `traceproof/detections/`, `trace
 ## 2. Test Suite & Evaluation Execution Results
 
 **Execution Date**: 2026-10-29  
-**Git Commit**: `7ee79a3`
+**Git Commit**: `c32e891`
 
 ### 2.1 Pytest Execution (`pytest -q`)
 
@@ -67,10 +67,10 @@ tests/test_security_baseline.py::test_upload_streaming_size_limit_enforced
     return function(**arguments)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-====================== 276 passed, 3 warnings in 37.76s =======================
+====================== 281 passed, 3 warnings in 36.73s =======================
 ```
 
-**Summary**: 276 tests collected, 276 passed, 0 failures, 0 errors, 3 warnings.
+**Summary**: 281 tests collected, 281 passed, 0 failures, 0 errors, 3 warnings.
 
 ---
 
@@ -170,6 +170,34 @@ dist/assets/index-7chFPUQY.js   624.18 kB │ gzip: 164.37 kB
 ```
 
 **Summary**: 0 TypeScript compilation errors, 0 asset generation errors. Output bundle generated successfully in `dist/`.
+
+---
+
+### 2.5 Atomic Red Team Log Importer Help Check (`python scripts/import_atomic_results.py --help`)
+
+```powershell
+python scripts/import_atomic_results.py --help
+```
+
+**Real Command Output**:
+```text
+usage: import_atomic_results.py [-h] [--manifest MANIFEST] [--log-dir LOG_DIR]
+                                [--output OUTPUT]
+
+TraceProof Atomic Red Team Log Importer and Detection Evaluator (No Attack
+Execution)
+
+options:
+  -h, --help           show this help message and exit
+  --manifest MANIFEST  Path to atomic run manifest JSON (default:
+                       docs/atomic_results/manifest.json)
+  --log-dir LOG_DIR    Path to directory containing exported log files
+                       (default: docs/atomic_results)
+  --output OUTPUT      Path to output markdown report (default:
+                       docs/ATOMIC_RESULTS.md)
+```
+
+**Summary**: Safe CLI interface verified. Refuses to run if manifest is missing or incomplete; normalizes and evaluates exported logs without executing offensive attack tradecraft.
 
 ---
 

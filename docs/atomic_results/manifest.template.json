@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TraceProof Atomic Red Team Run Manifest",
+  "description": "Metadata manifest detailing the isolated test environment, operator, and exported logs for detection validation.",
+  "operator": "INITIALS_OR_NAME",
+  "vm_os_version": "Windows 11 Enterprise (or Windows Server 2022)",
+  "windows_build": "10.0.22631.3007",
+  "audit_policy_settings": {
+    "logon_logoff": "Success and Failure",
+    "special_logon": "Success",
+    "process_creation": "Success",
+    "process_creation_include_commandline": "Enabled",
+    "user_account_management": "Success",
+    "security_group_management": "Success",
+    "audit_policy_change": "Success",
+    "scheduled_tasks_object_access": "Success",
+    "security_state_change": "Success"
+  },
+  "sysmon_version": "N/A (or version string if installed)",
+  "atomic_red_team_version": "v3.0.0 (or git tag / module version)",
+  "execution_timestamp": "2026-11-02T14:00:00Z",
+  "runs": [
+    {
+      "atomic_test_id": "T1136.001-1",
+      "rule_id": "USER-001",
+      "export_file": "atomic_T1136.001-1_2026-11-02T14-00.evtx",
+      "channel": "Security",
+      "execution_status": "COMPLETED",
+      "notes": "Created TraceProofAuditUser via net user /add"
+    }
+  ]
+}

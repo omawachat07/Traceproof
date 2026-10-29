@@ -96,3 +96,10 @@ permission_panel_*.png
 Thumbs.db
 ehthumbs.db
 desktop.ini
+
+# Atomic Red Team Logs & Exports (prevent committing real/synthetic test logs)
+docs/atomic_results/*.evtx
+docs/atomic_results/*.csv
+docs/atomic_results/*.json
+!docs/atomic_results/manifest.template.json
+!docs/atomic_results/README.md
