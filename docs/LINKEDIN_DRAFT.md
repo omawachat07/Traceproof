@@ -15,7 +15,7 @@ To test the logic, I wrote a 24-scenario regression set alongside the rules, whe
 
 However, self-authored scenarios only test code regression—they are not a measure of real-world detection reliability. Atomic Red Team validation in an isolated Windows VM is planned.
 
-A key engineering lesson came from continuous integration: GitHub Actions CI failed on a Python 3.12 typing import error that local Python 3.14 deferred evaluation had hidden. Honest testing means bounding claims to real evidence and verifying across multi-version runtimes.
+A key engineering lesson came from continuous integration: GitHub Actions CI failed on a Python 3.12 typing import error that local Python 3.14 deferred evaluation had hidden. Honest testing means bounding claims to real evidence, and checking CI on the runtime it will actually run on.
 
 Repository: https://github.com/omawachat07/Traceproof
 
