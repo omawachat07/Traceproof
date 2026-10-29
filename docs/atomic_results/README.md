@@ -30,7 +30,20 @@ Logs exported from the isolated VM must capture genuine Windows Security, System
 
 ---
 
-## 2. File Naming Convention
+## 2. Directory and File Naming Layout
+
+TraceProof expects a **flat directory layout** inside `docs/atomic_results/`. All log exports and `manifest.json` reside directly at the top level of this directory (subfolders per test ID are not used):
+
+```text
+docs/atomic_results/
+├── README.md
+├── manifest.template.json
+├── manifest.json                           # Active execution manifest
+├── atomic_T1110.001-1_2026-11-02T14-00.evtx # Flat log exports
+├── atomic_T1110.003-1_2026-11-02T14-05.json
+├── atomic_T1136.001-1_2026-11-02T14-10.evtx
+└── ...
+```
 
 Exported files must follow this naming convention so automated evaluation scripts can identify the target test:
 ```text
@@ -63,8 +76,15 @@ Before evaluating exported logs, copy `manifest.template.json` to `manifest.json
 
 ## 4. Evaluation Workflow
 
-Once exported logs and `manifest.json` are placed in this directory, evaluate them offline without running any attack commands:
+Once exported logs and `manifest.json` are placed in this flat directory, evaluate them offline without running any attack commands:
 ```powershell
 python scripts/import_atomic_results.py --manifest docs/atomic_results/manifest.json --log-dir docs/atomic_results/
 ```
-The script normalizes the events through TraceProof's collector pipeline, evaluates the 12 detection rules, identifies triggering EventRecordIDs, and writes the formal validation table to `docs/ATOMIC_RESULTS.md`.
+The script normalizes the events through TraceProof's collector pipeline, evaluates the 12 detection rules, and identifies triggering EventRecordIDs.
+
+Validation status is enforced strictly in code:
+- **`validated`**: Reported only when an imported VM log for the matching Atomic test successfully fires that rule.
+- **`unit-tested`**: If an imported log was evaluated but the rule did not fire, status stays `unit-tested`.
+- **`PENDING`**: If no test run or log file was supplied.
+
+The script writes the formal validation table to `docs/ATOMIC_RESULTS.md` without modifying detection rule source files.

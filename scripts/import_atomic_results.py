@@ -360,8 +360,8 @@ def evaluate_atomic_runs(
                 "expected_fire": "YES",
                 "actually_fired": "NO",
                 "triggering_event_record_ids": "None (0 events normalized)",
-                "status": "MISS",
-                "notes": f"File '{export_filename}' contained 0 parseable events.",
+                "status": "unit-tested",
+                "notes": f"File '{export_filename}' contained 0 parseable events; status remains unit-tested.",
             })
             continue
 
@@ -384,7 +384,7 @@ def evaluate_atomic_runs(
                 "expected_fire": "YES",
                 "actually_fired": "YES",
                 "triggering_event_record_ids": rec_id_str,
-                "status": "VALIDATED",
+                "status": "validated",
                 "notes": f"{len(matching_alerts)} alert(s) generated. Telemetry verified from VM.",
             })
         else:
@@ -395,8 +395,8 @@ def evaluate_atomic_runs(
                 "expected_fire": "YES",
                 "actually_fired": "NO",
                 "triggering_event_record_ids": "None",
-                "status": "MISS",
-                "notes": f"Rule did not trigger. Evaluated {len(events)} events; other alerts: {sorted(list(fired_rule_ids)) or 'None'}.",
+                "status": "unit-tested",
+                "notes": f"Rule did not trigger on imported log; status remains unit-tested. Evaluated {len(events)} events; other alerts: {sorted(list(fired_rule_ids)) or 'None'}.",
             })
 
     return results
@@ -418,9 +418,9 @@ def generate_atomic_results_markdown(
     exec_ts = manifest_data.get("execution_timestamp", "UNKNOWN")
     audit_settings = manifest_data.get("audit_policy_settings", {})
 
-    passed = sum(1 for r in eval_results if r["actually_fired"] == "YES")
-    pending = sum(1 for r in eval_results if r["actually_fired"] == "PENDING")
-    missed = sum(1 for r in eval_results if r["actually_fired"] == "NO")
+    passed = sum(1 for r in eval_results if r["status"] == "validated")
+    pending = sum(1 for r in eval_results if r["status"] == "PENDING")
+    unit_tested = sum(1 for r in eval_results if r["status"] == "unit-tested")
 
     lines = [
         "# TraceProof Atomic Red Team Empirical Validation Results",
@@ -434,7 +434,7 @@ def generate_atomic_results_markdown(
         f"**Execution Timestamp**: {exec_ts}  ",
         "",
         "> [!NOTE]",
-        "> **Empirical Validation Guardrail**: Detections are labeled **VALIDATED** only when genuine event telemetry exported from an isolated test VM causes the corresponding rule to trigger. Until test logs are provided, tests remain **PENDING**.",
+        "> **Empirical Validation Guardrail**: Detections are labeled **validated** only when genuine event telemetry exported from an isolated test VM causes the corresponding rule to trigger. When an imported log does not trigger the rule, status remains **unit-tested**. Un-executed tests remain **PENDING**.",
         "",
         "---",
         "",
@@ -442,21 +442,21 @@ def generate_atomic_results_markdown(
         "",
         f"- **Total Rules Monitored**: 12",
         f"- **Rules Validated (Empirical VM Log Evidence)**: {passed}/12",
+        f"- **Rules Remaining Unit-Tested (Missed or Inconclusive)**: {unit_tested}/12",
         f"- **Rules Pending VM Logs**: {pending}/12",
-        f"- **Rules Evaluated with Missed Telemetry**: {missed}/12",
         "",
         "---",
         "",
         "## 2. Validation Results Table",
         "",
-        "| Rule ID | Atomic Test | Expected Fire | Actually Fired | Triggering EventRecordIDs | Notes |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        "| Rule ID | Atomic Test | Status | Expected Fire | Actually Fired | Triggering EventRecordIDs | Notes |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
 
     for r in eval_results:
         rec_ids = r["triggering_event_record_ids"]
         lines.append(
-            f"| `{r['rule_id']}` | `{r['atomic_test']}` | {r['expected_fire']} | **{r['actually_fired']}** | {rec_ids} | {r['notes']} |"
+            f"| `{r['rule_id']}` | `{r['atomic_test']}` | **{r['status']}** | {r['expected_fire']} | **{r['actually_fired']}** | {rec_ids} | {r['notes']} |"
         )
 
     lines.extend([
@@ -476,19 +476,19 @@ def generate_atomic_results_markdown(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="TraceProof Atomic Red Team Log Importer and Detection Evaluator (No Attack Execution)"
+        description="TraceProof Atomic Red Team Log Importer and Detection Evaluator (No Attack Execution). Ingests exported logs and manifest from a flat directory layout."
     )
     parser.add_argument(
         "--manifest",
         type=str,
         default="docs/atomic_results/manifest.json",
-        help="Path to atomic run manifest JSON (default: docs/atomic_results/manifest.json)",
+        help="Path to atomic run manifest JSON (default: docs/atomic_results/manifest.json in flat results directory)",
     )
     parser.add_argument(
         "--log-dir",
         type=str,
         default="docs/atomic_results",
-        help="Path to directory containing exported log files (default: docs/atomic_results)",
+        help="Path to flat directory containing exported log files and manifest (default: docs/atomic_results)",
     )
     parser.add_argument(
         "--output",
@@ -521,8 +521,8 @@ def main():
     # Print summary to terminal
     print("\n[+] Evaluation Summary:")
     for r in results:
-        status_symbol = "[+]" if r["actually_fired"] == "YES" else ("[?]" if r["actually_fired"] == "PENDING" else "[-]")
-        print(f"    {status_symbol} {r['rule_id']} ({r['atomic_test']}): Actually Fired = {r['actually_fired']} | Records: {r['triggering_event_record_ids']}")
+        status_symbol = "[+]" if r["status"] == "validated" else ("[?]" if r["status"] == "PENDING" else "[-]")
+        print(f"    {status_symbol} {r['rule_id']} ({r['atomic_test']}): Status = {r['status']} | Fired = {r['actually_fired']} | Records: {r['triggering_event_record_ids']}")
 
     # Write markdown
     md_content = generate_atomic_results_markdown(manifest_data, results)

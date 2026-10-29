@@ -227,3 +227,34 @@ All results are documented truthfully as **`PENDING`** until an authorized opera
 - **Cleanup Command**: None required.
 - **Expected Telemetry**: Event ID `4688`.
 - **Extracted Fields**: `ParentProcessName`, `NewProcessName`, `CommandLine`.
+
+---
+
+## 4. Telemetry Export & Ingestion Workflow
+
+Following test execution in the isolated VM, export the logs and evaluate them using TraceProof's offline importer:
+
+### 4.1 Flat Directory Layout
+Copy the exported logs and run manifest into `docs/atomic_results/` in a flat structure (no subfolders):
+```text
+docs/atomic_results/
+├── README.md
+├── manifest.template.json
+├── manifest.json                           # Populated manifest
+├── atomic_T1110.001-1_2026-11-02T14-00.evtx # Flat log exports
+├── atomic_T1110.003-1_2026-11-02T14-05.json
+└── ...
+```
+
+### 4.2 Offline Evaluation
+Run the importer from the repository root:
+```powershell
+python scripts/import_atomic_results.py --manifest docs/atomic_results/manifest.json --log-dir docs/atomic_results/
+```
+
+### 4.3 Automated Status Enforcement
+The script enforces rule status labels in code and writes the outcome to `docs/ATOMIC_RESULTS.md`:
+- **`validated`**: Granted only if the imported VM log for the matching Atomic test successfully fires that rule.
+- **`unit-tested`**: If an imported log was evaluated but the rule did not trigger, the status remains `unit-tested`.
+- **`PENDING`**: If no test run or log file was supplied.
+No detection rule code is modified by the importer.
