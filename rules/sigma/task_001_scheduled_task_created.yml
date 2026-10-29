@@ -1,0 +1,35 @@
+title: Scheduled Task Persistence Created
+id: 9a4d8120-1b4e-4f73-9821-65c3e7b89210
+status: stable
+description: Detects scheduled tasks registered with suspicious command-line parameters or executing from temporary directories.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+    TaskContent|contains:
+      - 'powershell'
+      - 'cmd.exe'
+      - 'wscript'
+      - 'cscript'
+      - 'mshta'
+      - 'certutil'
+      - 'rundll32'
+      - 'regsvr32'
+      - '\temp\'
+      - '\appdata\'
+      - '\users\public\'
+      - '-enc'
+      - '-encodedcommand'
+  condition: selection
+falsepositives:
+  - Software installation scripts creating temporary update tasks
+level: high

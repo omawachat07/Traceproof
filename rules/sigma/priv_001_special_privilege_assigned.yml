@@ -1,0 +1,34 @@
+title: High-Risk Privileges Assigned to Account
+id: b41289cf-12e0-4a81-9b24-78326a10df11
+status: stable
+description: Detects assignment of sensitive privileges (such as SeDebugPrivilege or SeLoadDriverPrivilege) to user accounts.
+references:
+  - https://attack.mitre.org/techniques/T1078/002/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.privilege_escalation
+  - attack.t1078.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4672
+    PrivilegeList|contains:
+      - 'SeDebugPrivilege'
+      - 'SeTakeOwnershipPrivilege'
+      - 'SeTcbPrivilege'
+      - 'SeLoadDriverPrivilege'
+      - 'SeBackupPrivilege'
+      - 'SeRestorePrivilege'
+      - 'SeImpersonatePrivilege'
+  filter_system_accounts:
+    SubjectUserName|contains:
+      - 'SYSTEM'
+      - 'LOCAL SERVICE'
+      - 'NETWORK SERVICE'
+  condition: selection and not filter_system_accounts
+falsepositives:
+  - Authorized administrator console logons performing privileged operations
+level: medium

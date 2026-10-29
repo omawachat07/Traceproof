@@ -1,0 +1,10 @@
+// ============================================================================
+// Rule Title: Suspicious Command-Line Execution Indicator
+// Sigma ID:   a8747f5a-37e4-4d89-98c4-cf95587747e1
+// Source:     proc_001_suspicious_cmdline.yml
+// ATT&CK:     attack.execution, attack.t1059.001
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+SecurityEvent
+| where EventID == "4688" and (CommandLine contains "-encodedcommand" or CommandLine contains "-enc " or CommandLine contains "-nop -w hidden" or CommandLine contains "-urlcache" or CommandLine contains "vssadmin delete shadows")

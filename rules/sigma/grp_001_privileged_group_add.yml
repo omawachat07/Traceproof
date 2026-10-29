@@ -1,0 +1,32 @@
+title: User Added to Privileged Group
+id: 7f3b891a-63d1-4cb5-829e-2895fbc10372
+status: stable
+description: Detects member addition to high-privilege local or global security groups (Event 4732 / 4728).
+references:
+  - https://attack.mitre.org/techniques/T1098/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.persistence
+  - attack.t1098
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 4732
+      - 4728
+    TargetUserName|contains:
+      - 'Administrators'
+      - 'Domain Admins'
+      - 'Enterprise Admins'
+      - 'Remote Desktop Users'
+      - 'Backup Operators'
+      - 'Account Operators'
+      - 'Server Operators'
+      - 'DnsAdmins'
+  condition: selection
+falsepositives:
+  - Approved administrative group membership changes
+level: high

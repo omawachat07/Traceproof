@@ -1,0 +1,9 @@
+// ============================================================================
+// Rule Title: User Added to Privileged Group
+// Sigma ID:   7f3b891a-63d1-4cb5-829e-2895fbc10372
+// Source:     grp_001_privileged_group_add.yml
+// ATT&CK:     attack.persistence, attack.t1098
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+(event.code:4732 OR event.code:4728) AND (user.name:*Administrators* OR user.name:*Domain Admins* OR user.name:*Enterprise Admins* OR user.name:*Remote Desktop Users* OR user.name:*Backup Operators* OR user.name:*Account Operators* OR user.name:*Server Operators* OR user.name:*DnsAdmins*)

@@ -1,0 +1,23 @@
+title: Windows Event Log Cleared
+id: 6184a20b-29a3-4ec1-912b-8a5f820c741e
+status: stable
+description: Detects clearing of Windows Security (Event 1102) or System (Event 104) event log channels.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_security:
+    EventID: 1102
+  selection_system:
+    EventID: 104
+  condition: selection_security or selection_system
+falsepositives:
+  - Rare scheduled log rotation maintenance in environments without log forwarding
+level: critical

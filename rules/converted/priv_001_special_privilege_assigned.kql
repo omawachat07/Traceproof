@@ -1,0 +1,10 @@
+// ============================================================================
+// Rule Title: High-Risk Privileges Assigned to Account
+// Sigma ID:   b41289cf-12e0-4a81-9b24-78326a10df11
+// Source:     priv_001_special_privilege_assigned.yml
+// ATT&CK:     attack.privilege_escalation, attack.t1078.002
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+SecurityEvent
+| where EventID == "4672" and (PrivilegeList contains "SeDebugPrivilege" or PrivilegeList contains "SeTakeOwnershipPrivilege" or PrivilegeList contains "SeTcbPrivilege" or PrivilegeList contains "SeLoadDriverPrivilege" or PrivilegeList contains "SeBackupPrivilege" or PrivilegeList contains "SeRestorePrivilege" or PrivilegeList contains "SeImpersonatePrivilege") and not((SubjectUserName contains "SYSTEM" or SubjectUserName contains "LOCAL SERVICE" or SubjectUserName contains "NETWORK SERVICE"))

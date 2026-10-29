@@ -1,0 +1,9 @@
+// ============================================================================
+// Rule Title: Windows Event Log Cleared
+// Sigma ID:   6184a20b-29a3-4ec1-912b-8a5f820c741e
+// Source:     log_001_audit_log_cleared.yml
+// ATT&CK:     attack.defense_evasion, attack.t1070.001
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+index=windows source="WinEventLog:Security" EventCode="1102" EventCode="104"

@@ -1,0 +1,10 @@
+// ============================================================================
+// Rule Title: Suspicious Child Process Spawned from Office or Script Host
+// Sigma ID:   e2b6d7c8-47a1-4328-98e3-f187a2d42189
+// Source:     proc_002_office_spawn_cmd.yml
+// ATT&CK:     attack.execution, attack.t1059
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+SecurityEvent
+| where EventID == "4688" and (ParentProcessName endswith "\winword.exe" or ParentProcessName endswith "\excel.exe" or ParentProcessName endswith "\powerpnt.exe" or ParentProcessName endswith "\outlook.exe" or ParentProcessName endswith "\mshta.exe" or ParentProcessName endswith "\wscript.exe" or ParentProcessName endswith "\cscript.exe") and (NewProcessName endswith "\cmd.exe" or NewProcessName endswith "\powershell.exe" or NewProcessName endswith "\pwsh.exe" or NewProcessName endswith "\certutil.exe" or NewProcessName endswith "\bitsadmin.exe" or NewProcessName endswith "\whoami.exe" or NewProcessName endswith "\net.exe" or NewProcessName endswith "\rundll32.exe" or NewProcessName endswith "\regsvr32.exe")

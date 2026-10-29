@@ -1,0 +1,31 @@
+title: Suspicious Windows Service Installed
+id: d1478201-491c-4b35-8291-729ab430e719
+status: stable
+description: Detects new Windows services installed with image paths executing from suspicious temporary directories or script interpreters.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+    ImagePath|contains:
+      - '\temp\'
+      - '\appdata\'
+      - '\users\public\'
+      - '\perflogs\'
+      - 'powershell'
+      - 'cmd.exe /c'
+      - 'certutil'
+      - 'rundll32'
+      - 'mshta'
+  condition: selection
+falsepositives:
+  - Legitimate custom administrative software updaters
+level: high

@@ -1,0 +1,23 @@
+title: Local User Account Created
+id: c5d8471e-84b2-4d23-95cf-2587ad041982
+status: stable
+description: Detects the creation of local user accounts (Event 4720), excluding machine accounts ending with $.
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  filter_machine_account:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine_account
+falsepositives:
+  - Legitimate local administrator provisioning activities
+level: medium

@@ -1,0 +1,40 @@
+title: Suspicious Child Process Spawned from Office or Script Host
+id: e2b6d7c8-47a1-4328-98e3-f187a2d42189
+status: stable
+description: Detects command shells and living-off-the-land binaries spawned as child processes of Microsoft Office applications or script interpreters.
+references:
+  - https://attack.mitre.org/techniques/T1059/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.execution
+  - attack.t1059
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_parent:
+    EventID: 4688
+    ParentProcessName|endswith:
+      - '\winword.exe'
+      - '\excel.exe'
+      - '\powerpnt.exe'
+      - '\outlook.exe'
+      - '\mshta.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+  selection_child:
+    NewProcessName|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\certutil.exe'
+      - '\bitsadmin.exe'
+      - '\whoami.exe'
+      - '\net.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Rare legitimate third-party Office add-ins invoking helper scripts
+level: high

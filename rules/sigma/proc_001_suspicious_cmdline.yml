@@ -1,0 +1,28 @@
+title: Suspicious Command-Line Execution Indicator
+id: a8747f5a-37e4-4d89-98c4-cf95587747e1
+status: stable
+description: Detects suspicious command-line execution indicators including encoded PowerShell flags, hidden window parameters, and volume shadow copy deletion.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4688
+    CommandLine|contains:
+      - '-encodedcommand'
+      - '-enc '
+      - '-nop -w hidden'
+      - '-urlcache'
+      - 'vssadmin delete shadows'
+  condition: selection
+falsepositives:
+  - Authorized administrative maintenance scripts using base64 encoded parameters
+  - Backup software executing volume shadow copy administrative utilities
+level: high

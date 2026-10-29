@@ -1,0 +1,10 @@
+// ============================================================================
+// Rule Title: Suspicious Windows Service Installed
+// Sigma ID:   d1478201-491c-4b35-8291-729ab430e719
+// Source:     svc_001_service_installed.yml
+// ATT&CK:     attack.persistence, attack.t1543.003
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+Event
+| where EventID == "7045" and (ImagePath contains "\temp\" or ImagePath contains "\appdata\" or ImagePath contains "\users\public\" or ImagePath contains "\perflogs\" or ImagePath contains "powershell" or ImagePath contains "cmd.exe /c" or ImagePath contains "certutil" or ImagePath contains "rundll32" or ImagePath contains "mshta")

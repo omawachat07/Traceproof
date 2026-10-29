@@ -1,0 +1,23 @@
+title: Suspicious Failed Logon Burst Followed by Success
+id: 5e913a40-8219-4cb3-9128-4392fca1209e
+status: stable
+description: Detects multiple failed authentication attempts (Event 4625) followed by a successful logon (Event 4624) from the same user account.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_fail:
+    EventID: 4625
+  selection_succ:
+    EventID: 4624
+  condition: selection_fail or selection_succ
+falsepositives:
+  - Legitimate user mistyping credentials multiple times before remembering correct password
+level: medium

@@ -1,0 +1,10 @@
+// ============================================================================
+// Rule Title: Scheduled Task Persistence Created
+// Sigma ID:   9a4d8120-1b4e-4f73-9821-65c3e7b89210
+// Source:     task_001_scheduled_task_created.yml
+// ATT&CK:     attack.persistence, attack.t1053.005
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+SecurityEvent
+| where EventID == "4698" and (TaskContent contains "powershell" or TaskContent contains "cmd.exe" or TaskContent contains "wscript" or TaskContent contains "cscript" or TaskContent contains "mshta" or TaskContent contains "certutil" or TaskContent contains "rundll32" or TaskContent contains "regsvr32" or TaskContent contains "\temp\" or TaskContent contains "\appdata\" or TaskContent contains "\users\public\" or TaskContent contains "-enc" or TaskContent contains "-encodedcommand")

@@ -1,0 +1,21 @@
+title: Windows Audit Policy Modification
+id: 3c7a9142-8321-4d1e-8794-c71289ae3912
+status: stable
+description: Detects modifications to the Windows system audit policy (Event 4719), which can impair defense visibility.
+references:
+  - https://attack.mitre.org/techniques/T1562/002/
+author: TraceProof Detection Engineering Team
+date: 2026-10-29
+tags:
+  - attack.defense_evasion
+  - attack.t1562.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4719
+  condition: selection
+falsepositives:
+  - Planned enterprise Group Policy Object (GPO) audit policy rollouts
+level: high

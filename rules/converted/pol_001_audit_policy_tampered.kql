@@ -1,0 +1,10 @@
+// ============================================================================
+// Rule Title: Windows Audit Policy Modification
+// Sigma ID:   3c7a9142-8321-4d1e-8794-c71289ae3912
+// Source:     pol_001_audit_policy_tampered.yml
+// ATT&CK:     attack.defense_evasion, attack.t1562.002
+// Generated:  2026-10-29 13:50:34Z
+// ============================================================================
+
+SecurityEvent
+| where EventID == "4719"
