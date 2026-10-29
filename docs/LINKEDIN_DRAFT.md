@@ -11,9 +11,9 @@ This document contains pre-publication post drafts for TraceProof. All claims an
 ```text
 I built TraceProof, an open-source Windows detection engineering and host monitoring platform. It implements 12 detection rules mapped to MITRE ATT&CK, an event normalization engine, and Sigma export for Splunk SPL, Sentinel KQL, and Elastic Query.
 
-To test the logic, I authored a 24-scenario regression dataset (12 malicious, 12 benign) and a 12-scenario held-out evaluation set (6 malicious, 6 benign). Across both benchmarks, raw evaluation counts showed 18/18 true positives, 0 false positives, 0 false negatives, and 18/18 true negatives. TraceProof also includes 283 automated tests verifying database persistence, channel permissions, and session security.
+To test the logic, I authored a 24-scenario regression dataset (12 malicious, 12 benign) and a second set I wrote separately (12 scenarios: 6 malicious, 6 benign). On a 24-scenario regression set I wrote alongside the rules, all 24 scenarios produced the expected result. On a separate 12-scenario set I wrote afterward, all 12 produced the expected result. TraceProof also includes 283 automated tests verifying database persistence, channel permissions, and session security.
 
-However, self-authored scenarios only test code regression—they are not a measure of real-world detection accuracy. Real tradecraft introduces noise and evasions, so Atomic Red Team validation in an isolated Windows VM is currently in progress.
+However, self-authored scenarios only test code regression—they are not a measure of real-world detection reliability. Atomic Red Team validation in an isolated Windows VM is currently in progress.
 
 A key engineering lesson came from continuous integration: GitHub Actions CI failed on a Python 3.12 typing import error that local Python 3.14 deferred evaluation had hidden. Honest testing means bounding claims to real evidence and verifying across multi-version runtimes.
 
