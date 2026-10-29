@@ -3,11 +3,19 @@
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence
 
+from traceproof.detections.audit_log_cleared import AuditLogClearedRule
+from traceproof.detections.audit_policy_tampered import AuditPolicyTamperedRule
 from traceproof.detections.auth_sequence import SuspiciousAuthSequenceRule
 from traceproof.detections.base import BaseDetectionRule
 from traceproof.detections.distributed_auth import DistributedAuthAttemptsRule
 from traceproof.detections.password_spray import PasswordSprayingRule
+from traceproof.detections.privileged_group_addition import PrivilegedGroupAdditionRule
+from traceproof.detections.scheduled_task_created import ScheduledTaskCreatedRule
+from traceproof.detections.service_installed import SuspiciousServiceInstalledRule
+from traceproof.detections.special_privilege_assigned import SpecialPrivilegeAssignedRule
 from traceproof.detections.suspicious_process import SuspiciousProcessExecutionRule
+from traceproof.detections.suspicious_process_spawn import SuspiciousProcessSpawnRule
+from traceproof.detections.user_account_created import UserAccountCreatedRule
 from traceproof.models.alert import Alert
 from traceproof.models.event import SecurityEvent
 from traceproof.storage.repository import EventRepository
@@ -30,6 +38,14 @@ def get_default_rules() -> List[BaseDetectionRule]:
         PasswordSprayingRule(),
         DistributedAuthAttemptsRule(),
         SuspiciousProcessExecutionRule(),
+        UserAccountCreatedRule(),
+        PrivilegedGroupAdditionRule(),
+        ScheduledTaskCreatedRule(),
+        SuspiciousServiceInstalledRule(),
+        AuditLogClearedRule(),
+        AuditPolicyTamperedRule(),
+        SpecialPrivilegeAssignedRule(),
+        SuspiciousProcessSpawnRule(),
     ]
 
 

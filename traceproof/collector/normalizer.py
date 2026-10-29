@@ -343,5 +343,173 @@ def parse_event_xml_element(xml_element: ET.Element) -> Optional[SecurityEvent]:
             raw_event=event_data_dict,
         )
 
+    # 8. Windows Security Log: Event 4720 (User Account Created)
+    if event_id_num == 4720:
+        target_user = event_data_dict.get("TargetUserName") or "unknown"
+        subject_user = event_data_dict.get("SubjectUserName") or os.environ.get("USERNAME", "SYSTEM")
+        target_sid = event_data_dict.get("TargetSid") or ""
+        subject_domain = event_data_dict.get("SubjectDomainName") or ""
+
+        return SecurityEvent(
+            event_id=tp_event_id,
+            timestamp=event_time,
+            event_type="account",
+            action="created",
+            status="success",
+            user=subject_user,
+            source_ip=None,
+            severity="medium",
+            details={
+                "channel": channel,
+                "event_id": 4720,
+                "record_id": record_id,
+                "computer": computer_name,
+                "target_user_name": target_user,
+                "target_sid": target_sid,
+                "subject_user_name": subject_user,
+                "subject_domain_name": subject_domain,
+            },
+            raw_event=event_data_dict,
+        )
+
+    # 9. Windows Security Log: Event 4732 & 4728 (Member Added to Security Group)
+    if event_id_num in (4732, 4728):
+        target_group = event_data_dict.get("TargetUserName") or "unknown"
+        member_name = event_data_dict.get("MemberName") or event_data_dict.get("MemberSid") or "unknown"
+        subject_user = event_data_dict.get("SubjectUserName") or os.environ.get("USERNAME", "SYSTEM")
+
+        return SecurityEvent(
+            event_id=tp_event_id,
+            timestamp=event_time,
+            event_type="group",
+            action="member_added",
+            status="success",
+            user=subject_user,
+            source_ip=None,
+            severity="high",
+            details={
+                "channel": channel,
+                "event_id": event_id_num,
+                "record_id": record_id,
+                "computer": computer_name,
+                "target_group_name": target_group,
+                "group_name": target_group,
+                "member_name": member_name,
+                "member_sid": event_data_dict.get("MemberSid", ""),
+                "subject_user_name": subject_user,
+            },
+            raw_event=event_data_dict,
+        )
+
+    # 10. Windows Security Log: Event 4698 (Scheduled Task Created)
+    if event_id_num == 4698:
+        task_name = event_data_dict.get("TaskName") or "unknown"
+        task_content = event_data_dict.get("TaskContent") or ""
+        subject_user = event_data_dict.get("SubjectUserName") or os.environ.get("USERNAME", "SYSTEM")
+
+        return SecurityEvent(
+            event_id=tp_event_id,
+            timestamp=event_time,
+            event_type="task",
+            action="created",
+            status="success",
+            user=subject_user,
+            source_ip=None,
+            severity="medium",
+            details={
+                "channel": channel,
+                "event_id": 4698,
+                "record_id": record_id,
+                "computer": computer_name,
+                "task_name": task_name,
+                "task_content": task_content,
+                "command_line": task_content,
+                "subject_user_name": subject_user,
+            },
+            raw_event=event_data_dict,
+        )
+
+    # 11. Audit Log Cleared: Event 1102 (Security) & Event 104 (System)
+    if event_id_num in (1102, 104):
+        subject_user = (
+            event_data_dict.get("SubjectUserName")
+            or event_data_dict.get("UserData", {}).get("LogFileCleared", {}).get("SubjectUserName")
+            or os.environ.get("USERNAME", "SYSTEM")
+        )
+
+        return SecurityEvent(
+            event_id=tp_event_id,
+            timestamp=event_time,
+            event_type="audit_log",
+            action="cleared",
+            status="success",
+            user=subject_user,
+            source_ip=None,
+            severity="high",
+            details={
+                "channel": channel,
+                "event_id": event_id_num,
+                "record_id": record_id,
+                "computer": computer_name,
+                "subject_user_name": subject_user,
+                "backup_path": event_data_dict.get("BackupPath", ""),
+            },
+            raw_event=event_data_dict,
+        )
+
+    # 12. Windows Security Log: Event 4719 (System Audit Policy Changed)
+    if event_id_num == 4719:
+        subject_user = event_data_dict.get("SubjectUserName") or os.environ.get("USERNAME", "SYSTEM")
+        cat_id = event_data_dict.get("CategoryId") or ""
+        subcat_id = event_data_dict.get("SubcategoryId") or ""
+        audit_change = event_data_dict.get("AuditPolicyChanges") or ""
+
+        return SecurityEvent(
+            event_id=tp_event_id,
+            timestamp=event_time,
+            event_type="audit_policy",
+            action="modified",
+            status="success",
+            user=subject_user,
+            source_ip=None,
+            severity="high",
+            details={
+                "channel": channel,
+                "event_id": 4719,
+                "record_id": record_id,
+                "computer": computer_name,
+                "subject_user_name": subject_user,
+                "category_id": cat_id,
+                "subcategory_id": subcat_id,
+                "audit_policy_changes": audit_change,
+            },
+            raw_event=event_data_dict,
+        )
+
+    # 13. Windows Security Log: Event 4672 (Special Privileges Assigned)
+    if event_id_num == 4672:
+        subject_user = event_data_dict.get("SubjectUserName") or "unknown"
+        priv_list = event_data_dict.get("PrivilegeList") or ""
+
+        return SecurityEvent(
+            event_id=tp_event_id,
+            timestamp=event_time,
+            event_type="privilege",
+            action="special_logon",
+            status="success",
+            user=subject_user,
+            source_ip=None,
+            severity="medium",
+            details={
+                "channel": channel,
+                "event_id": 4672,
+                "record_id": record_id,
+                "computer": computer_name,
+                "subject_user_name": subject_user,
+                "privilege_list": priv_list,
+            },
+            raw_event=event_data_dict,
+        )
+
     # Unmapped informational/background system events ignored
     return None

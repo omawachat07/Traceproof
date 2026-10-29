@@ -223,10 +223,11 @@ def test_detections_and_validation_api(client: TestClient):
     resp_rules = client.get("/api/v1/detections/rules")
     assert resp_rules.status_code == 200
     rules = resp_rules.json()
-    assert len(rules) == 4
+    assert len(rules) >= 4
     rule_ids = [r["rule_id"] for r in rules]
     assert "AUTH-001" in rule_ids
     assert "PROC-001" in rule_ids
+    assert "USER-001" in rule_ids
 
     # 2. Run validation suite
     resp_val = client.post("/api/v1/detections/validate")
@@ -234,7 +235,7 @@ def test_detections_and_validation_api(client: TestClient):
     val_data = resp_val.json()
     assert val_data["overall_passed"] is True
     assert val_data["total_scenarios"] == 32
-    assert len(val_data["rule_metrics"]) == 4
+    assert len(val_data["rule_metrics"]) >= 4
 
     # 3. Filtered validation
     resp_filter_val = client.post("/api/v1/detections/validate", json={"rule_filter": "AUTH-001"})

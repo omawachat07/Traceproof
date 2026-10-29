@@ -35,9 +35,9 @@ WINDOWS_CHANNELS: List[ChannelSpec] = [
     ChannelSpec(
         channel_name="Security",
         display_name="Windows Security Audit Log",
-        filter_expr="EventID=4624 or EventID=4625 or EventID=4688 or EventID=5156",
-        event_ids=["4624", "4625", "4688", "5156"],
-        description="Audits successful logons (4624), failed logons (4625), process creations (4688), and network connections (5156).",
+        filter_expr="EventID=4624 or EventID=4625 or EventID=4688 or EventID=5156 or EventID=4720 or EventID=4732 or EventID=4728 or EventID=4698 or EventID=1102 or EventID=4719 or EventID=4672",
+        event_ids=["4624", "4625", "4688", "5156", "4720", "4732", "4728", "4698", "1102", "4719", "4672"],
+        description="Audits logons (4624/4625), process creations (4688), network traffic (5156), account creation (4720), group membership (4732/4728), scheduled tasks (4698), log clearing (1102), audit policy change (4719), and special privileges (4672).",
         remediation_guidance=(
             "Access to the Windows Security event log requires membership in the 'Event Log Readers' "
             "local group or administrative privileges. To grant least-privilege read access without running "
@@ -68,9 +68,9 @@ WINDOWS_CHANNELS: List[ChannelSpec] = [
     ChannelSpec(
         channel_name="System",
         display_name="Windows System Log",
-        filter_expr="EventID=7045",
-        event_ids=["7045"],
-        description="Monitors Windows service installations and execution parameters.",
+        filter_expr="EventID=7045 or EventID=104",
+        event_ids=["7045", "104"],
+        description="Monitors Windows service installations (7045) and system log clearing (104).",
         remediation_guidance=None,
         remediation_available=False,
     ),

@@ -51,6 +51,11 @@ class Alert:
     priority: Optional[str] = None
     priority_reason: Optional[str] = None
 
+    @property
+    def details(self) -> Dict[str, Any]:
+        """Convenience alias for observed context window."""
+        return self.observed_time_window or {}
+
     @classmethod
     def create(
         cls,
