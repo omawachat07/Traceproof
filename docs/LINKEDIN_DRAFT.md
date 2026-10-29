@@ -6,14 +6,14 @@ This document contains pre-publication post drafts for TraceProof. All claims an
 
 ## Option A: Pre-Lab Draft (Safe to Post Now)
 
-*Use this draft today. It describes rule implementation, self-authored benchmark boundaries, automated test coverage, and key engineering lessons while clearly noting that Atomic Red Team validation is in progress.*
+*Use this draft today. It describes rule implementation, self-authored benchmark boundaries, automated test coverage, and key engineering lessons while clearly noting that Atomic Red Team validation is planned.*
 
 ```text
-I built TraceProof, an open-source Windows detection engineering and host monitoring platform. It implements 12 detection rules mapped to MITRE ATT&CK, an event normalization engine, and Sigma export for Splunk SPL, Sentinel KQL, and Elastic Query.
+I built TraceProof, an open-source Windows detection engineering and host monitoring platform. It implements 12 detection rules mapped to MITRE ATT&CK, an event normalization engine, and Sigma-to-SPL, KQL, and Elastic query generation.
 
-To test the logic, I authored a 24-scenario regression dataset (12 malicious, 12 benign) and a second set I wrote separately (12 scenarios: 6 malicious, 6 benign). On a 24-scenario regression set I wrote alongside the rules, all 24 scenarios produced the expected result. On a separate 12-scenario set I wrote afterward, all 12 produced the expected result. TraceProof also includes 283 automated tests verifying database persistence, channel permissions, and session security.
+To test the logic, I wrote a 24-scenario regression set alongside the rules, where all 24 scenarios produced the expected result. I then wrote a separate 12-scenario set afterward, and all 12 produced the expected result. TraceProof also includes 283 automated tests covering database persistence, collector permission handling, and authentication.
 
-However, self-authored scenarios only test code regression—they are not a measure of real-world detection reliability. Atomic Red Team validation in an isolated Windows VM is currently in progress.
+However, self-authored scenarios only test code regression—they are not a measure of real-world detection reliability. Atomic Red Team validation in an isolated Windows VM is planned.
 
 A key engineering lesson came from continuous integration: GitHub Actions CI failed on a Python 3.12 typing import error that local Python 3.14 deferred evaluation had hidden. Honest testing means bounding claims to real evidence and verifying across multi-version runtimes.
 
