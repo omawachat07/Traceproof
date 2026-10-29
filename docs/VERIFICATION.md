@@ -229,15 +229,23 @@ When running under a standard Windows operator token without membership in `Even
 
 GitHub Actions CI runs on an elevated `windows-latest` runner and tests the permission denial path using a simulated/mocked channel condition (`tests/test_collector_permissions.py`). As a result, CI execution does not prove live denial on a physical or virtual host. Live access denial must be verified manually using an un-elevated standard Windows account.
 
-### 4.1 Verification Record Template
+### 4.1 Live Host Verification Record
 
-The following record captures live host verification of the un-elevated Security channel denial path:
+The following real record captures live host verification of the un-elevated Security channel denial path on this host:
 
-- **Date**: `[PLACEHOLDER: YYYY-MM-DD]`
-- **Commit Hash**: `[PLACEHOLDER: Git commit hash under test]`
-- **Windows Version**: `[PLACEHOLDER: e.g. Windows 11 Enterprise / Pro Version 23H2 (OS Build 22631.xxxx)]`
+- **Date**: 2026-10-30
+- **Commit Hash**: `b7e0334`
+- **Windows Version**: Microsoft Windows 11 Home Single Language, Version 10.0.26300 (OS Build 26300)
 - **Account Type**: Standard User (un-elevated, non-administrator, not a member of the local `Event Log Readers` group)
-- **Command or UI Path Used**: `[PLACEHOLDER: e.g. python -m traceproof collector probe OR Web UI Settings -> Collector Channel Status]`
-- **Exact Error Text**: `[PLACEHOLDER: Paste exact error text returned by Windows API or wevtutil here]`
-- **What TraceProof Reported**: `[PLACEHOLDER: e.g. Channel status PERMISSION_DENIED; collection proceeded on System and PowerShell; 0 security events written]`
+- **Command or UI Path Used**: `wevtutil qe Security /c:1` and `python -c "from traceproof.collector.windows import WindowsEventCollector; print(WindowsEventCollector().probe_channel('Security'))"`
+- **Exact Error Text**:
+  ```text
+  Access is denied.
+
+  Failed to open event query.
+  Access is denied.
+  ```
+- **What TraceProof Reported**:
+  `PERMISSION_DENIED`: `"Access is denied (requires 'Event Log Readers' group or administrator privileges)."`
+  Background collection proceeded on accessible channels (`System`, `Windows PowerShell`, `Microsoft-Windows-PowerShell/Operational`). An explicit SQL query confirms 0 records written for the denied channel (`SELECT COUNT(*) FROM events WHERE details_json LIKE '%"channel": "Security"%'; == 0`).
 

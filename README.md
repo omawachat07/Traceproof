@@ -62,9 +62,6 @@ flowchart TD
 
 ## 2. Screenshots
 
-> [!NOTE]
-> Screenshots to be added from the running app.
-
 - **Triage Dashboard**:
   ![Triage Dashboard](docs/images/dashboard.png)
 - **Alert and Timeline View**:
