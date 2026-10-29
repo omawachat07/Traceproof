@@ -323,7 +323,7 @@ def test_token_expiration_and_single_use():
 
 
 def test_collection_continues_when_security_channel_denied(permissions_env):
-    """Verify that when the Security channel is denied, collection on accessible channels continues normally."""
+    """Verify that when the Security channel is denied, collection on accessible channels continues normally without fabricating events."""
     repo = permissions_env["repo"]
     collector = WindowsEventCollector()
     cycle_res = collector.poll_cycle(repo)
@@ -338,7 +338,15 @@ def test_collection_continues_when_security_channel_denied(permissions_env):
     ps = next(c for c in status["channels"] if c["channel_name"] == "Windows PowerShell")
 
     assert sec["accessible"] is False
+    assert sec["status"] == "PERMISSION_DENIED"
+    assert sec["events_collected"] == 0
     assert ps["accessible"] is True
+
+    # Verify no fabricated Security events were created in the repository
+    cursor = repo.conn.cursor()
+    cursor.execute("SELECT COUNT(*) FROM events WHERE details_json LIKE '%\"channel\": \"Security\"%';")
+    sec_event_count = cursor.fetchone()[0]
+    assert sec_event_count == 0
 
 
 def test_public_demo_mode_blocks_permission_setup(permissions_env, monkeypatch):
