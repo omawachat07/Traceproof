@@ -69,7 +69,6 @@ def check_database():
         from traceproof.storage.repository import EventRepository
         from traceproof.auth.service import AuthService
         repo = EventRepository(DB_PATH)
-        repo.init_db()
         auth_svc = AuthService(repo)
         status = auth_svc.get_bootstrap_status()
 
@@ -130,16 +129,21 @@ def launch_services():
 
     # Vite frontend
     npm_path = shutil.which("npm") or "npm"
-    frontend_cmd = f"{npm_path} run dev -- --host 127.0.0.1 --port 5173"
+    frontend_cmd = f'"{npm_path}" run dev -- --host 127.0.0.1 --port 5173'
+
+    py_dir = str(Path(sys.executable).parent)
+    dlls_dir = str(Path(sys.executable).parent / "DLLs")
+    backend_env = dict(
+        os.environ,
+        PATH=f"{py_dir};{dlls_dir};" + os.environ.get("PATH", ""),
+        TRACEPROOF_ENV="development",
+        TRACEPROOF_OPERATING_MODE=os.environ.get("TRACEPROOF_OPERATING_MODE", "local_monitoring"),
+    )
 
     backend_proc = subprocess.Popen(
         backend_cmd,
         cwd=PROJECT_ROOT,
-        env=dict(
-            os.environ,
-            TRACEPROOF_ENV="development",
-            TRACEPROOF_OPERATING_MODE=os.environ.get("TRACEPROOF_OPERATING_MODE", "local_monitoring"),
-        ),
+        env=backend_env,
     )
 
     frontend_proc = subprocess.Popen(
@@ -150,9 +154,9 @@ def launch_services():
 
     print("[5/5] Services successfully initialized!")
     print("\n  -------------------------------------------------------------")
-    print("  🚀 TraceProof Web UI : http://127.0.0.1:5173")
-    print("  🔌 REST API Backend  : http://127.0.0.1:8000/api/v1/health")
-    print("  📚 API Documentation : http://127.0.0.1:8000/docs")
+    print("  [>] TraceProof Web UI : http://127.0.0.1:5173")
+    print("  [+] REST API Backend  : http://127.0.0.1:8000/api/v1/health")
+    print("  [*] API Documentation : http://127.0.0.1:8000/docs")
     print("  -------------------------------------------------------------")
     print("  Press Ctrl+C to stop all services cleanly.\n")
 
