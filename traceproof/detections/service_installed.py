@@ -62,7 +62,7 @@ class SuspiciousServiceInstalledRule(BaseDetectionRule):
         "Legitimate software updaters and drivers frequently install services; allowlisting of signed "
         "vendor paths is necessary in enterprise environments."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

@@ -1,5 +1,7 @@
 # TraceProof
 
+TraceProof: 12 Windows detection rules mapped to MITRE ATT&CK, with 276 automated tests and a self-authored regression dataset. Atomic Red Team validation is in progress; results will be published when complete.
+
 TraceProof is a local-first cybersecurity detection engineering and host monitoring platform that ingests Windows Event Log telemetry, normalizes raw event streams into standardized schemas, evaluates modular MITRE ATT&CK-mapped detection rules, and provides an operational triage interface for alert triage, case management, and incident investigation backed by SQLite and FastAPI.
 
 ---
@@ -58,11 +60,12 @@ flowchart TD
 
 ## 2. Detection Engineering & Verification
 
-TraceProof maintains a verified detection rule catalog mapped to the MITRE ATT&CK Enterprise Matrix, with unit tests covering threshold boundaries, synthetic lookalike datasets, and Sigma cross-compilation:
+TraceProof maintains a detection rule catalog mapped to the MITRE ATT&CK Enterprise Matrix, with unit tests covering threshold boundaries, self-authored regression datasets, and Sigma cross-compilation:
 
-- **[Coverage Matrix](docs/COVERAGE_MATRIX.md)**: Full mapping of all 12 detection rules, ATT&CK techniques, unit test files, and known telemetry limitations.
-- **[Evaluation Report](docs/EVALUATION.md)**: Empirical evaluation against 24 labeled scenarios (malicious tradecraft and benign lookalikes) computing TP, FP, FN, TN, Precision, Recall, F1, and FPR.
-- **[Atomic Red Team Runbook](docs/ATOMIC_RUNBOOK.md)**: Laboratory test procedures and cleanup commands for reproducing detections in isolated virtual machines.
+- **[Coverage Matrix](docs/COVERAGE_MATRIX.md)**: Full mapping of all 12 detection rules (status: `unit-tested`, Atomic Red Team validation `PENDING`), ATT&CK techniques, unit test files, and known telemetry limitations.
+- **[Evaluation Report](docs/EVALUATION.md)**: Empirical evaluation against regression scenarios (`tests/datasets/scenarios.json contains 24 self-authored scenarios (12 malicious, 12 benign) written alongside the rules. It is a regression dataset, not a measure of real-world accuracy.`). Raw counts: 12/12 TP, 0 FP, 0 FN, 12/12 TN across 24 scenarios tested.
+- **[Held-Out Evaluation](docs/EVALUATION_HELDOUT.md)**: Evaluation on 12 held-out scenarios (`tests/datasets/heldout_scenarios.json`) written from ATT&CK technique descriptions without reading detection code. Raw counts: 6/6 TP, 0 FP, 0 FN, 6/6 TN across 12 scenarios tested.
+- **[Atomic Red Team Runbook](docs/ATOMIC_RUNBOOK.md)**: Laboratory test procedures and cleanup commands for reproducing detections in isolated virtual machines (validation execution is PENDING for every rule).
 - **[Baseline Verification Report](docs/VERIFICATION.md)**: Codebase audit, exact test execution commands, and Windows Security channel permission probe results.
 - **[Sigma Rule Specifications](rules/sigma/)**: Vendor-neutral Sigma YAML rules and their converted Splunk SPL, Microsoft Sentinel KQL, and Elastic Query syntax in `rules/converted/`.
 
@@ -122,7 +125,7 @@ Open `http://localhost:5173` in a web browser to access the dashboard.
 
 ## 4. Automated Testing & Quality Gates
 
-The complete automated test suite contains 273 tests verifying account security, database persistence, collector channel permissions, detection evaluation, and Sigma export:
+The complete automated test suite contains 276 tests verifying account security, database persistence, collector channel permissions, detection evaluation, and Sigma export:
 
 ```powershell
 # Run full pytest suite

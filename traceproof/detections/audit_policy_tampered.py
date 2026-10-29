@@ -49,7 +49,7 @@ class AuditPolicyTamperedRule(BaseDetectionRule):
     known_limitations = (
         "Legitimate GPO updates can trigger Event 4719 across all domain hosts during planned policy rollouts."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

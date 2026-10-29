@@ -62,7 +62,7 @@ class PrivilegedGroupAdditionRule(BaseDetectionRule):
         "Does not detect privilege escalation achieved through nested group memberships "
         "unless the target group is directly monitored."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

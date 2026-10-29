@@ -55,7 +55,7 @@ class SuspiciousAuthSequenceRule(BaseDetectionRule):
         "Does not detect Kerberos pre-authentication failures (Event 4771); requires NTLM/logon "
         "Event 4625 and 4624. Cannot correlate if IP address is unpopulated (e.g. local console logons)."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

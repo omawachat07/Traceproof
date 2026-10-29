@@ -50,7 +50,7 @@ class AuditLogClearedRule(BaseDetectionRule):
         "Does not capture logs that were cleared prior to enabling log auditing or if an attacker "
         "disables the eventlog service directly via driver tampering."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

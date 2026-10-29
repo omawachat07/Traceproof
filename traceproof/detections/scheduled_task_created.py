@@ -70,7 +70,7 @@ class ScheduledTaskCreatedRule(BaseDetectionRule):
         "Requires Windows Security Audit Policy for 'Audit Other Object Access Events' (Scheduled Tasks) "
         "to be enabled in Group Policy; otherwise Event 4698 is not emitted."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

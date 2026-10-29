@@ -59,7 +59,7 @@ class SuspiciousProcessExecutionRule(BaseDetectionRule):
         "String matching on command-line flags can be bypassed by non-standard flag shorteners, "
         "environment variable concatenation/obfuscation, or execution through unmonitored script engines."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

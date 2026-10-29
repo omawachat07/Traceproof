@@ -51,7 +51,7 @@ class UserAccountCreatedRule(BaseDetectionRule):
         "Does not differentiate between legitimate IT administrative provisioning and unauthorized "
         "account creation without external HR/ticketing system correlation."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

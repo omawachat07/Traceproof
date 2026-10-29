@@ -56,7 +56,7 @@ class PasswordSprayingRule(BaseDetectionRule):
         "Does not detect slow-and-low password sprays spaced beyond 300 seconds or distributed across "
         "multiple rotating IP addresses."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

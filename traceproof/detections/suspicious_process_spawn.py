@@ -75,7 +75,7 @@ class SuspiciousProcessSpawnRule(BaseDetectionRule):
         "Requires Windows Security Event 4688 with process command-line auditing enabled via GPO "
         "(Computer Configuration -> Policies -> Administrative Templates -> System -> Audit Process Creation)."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

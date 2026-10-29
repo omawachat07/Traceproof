@@ -71,7 +71,7 @@ class SpecialPrivilegeAssignedRule(BaseDetectionRule):
         "Legitimate local administrators logging in interactively will generate Event 4672; "
         "requires baseline correlation with approved administrative logon schedules."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,

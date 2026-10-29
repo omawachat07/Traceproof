@@ -34,7 +34,7 @@ def test_rule_metadata_consistency():
         assert len(meta["data_sources"]) > 0
         assert len(meta["fields_read"]) > 0
         assert len(meta["known_limitations"]) > 0
-        assert meta["status"] in ("exists", "validated")
+        assert meta["status"] in ("exists", "unit-tested")
         assert len(meta["required_fields"]) > 0
         assert isinstance(meta["thresholds"], dict)
 

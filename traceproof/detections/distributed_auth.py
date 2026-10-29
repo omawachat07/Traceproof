@@ -57,7 +57,7 @@ class DistributedAuthAttemptsRule(BaseDetectionRule):
         "Does not correlate attacks where attacker rotates user accounts concurrently with IP rotation; "
         "cannot distinguish mobile IP roaming from distributed brute-force without external GeoIP/ASN intelligence."
     )
-    status = "validated"
+    status = "unit-tested"
 
     def __init__(
         self,
