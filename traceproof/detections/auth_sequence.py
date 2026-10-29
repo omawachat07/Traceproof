@@ -34,7 +34,14 @@ class SuspiciousAuthSequenceRule(BaseDetectionRule):
         "technique_id": "T1110.001",
         "technique_name": "Password Guessing",
         "tactic": "Credential Access",
+        "subtechnique": "T1110.001",
     }
+    attack_tactic = "Credential Access"
+    attack_technique = "Password Guessing"
+    attack_subtechnique = "T1110.001"
+    required_event_ids = (4625, 4624)
+    data_sources = ("Windows Security Event Log",)
+    fields_read = ("TargetUserName", "IpAddress", "LogonType", "Status", "SubStatus")
     required_fields = (
         "event_id",
         "timestamp",
@@ -44,6 +51,11 @@ class SuspiciousAuthSequenceRule(BaseDetectionRule):
         "user",
         "source_ip",
     )
+    known_limitations = (
+        "Does not detect Kerberos pre-authentication failures (Event 4771); requires NTLM/logon "
+        "Event 4625 and 4624. Cannot correlate if IP address is unpopulated (e.g. local console logons)."
+    )
+    status = "validated"
 
     def __init__(
         self,

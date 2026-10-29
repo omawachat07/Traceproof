@@ -40,7 +40,14 @@ class SuspiciousProcessExecutionRule(BaseDetectionRule):
         "technique_id": "T1059.001",
         "technique_name": "Command and Scripting Interpreter: PowerShell",
         "tactic": "Execution",
+        "subtechnique": "T1059.001",
     }
+    attack_tactic = "Execution"
+    attack_technique = "Command and Scripting Interpreter"
+    attack_subtechnique = "T1059.001"
+    required_event_ids = (4688, 4104)
+    data_sources = ("Windows Security Event Log", "Microsoft-Windows-PowerShell/Operational")
+    fields_read = ("CommandLine", "ProcessName", "ParentProcessName", "ScriptBlockText")
     required_fields = (
         "event_id",
         "timestamp",
@@ -48,6 +55,11 @@ class SuspiciousProcessExecutionRule(BaseDetectionRule):
         "action",
         "user",
     )
+    known_limitations = (
+        "String matching on command-line flags can be bypassed by non-standard flag shorteners, "
+        "environment variable concatenation/obfuscation, or execution through unmonitored script engines."
+    )
+    status = "validated"
 
     def __init__(
         self,

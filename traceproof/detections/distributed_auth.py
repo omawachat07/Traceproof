@@ -34,9 +34,16 @@ class DistributedAuthAttemptsRule(BaseDetectionRule):
     )
     mitre_attack = {
         "technique_id": "T1110.001",
-        "technique_name": "Password Guessing / Distributed Brute Force",
+        "technique_name": "Password Guessing",
         "tactic": "Credential Access",
+        "subtechnique": "T1110.001",
     }
+    attack_tactic = "Credential Access"
+    attack_technique = "Password Guessing"
+    attack_subtechnique = "T1110.001"
+    required_event_ids = (4625,)
+    data_sources = ("Windows Security Event Log",)
+    fields_read = ("TargetUserName", "IpAddress", "Status")
     required_fields = (
         "event_id",
         "timestamp",
@@ -46,6 +53,11 @@ class DistributedAuthAttemptsRule(BaseDetectionRule):
         "user",
         "source_ip",
     )
+    known_limitations = (
+        "Does not correlate attacks where attacker rotates user accounts concurrently with IP rotation; "
+        "cannot distinguish mobile IP roaming from distributed brute-force without external GeoIP/ASN intelligence."
+    )
+    status = "validated"
 
     def __init__(
         self,

@@ -27,6 +27,14 @@ def test_rule_metadata_consistency():
         assert meta["severity"] in ("low", "medium", "high", "critical")
         assert "technique_id" in meta["mitre_attack"]
         assert "tactic" in meta["mitre_attack"]
+        assert len(meta["attack_tactic"]) > 0
+        assert len(meta["attack_technique"]) > 0
+        assert len(meta["attack_technique_id"]) > 0
+        assert len(meta["required_event_ids"]) > 0
+        assert len(meta["data_sources"]) > 0
+        assert len(meta["fields_read"]) > 0
+        assert len(meta["known_limitations"]) > 0
+        assert meta["status"] in ("exists", "validated")
         assert len(meta["required_fields"]) > 0
         assert isinstance(meta["thresholds"], dict)
 

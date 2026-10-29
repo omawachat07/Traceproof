@@ -35,7 +35,14 @@ class PasswordSprayingRule(BaseDetectionRule):
         "technique_id": "T1110.003",
         "technique_name": "Password Spraying",
         "tactic": "Credential Access",
+        "subtechnique": "T1110.003",
     }
+    attack_tactic = "Credential Access"
+    attack_technique = "Password Spraying"
+    attack_subtechnique = "T1110.003"
+    required_event_ids = (4625,)
+    data_sources = ("Windows Security Event Log",)
+    fields_read = ("TargetUserName", "IpAddress", "Status", "SubStatus")
     required_fields = (
         "event_id",
         "timestamp",
@@ -45,6 +52,11 @@ class PasswordSprayingRule(BaseDetectionRule):
         "user",
         "source_ip",
     )
+    known_limitations = (
+        "Does not detect slow-and-low password sprays spaced beyond 300 seconds or distributed across "
+        "multiple rotating IP addresses."
+    )
+    status = "validated"
 
     def __init__(
         self,
