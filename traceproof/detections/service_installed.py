@@ -98,9 +98,10 @@ class SuspiciousServiceInstalledRule(BaseDetectionRule):
             if not is_service_event:
                 continue
 
+            raw_ev = event.raw_event or {}
             image_path = (
                 event.details.get("command_line")
-                or event.raw_event.get("ImagePath")
+                or raw_ev.get("ImagePath")
                 or ""
             ).lower()
 
@@ -109,12 +110,13 @@ class SuspiciousServiceInstalledRule(BaseDetectionRule):
 
         if len(matching_events) >= self.min_threshold:
             for ev in matching_events:
+                raw_ev = ev.raw_event or {}
                 svc_name = (
                     ev.details.get("service_name")
-                    or ev.raw_event.get("ServiceName")
+                    or raw_ev.get("ServiceName")
                     or "unknown_service"
                 )
-                img = ev.details.get("command_line") or ev.raw_event.get("ImagePath") or "unknown"
+                img = ev.details.get("command_line") or raw_ev.get("ImagePath") or "unknown"
                 observed = {
                     "service_name": svc_name,
                     "image_path": img,

@@ -106,15 +106,16 @@ class ScheduledTaskCreatedRule(BaseDetectionRule):
             if not is_task_event:
                 continue
 
+            raw_ev = event.raw_event or {}
             content = (
                 event.details.get("task_content")
                 or event.details.get("command_line")
-                or event.raw_event.get("TaskContent")
+                or raw_ev.get("TaskContent")
                 or ""
             ).lower()
             task_name = (
                 event.details.get("task_name")
-                or event.raw_event.get("TaskName")
+                or raw_ev.get("TaskName")
                 or ""
             ).lower()
 
@@ -125,7 +126,8 @@ class ScheduledTaskCreatedRule(BaseDetectionRule):
 
         if len(matching_events) >= self.min_threshold:
             for ev in matching_events:
-                t_name = ev.details.get("task_name") or ev.raw_event.get("TaskName") or "unnamed_task"
+                raw_ev = ev.raw_event or {}
+                t_name = ev.details.get("task_name") or raw_ev.get("TaskName") or "unnamed_task"
                 actor = ev.details.get("subject_user_name") or ev.user or "unknown"
                 observed = {
                     "task_name": t_name,

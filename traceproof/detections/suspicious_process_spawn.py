@@ -118,15 +118,16 @@ class SuspiciousProcessSpawnRule(BaseDetectionRule):
             if not is_proc_event:
                 continue
 
+            raw_ev = event.raw_event or {}
             parent_proc = (
                 event.details.get("parent_process_name")
-                or event.raw_event.get("ParentProcessName")
+                or raw_ev.get("ParentProcessName")
                 or ""
             ).lower()
 
             child_proc = (
                 event.details.get("process_name")
-                or event.raw_event.get("NewProcessName")
+                or raw_ev.get("NewProcessName")
                 or ""
             ).lower()
 

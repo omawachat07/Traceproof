@@ -88,10 +88,10 @@ class SuspiciousAuthSequenceRule(BaseDetectionRule):
         for ev in events:
             if not isinstance(ev, SecurityEvent):
                 continue
-            # Must be an authentication login event with non-empty user and IP
+            # Must be an authentication login/logon event with non-empty user and IP
             if (
                 ev.event_type == "authentication"
-                and ev.action == "login"
+                and ev.action in ("login", "logon")
                 and ev.status in ("failure", "success")
                 and ev.user
                 and ev.user.strip()

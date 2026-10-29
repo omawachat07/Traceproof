@@ -1,0 +1,260 @@
+[
+  {
+    "scenario_id": "SCN-AUTH-001-MAL",
+    "name": "Brute Force Authentication Burst Followed by Successful Login",
+    "label": "malicious",
+    "target_rule": "AUTH-001",
+    "expected_rule_ids": ["AUTH-001"],
+    "events": [
+      {"event_id": "bf-1", "timestamp": "2026-10-29T10:00:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "target_user", "source_ip": "203.0.113.5", "details": {"event_id": 4625}},
+      {"event_id": "bf-2", "timestamp": "2026-10-29T10:00:05Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "target_user", "source_ip": "203.0.113.5", "details": {"event_id": 4625}},
+      {"event_id": "bf-3", "timestamp": "2026-10-29T10:00:10Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "target_user", "source_ip": "203.0.113.5", "details": {"event_id": 4625}},
+      {"event_id": "bf-4", "timestamp": "2026-10-29T10:00:15Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "target_user", "source_ip": "203.0.113.5", "details": {"event_id": 4625}},
+      {"event_id": "bf-5", "timestamp": "2026-10-29T10:00:20Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "target_user", "source_ip": "203.0.113.5", "details": {"event_id": 4625}},
+      {"event_id": "bf-6", "timestamp": "2026-10-29T10:01:00Z", "event_type": "authentication", "action": "logon", "status": "success", "user": "target_user", "source_ip": "203.0.113.5", "details": {"event_id": 4624}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-AUTH-001-BEN",
+    "name": "Benign Occasional Password Mistype Followed by Login",
+    "label": "benign",
+    "target_rule": "AUTH-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "bf-ben-1", "timestamp": "2026-10-29T10:00:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "employee_alice", "source_ip": "192.168.1.50", "details": {"event_id": 4625}},
+      {"event_id": "bf-ben-2", "timestamp": "2026-10-29T10:00:15Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "employee_alice", "source_ip": "192.168.1.50", "details": {"event_id": 4625}},
+      {"event_id": "bf-ben-3", "timestamp": "2026-10-29T10:00:30Z", "event_type": "authentication", "action": "logon", "status": "success", "user": "employee_alice", "source_ip": "192.168.1.50", "details": {"event_id": 4624}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-AUTH-002-MAL",
+    "name": "Horizontal Password Spray Against 6 Accounts from Single IP",
+    "label": "malicious",
+    "target_rule": "AUTH-002",
+    "expected_rule_ids": ["AUTH-002"],
+    "events": [
+      {"event_id": "spray-1", "timestamp": "2026-10-29T11:00:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "user_a", "source_ip": "198.51.100.22", "details": {"event_id": 4625}},
+      {"event_id": "spray-2", "timestamp": "2026-10-29T11:00:30Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "user_b", "source_ip": "198.51.100.22", "details": {"event_id": 4625}},
+      {"event_id": "spray-3", "timestamp": "2026-10-29T11:01:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "user_c", "source_ip": "198.51.100.22", "details": {"event_id": 4625}},
+      {"event_id": "spray-4", "timestamp": "2026-10-29T11:01:30Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "user_d", "source_ip": "198.51.100.22", "details": {"event_id": 4625}},
+      {"event_id": "spray-5", "timestamp": "2026-10-29T11:02:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "user_e", "source_ip": "198.51.100.22", "details": {"event_id": 4625}},
+      {"event_id": "spray-6", "timestamp": "2026-10-29T11:02:30Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "user_f", "source_ip": "198.51.100.22", "details": {"event_id": 4625}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-AUTH-002-BEN",
+    "name": "Benign Automation Querying 2 Shared Service Accounts",
+    "label": "benign",
+    "target_rule": "AUTH-002",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "spray-ben-1", "timestamp": "2026-10-29T11:00:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "svc_backup", "source_ip": "10.0.0.15", "details": {"event_id": 4625}},
+      {"event_id": "spray-ben-2", "timestamp": "2026-10-29T11:00:30Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "svc_reports", "source_ip": "10.0.0.15", "details": {"event_id": 4625}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-AUTH-003-MAL",
+    "name": "Distributed Brute Force from 4 Distinct IP Addresses",
+    "label": "malicious",
+    "target_rule": "AUTH-003",
+    "expected_rule_ids": ["AUTH-003"],
+    "events": [
+      {"event_id": "dist-1", "timestamp": "2026-10-29T12:00:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "exec_ceo", "source_ip": "185.220.101.1", "details": {"event_id": 4625}},
+      {"event_id": "dist-2", "timestamp": "2026-10-29T12:00:15Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "exec_ceo", "source_ip": "185.220.101.2", "details": {"event_id": 4625}},
+      {"event_id": "dist-3", "timestamp": "2026-10-29T12:00:30Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "exec_ceo", "source_ip": "185.220.101.3", "details": {"event_id": 4625}},
+      {"event_id": "dist-4", "timestamp": "2026-10-29T12:00:45Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "exec_ceo", "source_ip": "185.220.101.4", "details": {"event_id": 4625}},
+      {"event_id": "dist-5", "timestamp": "2026-10-29T12:01:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "exec_ceo", "source_ip": "185.220.101.1", "details": {"event_id": 4625}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-AUTH-003-BEN",
+    "name": "Benign Roaming Mobile Device Failures Across 2 Towers",
+    "label": "benign",
+    "target_rule": "AUTH-003",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "dist-ben-1", "timestamp": "2026-10-29T12:00:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "traveler_dan", "source_ip": "172.56.21.1", "details": {"event_id": 4625}},
+      {"event_id": "dist-ben-2", "timestamp": "2026-10-29T12:01:00Z", "event_type": "authentication", "action": "logon", "status": "failure", "user": "traveler_dan", "source_ip": "172.56.21.2", "details": {"event_id": 4625}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-PROC-001-MAL",
+    "name": "PowerShell Execution with Obfuscated Base64 Encoded Flag",
+    "label": "malicious",
+    "target_rule": "PROC-001",
+    "expected_rule_ids": ["PROC-001"],
+    "events": [
+      {"event_id": "proc-mal-1", "timestamp": "2026-10-29T13:00:00Z", "event_type": "process", "action": "spawn", "status": "success", "user": "victim_dev", "source_ip": "127.0.0.1", "details": {"event_id": 4688, "process_name": "powershell.exe", "command_line": "powershell.exe -NoP -w hidden -enc JABzID0A"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-PROC-001-BEN",
+    "name": "Benign Developer PowerShell Script Invocation",
+    "label": "benign",
+    "target_rule": "PROC-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "proc-ben-1", "timestamp": "2026-10-29T13:00:00Z", "event_type": "process", "action": "spawn", "status": "success", "user": "developer_sam", "source_ip": "127.0.0.1", "details": {"event_id": 4688, "process_name": "powershell.exe", "command_line": "powershell.exe -ExecutionPolicy Bypass -File .\\build_project.ps1"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-USER-001-MAL",
+    "name": "Adversary Creates Local Backdoor Account",
+    "label": "malicious",
+    "target_rule": "USER-001",
+    "expected_rule_ids": ["USER-001"],
+    "events": [
+      {"event_id": "user-mal-1", "timestamp": "2026-10-29T14:00:00Z", "event_type": "account", "action": "created", "status": "success", "user": "compromised_admin", "source_ip": "127.0.0.1", "details": {"event_id": 4720, "target_user_name": "ghost_admin", "subject_user_name": "compromised_admin"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-USER-001-BEN",
+    "name": "Domain Controller Provisioning Machine Account",
+    "label": "benign",
+    "target_rule": "USER-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "user-ben-1", "timestamp": "2026-10-29T14:00:00Z", "event_type": "account", "action": "created", "status": "success", "user": "SYSTEM", "source_ip": "127.0.0.1", "details": {"event_id": 4720, "target_user_name": "DESKTOP-FIN01$", "subject_user_name": "SYSTEM"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-GRP-001-MAL",
+    "name": "Attacker Adds Account to Local Administrators Group",
+    "label": "malicious",
+    "target_rule": "GRP-001",
+    "expected_rule_ids": ["GRP-001"],
+    "events": [
+      {"event_id": "grp-mal-1", "timestamp": "2026-10-29T14:30:00Z", "event_type": "group", "action": "member_added", "status": "success", "user": "rogue_user", "source_ip": "127.0.0.1", "details": {"event_id": 4732, "target_group_name": "Administrators", "member_name": "backdoor_operator", "subject_user_name": "rogue_user"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-GRP-001-BEN",
+    "name": "IT Helpdesk Adds User to Non-Privileged Team Group",
+    "label": "benign",
+    "target_rule": "GRP-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "grp-ben-1", "timestamp": "2026-10-29T14:30:00Z", "event_type": "group", "action": "member_added", "status": "success", "user": "helpdesk_bob", "source_ip": "127.0.0.1", "details": {"event_id": 4732, "target_group_name": "Marketing-Staff-Group", "member_name": "new_hire_claire", "subject_user_name": "helpdesk_bob"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-TASK-001-MAL",
+    "name": "Scheduled Task Created Invoking Encoded PowerShell Payload",
+    "label": "malicious",
+    "target_rule": "TASK-001",
+    "expected_rule_ids": ["TASK-001"],
+    "events": [
+      {"event_id": "task-mal-1", "timestamp": "2026-10-29T15:00:00Z", "event_type": "task", "action": "created", "status": "success", "user": "intruder", "source_ip": "127.0.0.1", "details": {"event_id": 4698, "task_name": "\\SecurityAuditCheck", "task_content": "<Exec><Command>powershell.exe</Command><Arguments>-encodedcommand dGVzdA==</Arguments></Exec>", "subject_user_name": "intruder"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-TASK-001-BEN",
+    "name": "Windows Maintenance Hourly Defragmentation Task Created",
+    "label": "benign",
+    "target_rule": "TASK-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "task-ben-1", "timestamp": "2026-10-29T15:00:00Z", "event_type": "task", "action": "created", "status": "success", "user": "SYSTEM", "source_ip": "127.0.0.1", "details": {"event_id": 4698, "task_name": "\\Microsoft\\Windows\\Defrag\\ScheduledDefrag", "task_content": "<Exec><Command>C:\\Windows\\system32\\defrag.exe</Command><Arguments>-c</Arguments></Exec>", "subject_user_name": "SYSTEM"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-SVC-001-MAL",
+    "name": "Persistence via Malicious Windows Service from Temp Path",
+    "label": "malicious",
+    "target_rule": "SVC-001",
+    "expected_rule_ids": ["SVC-001"],
+    "events": [
+      {"event_id": "svc-mal-1", "timestamp": "2026-10-29T15:30:00Z", "event_type": "process", "action": "service_installed", "status": "success", "user": "SYSTEM", "source_ip": "127.0.0.1", "details": {"event_id": 7045, "service_name": "SystemMonitorDaemon", "command_line": "C:\\Windows\\Temp\\svc_agent.exe", "service_type": "user_mode", "start_type": "auto"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-SVC-001-BEN",
+    "name": "Patch Tuesday Legitimate Windows Component Service Install",
+    "label": "benign",
+    "target_rule": "SVC-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "svc-ben-1", "timestamp": "2026-10-29T15:30:00Z", "event_type": "process", "action": "service_installed", "status": "success", "user": "SYSTEM", "source_ip": "127.0.0.1", "details": {"event_id": 7045, "service_name": "TrustedInstaller", "command_line": "C:\\Windows\\servicing\\TrustedInstaller.exe", "service_type": "kernel", "start_type": "demand"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-LOG-001-MAL",
+    "name": "Adversary Clears Security Event Log to Cover Tracks",
+    "label": "malicious",
+    "target_rule": "LOG-001",
+    "expected_rule_ids": ["LOG-001"],
+    "events": [
+      {"event_id": "log-mal-1", "timestamp": "2026-10-29T16:00:00Z", "event_type": "audit_log", "action": "cleared", "status": "success", "user": "attacker", "source_ip": "127.0.0.1", "details": {"event_id": 1102, "channel": "Security", "subject_user_name": "attacker"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-LOG-001-BEN",
+    "name": "Standard Security Logon Audit Event Without Log Clearing",
+    "label": "benign",
+    "target_rule": "LOG-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "log-ben-1", "timestamp": "2026-10-29T16:00:00Z", "event_type": "authentication", "action": "logon", "status": "success", "user": "auditor_tim", "source_ip": "192.168.1.15", "details": {"event_id": 4624}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-POL-001-MAL",
+    "name": "Security Audit Policy Modified to Impair Defenses",
+    "label": "malicious",
+    "target_rule": "POL-001",
+    "expected_rule_ids": ["POL-001"],
+    "events": [
+      {"event_id": "pol-mal-1", "timestamp": "2026-10-29T16:30:00Z", "event_type": "audit_policy", "action": "modified", "status": "success", "user": "lateral_actor", "source_ip": "127.0.0.1", "details": {"event_id": 4719, "subject_user_name": "lateral_actor", "audit_policy_changes": "%%8448 Success removed"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-POL-001-BEN",
+    "name": "Routine Network Outbound Traffic Connection Logged",
+    "label": "benign",
+    "target_rule": "POL-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "pol-ben-1", "timestamp": "2026-10-29T16:30:00Z", "event_type": "network", "action": "connection", "status": "success", "user": "SYSTEM", "source_ip": "10.0.0.5", "details": {"event_id": 5156, "process_name": "C:\\Windows\\System32\\svchost.exe"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-PRIV-001-MAL",
+    "name": "Interactive User Logon Granted SeDebugPrivilege",
+    "label": "malicious",
+    "target_rule": "PRIV-001",
+    "expected_rule_ids": ["PRIV-001"],
+    "events": [
+      {"event_id": "priv-mal-1", "timestamp": "2026-10-29T17:00:00Z", "event_type": "privilege", "action": "special_logon", "status": "success", "user": "compromised_intern", "source_ip": "127.0.0.1", "details": {"event_id": 4672, "subject_user_name": "compromised_intern", "privilege_list": "SeDebugPrivilege\nSeChangeNotifyPrivilege"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-PRIV-001-BEN",
+    "name": "Local SYSTEM Service Logon Assigned Background Privileges",
+    "label": "benign",
+    "target_rule": "PRIV-001",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "priv-ben-1", "timestamp": "2026-10-29T17:00:00Z", "event_type": "privilege", "action": "special_logon", "status": "success", "user": "SYSTEM", "source_ip": "127.0.0.1", "details": {"event_id": 4672, "subject_user_name": "SYSTEM", "privilege_list": "SeDebugPrivilege\nSeTcbPrivilege\nSeAssignPrimaryTokenPrivilege"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-PROC-002-MAL",
+    "name": "Word Document Macro Spawning Interactive Command Prompt",
+    "label": "malicious",
+    "target_rule": "PROC-002",
+    "expected_rule_ids": ["PROC-002"],
+    "events": [
+      {"event_id": "proc2-mal-1", "timestamp": "2026-10-29T17:30:00Z", "event_type": "process", "action": "spawn", "status": "success", "user": "phished_user", "source_ip": "127.0.0.1", "details": {"event_id": 4688, "parent_process_name": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE", "process_name": "C:\\Windows\\System32\\cmd.exe", "command_line": "cmd.exe /c powershell -w hidden -c (whoami)"}}
+    ]
+  },
+  {
+    "scenario_id": "SCN-PROC-002-BEN",
+    "name": "Legitimate User Launches Browser from Windows Explorer",
+    "label": "benign",
+    "target_rule": "PROC-002",
+    "expected_rule_ids": [],
+    "events": [
+      {"event_id": "proc2-ben-1", "timestamp": "2026-10-29T17:30:00Z", "event_type": "process", "action": "spawn", "status": "success", "user": "engineer_eva", "source_ip": "127.0.0.1", "details": {"event_id": 4688, "parent_process_name": "C:\\Windows\\explorer.exe", "process_name": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "command_line": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\""}}
+    ]
+  }
+]

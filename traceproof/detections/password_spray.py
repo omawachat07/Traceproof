@@ -88,7 +88,7 @@ class PasswordSprayingRule(BaseDetectionRule):
                 continue
             if (
                 ev.event_type == "authentication"
-                and ev.action == "login"
+                and ev.action in ("login", "logon")
                 and ev.status == "failure"
                 and ev.user
                 and ev.user.strip()

@@ -86,9 +86,10 @@ class UserAccountCreatedRule(BaseDetectionRule):
             if not (is_4720 or is_account_created):
                 continue
 
+            raw_ev = event.raw_event or {}
             target_user = (
                 event.details.get("target_user_name")
-                or event.raw_event.get("TargetUserName")
+                or raw_ev.get("TargetUserName")
                 or ""
             )
 
@@ -100,9 +101,10 @@ class UserAccountCreatedRule(BaseDetectionRule):
 
         if len(matching_events) >= self.min_accounts_threshold:
             for ev in matching_events:
+                raw_ev = ev.raw_event or {}
                 target_user = (
                     ev.details.get("target_user_name")
-                    or ev.raw_event.get("TargetUserName")
+                    or raw_ev.get("TargetUserName")
                     or "unknown"
                 )
                 actor = ev.details.get("subject_user_name") or ev.user or "unknown"

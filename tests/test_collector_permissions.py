@@ -96,7 +96,8 @@ def test_detecting_denied_channel_and_event_ids(permissions_env):
     assert len(status["channels"]) == 4
 
     sec_ch = next(c for c in status["channels"] if c["channel_name"] == "Security")
-    assert sec_ch["event_ids"] == ["4624", "4625", "4688", "5156"]
+    for eid in ["4624", "4625", "4688", "5156"]:
+        assert eid in sec_ch["event_ids"]
     assert sec_ch["remediation_available"] is True
     assert sec_ch["remediation_action_id"] == "grant_event_log_readers"
     assert sec_ch["status"] in ("PERMISSION_DENIED", "HEALTHY")

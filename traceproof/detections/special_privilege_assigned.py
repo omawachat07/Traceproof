@@ -124,9 +124,10 @@ class SpecialPrivilegeAssignedRule(BaseDetectionRule):
             if any(svc in actor for svc in self.ignored_accounts):
                 continue
 
+            raw_ev = event.raw_event or {}
             priv_list = (
                 event.details.get("privilege_list")
-                or event.raw_event.get("PrivilegeList")
+                or raw_ev.get("PrivilegeList")
                 or ""
             ).lower()
 
@@ -135,8 +136,9 @@ class SpecialPrivilegeAssignedRule(BaseDetectionRule):
 
         if len(matching_events) >= self.min_threshold:
             for ev in matching_events:
+                raw_ev = ev.raw_event or {}
                 actor = ev.details.get("subject_user_name") or ev.user or "unknown"
-                priv_list = ev.details.get("privilege_list") or ev.raw_event.get("PrivilegeList") or ""
+                priv_list = ev.details.get("privilege_list") or raw_ev.get("PrivilegeList") or ""
                 observed = {
                     "user": actor,
                     "privileges": priv_list,

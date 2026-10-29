@@ -98,10 +98,11 @@ class PrivilegedGroupAdditionRule(BaseDetectionRule):
             if not is_group_event:
                 continue
 
+            raw_ev = event.raw_event or {}
             group_name = (
                 event.details.get("target_group_name")
                 or event.details.get("group_name")
-                or event.raw_event.get("TargetUserName")
+                or raw_ev.get("TargetUserName")
                 or ""
             ).lower().strip()
 
@@ -111,16 +112,17 @@ class PrivilegedGroupAdditionRule(BaseDetectionRule):
 
         if len(matching_events) >= self.min_threshold:
             for ev in matching_events:
+                raw_ev = ev.raw_event or {}
                 grp = (
                     ev.details.get("target_group_name")
                     or ev.details.get("group_name")
-                    or ev.raw_event.get("TargetUserName")
+                    or raw_ev.get("TargetUserName")
                     or "privileged group"
                 )
                 member = (
                     ev.details.get("member_name")
                     or ev.details.get("member_sid")
-                    or ev.raw_event.get("MemberName")
+                    or raw_ev.get("MemberName")
                     or "unknown"
                 )
                 actor = ev.details.get("subject_user_name") or ev.user or "unknown"
