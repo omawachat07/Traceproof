@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary
 
-This report establishes the findings of a comprehensive pre-release testing and bug-fixing pass for TraceProof prior to repository preparation. Testing covered the complete application stack:
+This report establishes the findings of a comprehensive pre-release testing and bug-fixing pass for TraceProof prior to repository preparation. Testing covered the application stack:
 
 - FastAPI backend and Vite frontend daemons.
 - SQLite database integrity, referential foreign-key validity, and cold-restart survivability.
@@ -56,7 +56,7 @@ During the pre-release diagnostic pass across launchers and lifecycle scripts, o
 - **Symptoms**: When launching via `start_traceproof.py`, Step `[3/5]` calls `collector.check_channels()`. Because `WindowsEventCollector` only implemented `probe_channel(channel_name: str)`, an `AttributeError` was caught and logged as a warning (`Windows collector diagnostic skipped: 'WindowsEventCollector' object has no attribute 'check_channels'`), preventing the startup script from displaying the channel health matrix.
 - **Root Cause**: The method `check_channels` was referenced in `start_traceproof.py` but had not been exposed on the `WindowsEventCollector` class.
 - **Fix**: Implemented `check_channels(self) -> Dict[str, Dict[str, Any]]` on `WindowsEventCollector` in `traceproof/collector/windows.py`. The method iterates over `WINDOWS_CHANNELS`, probes each channel via native `wevtutil`, caches the probe result in `self._channel_health`, and returns the dictionary mapping channel names to diagnostic status objects.
-- **Verification**: Verified via direct script invocation and launcher diagnostic. All 4 channels are now accurately evaluated on launcher startup.
+- **Verification**: Verified via direct script invocation and launcher diagnostic. All 4 channels are evaluated on launcher startup.
 
 ---
 
@@ -64,7 +64,7 @@ During the pre-release diagnostic pass across launchers and lifecycle scripts, o
 
 | Test Suite / Inspection Category | Target Scope | Passed | Failed | Status |
 | :--- | :--- | :---: | :---: | :---: |
-| **Complete Backend Test Suite** | All 19 test modules in `tests/` | **215** | 0 | **PASS** |
+| **Backend Test Suite** | All 19 test modules in `tests/` | **215** | 0 | **PASS** |
 | **Authentication & RBAC** | `tests/test_account_system.py` | 15 | 0 | **PASS** |
 | **Security Audit Controls** | `tests/test_security_audit.py` | 11 | 0 | **PASS** |
 | **Local Windows Event Collector** | `tests/test_local_collector.py` | 9 | 0 | **PASS** |
@@ -130,7 +130,7 @@ To empirically verify the live monitoring pipeline without synthetic mock inject
 7. **Frontend Activity Chart**:
    - `GET /api/v1/collector/activity` returned bucket `2026-10-26T18:48:00Z` reflecting the newly ingested event count in the activity timeline.
 
-### 5.5 Data Integrity and Provenance
+### 5.5 Data Integrity and Audit Trail
 - **Timestamp Demarcation**:
   - `event.timestamp`: Genuine host emission time from Windows XML `TimeCreated SystemTime`.
   - `event.ingested_at`: UTC server time when inserted into SQLite.
@@ -164,7 +164,7 @@ To empirically verify the live monitoring pipeline without synthetic mock inject
 | **Session Handling** | HttpOnly cookie, CSRF resistance, session revocation on logout | **PASS** |
 | **Authorization / RBAC** | Anonymous users restricted to demo mode; private cases return 404 | **PASS** |
 | **Windows Ingestion** | Local Windows Event collector reads PowerShell and System channels | **PASS** |
-| **Security Log Perms** | Security log permissions accurately diagnosed as `PERMISSION_DENIED` | **PASS** |
+| **Security Log Perms** | Security log permissions diagnosed as `PERMISSION_DENIED` | **PASS** |
 | **Live Event Trace** | Harmless PowerShell event verified across all 7 pipeline stages | **PASS** |
 | **Data Integrity** | Event time vs. ingestion time separated; no fake source IPs | **PASS** |
 | **Deduplication** | Watermarks advance; duplicate events and duplicate alerts prevented | **PASS** |

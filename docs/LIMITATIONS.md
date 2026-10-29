@@ -8,7 +8,7 @@ This document summarizes the core architectural boundaries, evaluation constrain
 
 - All 12 detection rules currently hold the status of **unit-tested**, not validated.
 - Full technique details and rule mappings are documented in [docs/COVERAGE_MATRIX.md](COVERAGE_MATRIX.md).
-- A rule receives the **validated** label only when genuine event telemetry exported from an isolated test VM causes the rule to trigger.
+- Rules do not receive validation status until genuine event telemetry exported from an isolated test VM causes the rule to trigger.
 - Live Atomic Red Team validation is currently marked **PENDING** for every rule until isolated lab executions are recorded.
 
 ---

@@ -83,7 +83,7 @@ python scripts/import_atomic_results.py --manifest docs/atomic_results/manifest.
 The script normalizes the events through TraceProof's collector pipeline, evaluates the 12 detection rules, and identifies triggering EventRecordIDs.
 
 Validation status is enforced strictly in code:
-- **`validated`**: Reported only when an imported VM log for the matching Atomic test successfully fires that rule.
+- **Validation status**: Reported only when an imported VM log for the matching Atomic test successfully fires that rule.
 - **`unit-tested`**: If an imported log was evaluated but the rule did not fire, status stays `unit-tested`.
 - **`PENDING`**: If no test run or log file was supplied.
 

@@ -3,7 +3,7 @@
 **Status**: Verified & Enforced  
 **Scope**: SOC Operations, Detection Engineering, and Incident Investigation Platform  
 **Target Environment**: Laboratory & Public Demonstration Platform  
-**Milestone**: Milestone 9 Backend Security Baseline Completed  
+**Milestone**: Milestone 9 Backend Security Baseline Finished  
 
 ---
 
@@ -26,7 +26,7 @@ TraceProof is engineered with strict architectural separation between **Public D
 [ Authorized Operator ]
         │  (Authorization: Bearer <token>  OR  X-API-Key: <key>)
         ▼
-   [ Validated Operational RBAC Layer ]
+   [ Enforced Operational RBAC Layer ]
         │
         ├─► Analyst: Triage Alerts, Create/View Private Cases, Append Investigation Notes, Simulate Playbooks
         └─► Admin  : Telemetry Source Registration, Protected System Configurations
@@ -90,7 +90,7 @@ TraceProof is engineered with strict architectural separation between **Public D
 | **TP-SEC-004** | **Internal Database & Directory Disclosure**: `/health` and `/overview/summary` endpoints returned internal `.db` filenames and raw host server filesystem paths. | **Medium** | `traceproof/api/routes/health.py`, `traceproof/api/routes/overview.py`, `traceproof/api/routes/sources.py` | Sanitized database target to opaque identifiers (`isolated_demo` / `operational_repository`). Sanitized ingestion run paths using `Path(p).name`. |
 | **TP-SEC-005** | **OpenAPI Schema Disclosure in Production**: Swagger UI (`/docs`) and ReDoc (`/redoc`) exposed internal schemas unconditionally. | **Low** | `traceproof/api/app.py`, `traceproof/api/config.py` | Automatically disabled `/docs`, `/redoc`, and `/openapi.json` when `TRACEPROOF_ENV=production` unless explicitly overridden. |
 | **TP-SEC-006** | **Unbounded Input String Resource Depletion**: Case creation and note endpoints lacked explicit maximum string length caps. | **Low** | `traceproof/api/schemas.py` | Added Pydantic `Field(max_length=...)` bounds across titles (200), summaries (5000), notes (10000), and analyst IDs (100). |
-| **TP-SEC-007** | **Missing User Account System & Server Sessions**: Relying solely on static API keys or role tokens prevented individual account attribution, self-service management, or standard browser session security. | **High** | `traceproof/auth/`, `traceproof/storage/schema.sql`, `traceproof/api/routes/auth.py` | Implemented complete account and session engine with `hashlib.scrypt` password hashing, timing-resistant comparison, 32-byte cryptographically unpredictable session tokens stored in HttpOnly/SameSite cookies, account enumeration defense, and rate-limiting. |
+| **TP-SEC-007** | **Missing User Account System & Server Sessions**: Relying solely on static API keys or role tokens prevented individual account attribution, self-service management, or standard browser session security. | **High** | `traceproof/auth/`, `traceproof/storage/schema.sql`, `traceproof/api/routes/auth.py` | Implemented account and session engine with `hashlib.scrypt` password hashing, timing-resistant comparison, 32-byte cryptographically unpredictable session tokens stored in HttpOnly/SameSite cookies, account enumeration defense, and rate-limiting. |
 | **TP-SEC-008** | **Uncontrolled Self-Registration Privilege Assignment**: Public registration could permit attackers to self-assign analyst or administrator roles. | **High** | `traceproof/api/routes/auth.py`, `traceproof/api/deps.py` | Enforced least-privileged default role `UserRole.VIEWER` on registration (isolated read-only demo access). Established explicit administrator-only role promotion endpoint (`PATCH /api/v1/auth/users/{user_id}/role`). |
 
 ---
@@ -102,9 +102,9 @@ TraceProof includes comprehensive test suites spanning identity, authorization, 
 - **Account System Suite**: `tests/test_account_system.py` (14 automated security tests)
 - **Security Baseline Suite**: `tests/test_security_baseline.py` (13 automated security tests)
 - **Detection & Core Suite**: 142 automated tests across rule packs, engine, and SOC operations
-- **Total Test Suite**: **174 automated tests** (100% passing)
+- **Total Test Suite**: **174 automated tests** (all passing)
 - **Command**: `python -m pytest tests/`
-- **Frontend Verification**: `npm run build` completed with 0 errors (`tsc -b && vite build` in ~1.09s). Visual design strictly frozen.
+- **Frontend Verification**: `npm run build` finished with 0 errors (`tsc -b && vite build` in ~1.09s). Visual design strictly frozen.
 
 ---
 

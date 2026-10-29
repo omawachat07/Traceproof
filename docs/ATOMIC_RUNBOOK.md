@@ -254,7 +254,7 @@ python scripts/import_atomic_results.py --manifest docs/atomic_results/manifest.
 
 ### 4.3 Automated Status Enforcement
 The script enforces rule status labels in code and writes the outcome to `docs/ATOMIC_RESULTS.md`:
-- **`validated`**: Granted only if the imported VM log for the matching Atomic test successfully fires that rule.
+- **Validation status**: Granted only if the imported VM log for the matching Atomic test successfully fires that rule.
 - **`unit-tested`**: If an imported log was evaluated but the rule did not trigger, the status remains `unit-tested`.
 - **`PENDING`**: If no test run or log file was supplied.
 No detection rule code is modified by the importer.

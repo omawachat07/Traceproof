@@ -67,10 +67,10 @@ tests/test_security_baseline.py::test_upload_streaming_size_limit_enforced
     return function(**arguments)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-====================== 281 passed, 3 warnings in 36.73s =======================
+====================== 283 passed, 3 warnings in 37.11s =======================
 ```
 
-**Summary**: 281 tests collected, 281 passed, 0 failures, 0 errors, 3 warnings.
+**Summary**: 283 tests collected, 283 passed, 0 failures, 0 errors, 3 warnings.
 
 ---
 
