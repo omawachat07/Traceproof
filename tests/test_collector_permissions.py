@@ -323,10 +323,23 @@ def test_token_expiration_and_single_use():
     assert "expired" in (err3 or "").lower()
 
 
-def test_collection_continues_when_security_channel_denied(permissions_env):
+def test_collection_continues_when_security_channel_denied(permissions_env, monkeypatch):
     """Verify that when the Security channel is denied, collection on accessible channels continues normally without fabricating events."""
     repo = permissions_env["repo"]
     collector = WindowsEventCollector()
+
+    # Ensure Security channel is simulated as denied to test graceful degradation regardless of runner elevation
+    orig_probe = collector.probe_channel
+    def mock_probe(channel_name):
+        if channel_name == "Security":
+            return {
+                "accessible": False,
+                "status": "PERMISSION_DENIED",
+                "error": "Access is denied (requires 'Event Log Readers' group or administrator privileges).",
+            }
+        return orig_probe(channel_name)
+    monkeypatch.setattr(collector, "probe_channel", mock_probe)
+
     cycle_res = collector.poll_cycle(repo)
 
     # Collection cycle completes without exception

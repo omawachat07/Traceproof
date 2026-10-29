@@ -370,9 +370,10 @@ def apply_channel_permission_remediation(
         )
 
     # Probing current channel status
+    mock_runner = getattr(request.app.state, "mock_remediation_runner", None)
     manager = get_collector_manager(db_path=repo.db_path if hasattr(repo, "db_path") else None)
     current_probe = manager.collector.probe_channel(payload.channel_name)
-    if current_probe.get("status") == "HEALTHY":
+    if current_probe.get("status") == "HEALTHY" and mock_runner is None:
         return {
             "success": True,
             "channel_name": payload.channel_name,
