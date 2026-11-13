@@ -129,11 +129,8 @@ npm run dev
 Open `http://localhost:5173` in a web browser to access the dashboard.
 
 ### 5.4 Configured Credentials
-> **Local demo only:** The bundled `user` / `user1234` analyst account is provided for isolated local evaluation. Do not expose the default demo account or an unmodified instance to an untrusted network; use a dedicated deployment configuration and rotate demo credentials before any shared environment.
-
 - **Standard Analyst User**:
   - Username: `user`
-  - Password: `user1234`
   - Role: `analyst` (Can triage alerts, open cases, add investigative notes, and run playbooks)
 - **Administrator Account Initialization**:
   TraceProof uses local scrypt hashing ($N=16384, r=8, p=1$, 16-byte salt, 64-byte key). To check or initialize administrative CLI access:
