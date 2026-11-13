@@ -17,6 +17,7 @@ from starlette.testclient import TestClient
 from traceproof.api.app import create_app
 from traceproof.api.config import config
 from traceproof.api.deps import get_db_path, get_repo
+from traceproof.auth.service import AuthService
 from traceproof.storage.db import init_db
 from traceproof.storage.repository import EventRepository
 
@@ -570,3 +571,19 @@ def test_default_user_credentials_authentication(auth_env):
     assert res_me.status_code == 200
     assert res_me.json()["authenticated"] is True
     assert res_me.json()["role"] == "analyst"
+
+
+def test_default_demo_account_is_not_seeded_in_production(tmp_path: Path, monkeypatch):
+    """Production startup must never create the predictable local demo account."""
+    db_path = tmp_path / "production_auth.db"
+    init_db(db_path)
+    monkeypatch.setattr(config, "ENVIRONMENT", "production")
+    repo = EventRepository(db_path)
+    try:
+        AuthService(repo)
+        row = repo.conn.execute(
+            "SELECT user_id FROM users WHERE username = 'user' LIMIT 1;"
+        ).fetchone()
+        assert row is None
+    finally:
+        repo.conn.close()
