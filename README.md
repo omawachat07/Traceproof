@@ -129,6 +129,8 @@ npm run dev
 Open `http://localhost:5173` in a web browser to access the dashboard.
 
 ### 5.4 Configured Credentials
+> **Local demo only:** The bundled `user` / `user1234` analyst account is provided for isolated local evaluation. Do not expose the default demo account or an unmodified instance to an untrusted network; use a dedicated deployment configuration and rotate demo credentials before any shared environment.
+
 - **Standard Analyst User**:
   - Username: `user`
   - Password: `user1234`
