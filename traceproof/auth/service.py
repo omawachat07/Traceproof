@@ -73,7 +73,10 @@ class AuthService:
             pass
 
     def _init_default_accounts(self) -> None:
-        """Seed default user account with standard analyst access for local exploration."""
+        """Seed a demo analyst only in non-production environments."""
+        if config.ENVIRONMENT == "production":
+            return
+
         cursor = self.conn.cursor()
         try:
             cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users';")
