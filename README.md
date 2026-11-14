@@ -60,26 +60,8 @@ flowchart TD
 
 ---
 
-## 2. Screenshots
+## 2. Detection Engineering & Verification
 
-- **Triage Dashboard**:
-  ![Triage Dashboard](docs/images/dashboard.png)
-- **Alert and Timeline View**:
-  ![Alert and Timeline View](docs/images/alert-timeline.png)
-- **Alert-to-Report Flow**:
-  ![Alert-to-Report Flow](docs/images/report.png)
-
----
-
-## 3. Demo
-
-![TraceProof End-to-End Walkthrough](docs/images/demo.gif)
-
-The walkthrough GIF illustrates the end-to-end analyst workflow: authenticating into the web console, triaging MITRE ATT&CK alerts on the timeline, and exporting an investigation report.
-
----
-
-## 4. Detection Engineering & Verification
 
 TraceProof maintains a detection rule catalog mapped to the MITRE ATT&CK Enterprise Matrix, with unit tests covering threshold boundaries, self-authored regression datasets, and Sigma cross-compilation:
 
