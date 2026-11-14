@@ -1,4 +1,12 @@
-# TraceProof
+<p align="center">
+  <img src="frontend/public/favicon.svg" alt="Traceproof logo" width="220">
+</p>
+
+# TraceProof — Windows Detection & Host Monitoring
+
+[![CI](https://github.com/omawachat07/Traceproof/actions/workflows/ci.yml/badge.svg)](https://github.com/omawachat07/Traceproof/actions/workflows/ci.yml)
+
+**Traceproof** — A local-first Windows security monitoring platform for event collection, MITRE ATT&CK-mapped detections, alert triage, and incident investigation.
 
 [![TraceProof CI](https://github.com/omawachat07/Traceproof/actions/workflows/ci.yml/badge.svg)](https://github.com/omawachat07/Traceproof/actions/workflows/ci.yml)
 
