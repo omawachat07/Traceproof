@@ -14,8 +14,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onNavigateToRegister,
 }) => {
   const { login, changePassword, registrationEnabled, requiresPasswordChange } = useAuth();
-  const [usernameOrEmail, setUsernameOrEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [usernameOrEmail, setUsernameOrEmail] = useState('user');
+  const [password, setPassword] = useState('user1234');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -93,7 +93,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const effectiveCurrentPassword = currentPasswordForChange || password;
+      const effectiveCurrentPassword = currentPasswordForChange;
       await changePassword(effectiveCurrentPassword, newPassword);
       setPasswordChangeSuccess(true);
       // Clear bootstrap status in local state as well
@@ -169,7 +169,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </span>
                 <input
                   type="password"
-                  value={currentPasswordForChange || password}
+                  value={currentPasswordForChange}
                   onChange={(e) => setCurrentPasswordForChange(e.target.value)}
                   placeholder="••••••••••••"
                   className="w-full rounded-lg border border-[#243140] bg-[#101722] py-2.5 pl-10 pr-3 text-xs text-[#F8FAFC] placeholder-[#64748B] focus:border-[#43D4F4] focus:outline-none focus:ring-1 focus:ring-[#43D4F4]"
@@ -311,6 +311,41 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               )}
             </button>
           </form>
+        )}
+
+        {/* DEFAULT ACCESS CARD */}
+        {!isChangingPassword && (
+          <div className="mt-5 rounded-lg border border-[#43D4F4]/20 bg-[#101722]/90 p-3.5 text-xs font-mono space-y-2">
+            <div className="flex items-center justify-between text-[11px] text-[#43D4F4]">
+              <span className="flex items-center gap-1.5 font-semibold">
+                <Key className="w-3.5 h-3.5 text-[#43D4F4]" />
+                <span>Default Access Credentials</span>
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#43D4F4]/10 border border-[#43D4F4]/30 text-[#43D4F4]">
+                Default Access
+              </span>
+            </div>
+            <div className="space-y-1 text-xs">
+              <div className="flex items-center justify-between bg-[#080B10] px-2.5 py-1.5 rounded border border-[#243140]">
+                <span className="text-[#94A3B8]">Username:</span>
+                <span className="text-[#F8FAFC] font-semibold select-all">user</span>
+              </div>
+              <div className="flex items-center justify-between bg-[#080B10] px-2.5 py-1.5 rounded border border-[#243140]">
+                <span className="text-[#94A3B8]">Password:</span>
+                <span className="text-[#71F0AB] font-semibold select-all tracking-wider">user1234</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setUsernameOrEmail('user');
+                setPassword('user1234');
+              }}
+              className="w-full text-center text-[11px] text-[#43D4F4] hover:text-[#71F0AB] hover:underline pt-1 cursor-pointer transition-colors"
+            >
+              Fill default credentials &rarr;
+            </button>
+          </div>
         )}
 
         {/* NON-SENSITIVE USERNAME HINT: DISPLAYED ONLY ON FIRST RUN IF BOOTSTRAP IS ACTIVE */}
